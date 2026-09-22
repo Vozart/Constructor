@@ -1,4 +1,4 @@
 public interface ITask
 {
-    TaskData GenerateData(in TaskData td)
+    TaskData GenerateData(in TaskData td);
 }

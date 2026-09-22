@@ -7,7 +7,7 @@ public class TaskData
         set
         { 
             foreach (string i in value.Split('.'))
-                if (!int.TryParse(string input, out int result)) throw new SetIDException(value);
+                if (!int.TryParse(i, out int result)) throw new SetIDException(value);
             _id = value;
         }
     }
