@@ -5,11 +5,9 @@ public class TaskData
     {
         get => _id;
         set
-        {
-            
-            int.TryParse(string input, out T result)
-            if (false) // Установить проверку id на корректность
-                throw new SetIDException(value);
+        { 
+            foreach (string i in value.Split('.'))
+                if (!int.TryParse(string input, out int result)) throw new SetIDException(value);
             _id = value;
         }
     }
