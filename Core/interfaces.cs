@@ -1,5 +1,6 @@
-namespace Core;
-interface ITask
+﻿namespace Core;
+
+public interface ITask
 {
-    TaskData GenerateData(in TaskData td);
+    void GenerateData(TaskData td);
 }

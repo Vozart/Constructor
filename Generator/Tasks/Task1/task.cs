@@ -1,9 +1,10 @@
+using Core;
+
 namespace Generator.Tasks.Task1;
 
 public class Task1 : ITask
 {
-    private Task1() { }
-    public static void GenerateData(in TaskData td)
+    public void GenerateData(TaskData td)
     {
         Random rnd = new Random();
         int inputAngle = rnd.Next(10, 80);
@@ -14,8 +15,7 @@ public class Task1 : ITask
 }
 public class Task2 : ITask
 {
-    private Task2() { }
-    public static void GenerateData(in TaskData td)
+    public void GenerateData(TaskData td)
     {
         Random rnd = new Random();
         int inputAngle = rnd.Next(10, 80) * 2;
@@ -26,8 +26,7 @@ public class Task2 : ITask
 }
 public class Task3 : ITask
 {
-    private Task3() { }
-    public static void GenerateData(in TaskData td)
+    public void GenerateData(TaskData td)
     {
         Random rnd = new Random();
         int inputAngle = rnd.Next(100, 170);
@@ -38,8 +37,7 @@ public class Task3 : ITask
 }
 public class Task4 : ITask
 {
-    private Task4() { }
-    public static void GenerateData(in TaskData td)
+    public void GenerateData(TaskData td)
     {
         Random rnd = new Random();
         int inputAngle = rnd.Next(10, 80) * 2;
@@ -50,8 +48,7 @@ public class Task4 : ITask
 }
 public class Task5 : ITask
 {
-    private Task5() { }
-    public static void GenerateData(in TaskData td)
+    public void GenerateData(TaskData td)
     {
         Random rnd = new Random();
         int inputAngle = rnd.Next(5, 85);
@@ -62,8 +59,7 @@ public class Task5 : ITask
 }
 public class Task6 : ITask
 {
-    private Task6() { }
-    public static void GenerateData(in TaskData td)
+    public void GenerateData(TaskData td)
     {
         Random rnd = new Random();
         int inputAngle = rnd.Next(5, 40);
@@ -74,8 +70,7 @@ public class Task6 : ITask
 }
 public class Task7 : ITask
 {
-    private Task7() { }
-    public static void GenerateData(in TaskData td)
+    public void GenerateData(TaskData td)
     {
         Random rnd = new Random();
         int inputAngle = rnd.Next(5, 40);
@@ -86,8 +81,7 @@ public class Task7 : ITask
 }
 public class Task8 : ITask
 {
-    private Task8() { }
-    public static void GenerateData(in TaskData td)
+    public void GenerateData(TaskData td)
     {
         Random rnd = new Random();
         int inputAngle = rnd.Next(5, 40);
@@ -98,8 +92,7 @@ public class Task8 : ITask
 }
 public class Task9 : ITask
 {
-    private Task9() { }
-    public static void GenerateData(in TaskData td)
+    public void GenerateData(TaskData td)
     {
         Random rnd = new Random();
         int inputAngle = rnd.Next(5, 40);
@@ -110,8 +103,7 @@ public class Task9 : ITask
 }
 public class Task10 : ITask
 {
-    private Task10() { }
-    public static void GenerateData(in TaskData td)
+    public void GenerateData(TaskData td)
     {
         Random rnd = new Random();
         int inputAngle = rnd.Next(5, 40);
@@ -122,8 +114,7 @@ public class Task10 : ITask
 }
 public class Task11 : ITask
 {
-    private Task11() { }
-    public static void GenerateData(in TaskData td)
+    public void GenerateData(TaskData td)
     {
         Random rnd = new Random();
         int inputAngle1 = rnd.Next(10, 70); //BAD
@@ -135,8 +126,7 @@ public class Task11 : ITask
 }
 public class Task12 : ITask
 {
-    private Task12() { }
-    public static void GenerateData(in TaskData td)
+    public void GenerateData(TaskData td)
     {
         Random rnd = new Random();
         int inputAngle1 = rnd.Next(10, 70); //CAD

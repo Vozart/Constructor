@@ -1,8 +1,10 @@
-﻿Console.WriteLine("Hello, World!");
+using Core;
 
-public static class Generator
+Console.WriteLine("Hello, World!");
+
+public class Programm
 {
-    public static TaskData Generate(string id)
+    public TaskData Generate(string id)
     {
         var td = new TaskData { ID = id };
         // Генерация данных
