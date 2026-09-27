@@ -2,38 +2,11 @@
 У меня в мыслях пока такой вариант для генератора.
 Нам определённо нужно создать классификацию задач (пример ниже).
 Вариант данных (TaskData) и обращения к генератору (Generator).
-Обобщённый интерфейс для обращения к конкретной задаче (ITask).
+Обобщённый интерфейс для обращения к конкретной задаче (ITaskGenerator).
 Проблема в том, что экземпляры не нужны (вроде бы), однако статические классы не хотят
  наследовать интерфейсы, поэтому я просто сделал приватный конструктор.
 Примеры генераторов данных к первой пачке задач (Task_1_1 - Task_1_12).
 */
-
-public class TaskData
-{
-    string _id;
-    public string ID
-    {
-        get => _id;
-        set
-        {
-            if (false) // Установить проверку id на корректность
-                throw new SetIDException(value);
-            _id = value;
-        }
-    }
-    public string[] InputData;
-    public string[] Answer;
-}
-
-public static class Generator
-{
-    public static TaskData Generate(string id)
-    {
-        var td = new TaskData { ID = id };
-        // Генерация данных
-        return td;
-    }
-}
 
 /*
 1. Углы треугольников
@@ -51,154 +24,190 @@ public static class Generator
 1.12. В тр-ке ABC дан угол C и угол CAD (AD - бис-са). Найти угол B.
 */
 
-public interface ITask
+public interface ITaskGenerator
 {
-    public static void GenerateData(in TaskData td) { }
+    string Id { get; }          // "1.1"
+    string Block { get; }       // "1"
+    string Statement { get; }   // текст условия
+    void GenerateData(TaskData td);
 }
-public class Task_1_1 : ITask
+public static class Generator
 {
-    private Task_1_1() { }
-    public static void GenerateData(in TaskData td)
+    internal static readonly Random Random = new Random();
+    private static readonly Dictionary<string, Func<ITaskGenerator>> _factories = new()
     {
-        Random rnd = new Random();
+        ["1.1"]  = () => new Task_1_1(),
+        ["1.2"]  = () => new Task_1_2(),
+        ["1.3"]  = () => new Task_1_3(),
+        ["1.4"]  = () => new Task_1_4(),
+        ["1.5"]  = () => new Task_1_5(),
+        ["1.6"]  = () => new Task_1_6(),
+        ["1.7"]  = () => new Task_1_7(),
+        ["1.8"]  = () => new Task_1_8(),
+        ["1.9"]  = () => new Task_1_9(),
+        ["1.10"] = () => new Task_1_10(),
+        ["1.11"] = () => new Task_1_11(),
+        ["1.12"] = () => new Task_1_12(),
+    };
+
+    public static TaskData Generate(string id)
+    {
+         if (!_factories.TryGetValue(id, out var factory))
+            throw new KeyNotFoundException($"Задача с id '{id}' не найдена.");
+
+        var td = new TaskData { ID = id };
+        factory().GenerateData(td);
+        return td;
+    }
+}
+public class Task_1_1 : ITaskGenerator
+{
+     public string Id => "1.1";
+    public string Block => "1";
+    public string Statement => "В треугольнике ABC угол A равен X°, стороны AC и BC равны. Найдите угол C. Ответ дайте в градсах.";
+    public void GenerateData(in TaskData td)
+    {
+        var rnd = Generator.Random;
         int inputAngle = rnd.Next(10, 80);
         td.InputData = new[] { inputAngle.ToString() };
         int answerAngle = 180 - 2 * inputAngle;
         td.Answer = new[] { answerAngle.ToString() };
     }
 }
-public class Task_1_2 : ITask
+public class Task_1_2 : ITaskGenerator
 {
-    private Task_1_2() { }
-    public static void GenerateData(in TaskData td)
+        public void GenerateData(in TaskData td)
     {
-        Random rnd = new Random();
+        var rnd = Generator.Random;
         int inputAngle = rnd.Next(10, 80) * 2;
         td.InputData = new[] { inputAngle.ToString() };
         int answerAngle = (180 - inputAngle) / 2;
         td.Answer = new[] { answerAngle.ToString() };
     }
 }
-public class Task_1_3 : ITask
+public class Task_1_3 : ITaskGenerator
 {
-    private Task_1_3() { }
-    public static void GenerateData(in TaskData td)
+        public void GenerateData(in TaskData td)
     {
-        Random rnd = new Random();
+        var rnd = Generator.Random;
         int inputAngle = rnd.Next(100, 170);
         td.InputData = new[] { inputAngle.ToString() };
         int answerAngle = 2 * inputAngle - 180;
         td.Answer = new[] { answerAngle.ToString() };
     }
 }
-public class Task_1_4 : ITask
+public class Task_1_4 : ITaskGenerator
 {
-    private Task_1_4() { }
-    public static void GenerateData(in TaskData td)
+           public void GenerateData(in TaskData td)
     {
-        Random rnd = new Random();
+        var rnd = Generator.Random;
         int inputAngle = rnd.Next(10, 80) * 2;
         td.InputData = new[] { inputAngle.ToString() };
         int answerAngle = 90 + inputAngle / 2;
         td.Answer = new[] { answerAngle.ToString() };
     }
 }
-public class Task_1_5 : ITask
+public class Task_1_5 : ITaskGenerator
 {
-    private Task_1_5() { }
-    public static void GenerateData(in TaskData td)
+           public void GenerateData(in TaskData td)
     {
-        Random rnd = new Random();
+        var rnd = Generator.Random;
         int inputAngle = rnd.Next(5, 85);
         td.InputData = new[] { inputAngle.ToString() };
         int answerAngle = 90 - inputAngle;
         td.Answer = new[] { answerAngle.ToString() };
     }
 }
-public class Task_1_6 : ITask
+public class Task_1_6 : ITaskGenerator
 {
-    private Task_1_6() { }
-    public static void GenerateData(in TaskData td)
+           public void GenerateData(in TaskData td)
     {
-        Random rnd = new Random();
+        var rnd = Generator.Random;
         int inputAngle = rnd.Next(5, 40);
         td.InputData = new[] { inputAngle.ToString() };
         int answerAngle = 45 - inputAngle;
         td.Answer = new[] { answerAngle.ToString() };
     }
 }
-public class Task_1_7 : ITask
+public class Task_1_7 : ITaskGenerator
 {
-    private Task_1_7() { }
-    public static void GenerateData(in TaskData td)
+           public void GenerateData(in TaskData td)
     {
-        Random rnd = new Random();
+        var rnd = Generator.Random;
         int inputAngle = rnd.Next(5, 40);
         td.InputData = new[] { inputAngle.ToString() };
         int answerAngle = 45 - inputAngle;
         td.Answer = new[] { answerAngle.ToString() };
     }
 }
-public class Task_1_8 : ITask
+public class Task_1_8 : ITaskGenerator
 {
-    private Task_1_8() { }
-    public static void GenerateData(in TaskData td)
+           public void GenerateData(in TaskData td)
     {
-        Random rnd = new Random();
+        var rnd = Generator.Random;
         int inputAngle = rnd.Next(5, 40);
         td.InputData = new[] { inputAngle.ToString() };
         int answerAngle = 45 - inputAngle;
         td.Answer = new[] { answerAngle.ToString() };
     }
 }
-public class Task_1_9 : ITask
+public class Task_1_9 : ITaskGenerator
 {
-    private Task_1_9() { }
-    public static void GenerateData(in TaskData td)
+           public void GenerateData(in TaskData td)
     {
-        Random rnd = new Random();
+        var rnd = Generator.Random;
         int inputAngle = rnd.Next(5, 40);
         td.InputData = new[] { inputAngle.ToString() };
         int answerAngle = 45 - inputAngle;
         td.Answer = new[] { answerAngle.ToString() };
     }
 }
-public class Task_1_10 : ITask
+public class Task_1_10 : ITaskGenerator
 {
-    private Task_1_10() { }
-    public static void GenerateData(in TaskData td)
+           public void GenerateData(in TaskData td)
     {
-        Random rnd = new Random();
+        var rnd = Generator.Random;
         int inputAngle = rnd.Next(5, 40);
         td.InputData = new[] { inputAngle.ToString() };
         int answerAngle = 90 - 2 * inputAngle;
         td.Answer = new[] { answerAngle.ToString() };
     }
 }
-public class Task_1_11 : ITask
+public class Task_1_11 : ITaskGenerator
 {
-    private Task_1_11() { }
-    public static void GenerateData(in TaskData td)
+    private const int BadMin     = 10;
+    private const int BadMax     = 60;   // exclusive
+    private const int CMin       = 20;
+    private const int SafetyGap  = 10;   // запас, чтобы B > 0
+
+    public void GenerateData(in TaskData td)
     {
-        Random rnd = new Random();
-        int inputAngle1 = rnd.Next(10, 70); //BAD
-        int inputAngle2 = rnd.Next(20, 160 - 2 * inputAngle1); //C
-        td.InputData = new[] { inputAngle2.ToString(), inputAngle1.ToString() };
-        int answerAngle = inputAngle1 + inputAngle2;
-        td.Answer = new[] { answerAngle.ToString() };
+        var rnd = Generator.Random;
+        int bad  = rnd.Next(BadMin, BadMax);
+        int maxC = 180 - 2 * bad - SafetyGap;
+        int c    = rnd.Next(CMin, maxC);
+
+        td.InputData = new[] { c.ToString(), bad.ToString() };
+        td.Answer   = new[] { (bad + c).ToString() };
     }
 }
-public class Task_1_12 : ITask
+
+public class Task_1_12 : ITaskGenerator
 {
-    private Task_1_12() { }
-    public static void GenerateData(in TaskData td)
+    private const int CadMin    = 10;
+    private const int CadMax    = 60;
+    private const int CMin      = 20;
+    private const int SafetyGap = 10;
+
+    public void GenerateData(in TaskData td)
     {
-        Random rnd = new Random();
-        int inputAngle1 = rnd.Next(10, 70); //CAD
-        int inputAngle2 = rnd.Next(20, 160 - 2 * inputAngle1); //C
-        td.InputData = new[] { inputAngle2.ToString(), inputAngle1.ToString() };
-        int answerAngle = 180 - 2 * inputAngle1 - inputAngle2;
-        td.Answer = new[] { answerAngle.ToString() };
+        var rnd = Generator.Random;
+        int cad  = rnd.Next(CadMin, CadMax);        // ∠CAD
+        int maxC = 180 - 2 * cad - SafetyGap;
+        int c    = rnd.Next(CMin, maxC);            // ∠C
+
+        td.InputData = new[] { c.ToString(), cad.ToString() };
+        td.Answer   = new[] { (180 - 2 * cad - c).ToString() };  // ∠B
     }
 }
 
