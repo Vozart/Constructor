@@ -14,6 +14,6 @@ public class TaskData
             _id = value;
         }
     }
-    public string[] InputData;
-    public string[] Answer;
+    public string[] InputData { get; set; } = Array.Empty<string>();
+    public string[] Answer    { get; set; } = Array.Empty<string>();
 }
