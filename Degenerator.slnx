@@ -1,5 +1,5 @@
 <Solution>
-  <Project Path="Core/Core.csproj" />
-  <Project Path="Generator/Generator.csproj" />
-  <Project Path="GUI/GUI.csproj" />
+    <Project Path="Core/Core.csproj" />
+    <Project Path="Generator/Generator.csproj" />
+    <Project Path="GUI/GUI.csproj" />
 </Solution>

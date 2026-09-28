@@ -1,7 +1,12 @@
 ﻿using Core;
 
 namespace Generator.Tasks.Block1;
-
+/// <summary>
+/// Задачи типа 1: Углы в треугольниках (и связанные с ними углы в четырёхугольниках).
+/// Соответствуют задачам 1.1–1.12 из сборника.
+/// </summary>
+public static class Type1
+{   
 /// <summary>
 /// Задача 1.1.1: в р/б треугольнике ABC (AC = BC) дан угол A при основании.
 /// Найти угол C при вершине. (№1–4 сборника)
@@ -196,4 +201,5 @@ public class Task12 : ITask
         td.InputData = new[] { c.ToString(), cad.ToString() };
         td.Answer = new[] { (180 - 2 * cad - c).ToString() };
     }
+}
 }

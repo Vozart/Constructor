@@ -1,5 +1,7 @@
-namespace Core;
-
+using Core;
+using Generator.Tasks.Block1;
+using Generator.Tasks.Block3;
+namespace Generator;
 /// <summary>
 /// Реестр генераторов задач. По строковому идентификатору вида
 /// <c>"1.1"</c>, <c>"3.5"</c> и т.п. находит нужный генератор,
@@ -40,11 +42,11 @@ public static class Generator
         ["1.1.11"] = () => new Tasks.Block1.Type1.Task11(),
         ["1.1.12"] = () => new Tasks.Block1.Type1.Task12(),
         // 2. Углы в четырёхугольниках
-        ["1.2.1"] = () => new Tasks.Block2.Type2.Task1(),
-        ["1.2.2"] = () => new Tasks.Block2.Type2.Task2(),
-        ["1.2.3"] = () => new Tasks.Block2.Type2.Task3(),
-        ["1.2.4"] = () => new Tasks.Block2.Type2.Task4(),
-        ["1.2.5"] = () => new Tasks.Block2.Type2.Task5(),
+        ["1.2.1"] = () => new Tasks.Block1.Type2.Task1(),
+        ["1.2.2"] = () => new Tasks.Block1.Type2.Task2(),
+        ["1.2.3"] = () => new Tasks.Block1.Type2.Task3(),
+        ["1.2.4"] = () => new Tasks.Block1.Type2.Task4(),
+        ["1.2.5"] = () => new Tasks.Block1.Type2.Task5(),
         // 3. Площадь и Пифагор
         ["1.3.1"] = () => new Tasks.Block1.Type3.Task1(),
         ["1.3.2"] = () => new Tasks.Block1.Type3.Task2(),
@@ -64,7 +66,7 @@ public static class Generator
         // 9. Расширенная теорема синусов... //Блок 3//1. Парал-ед...
         //Блок 3
         // 1. Параллелипипед
-        ["3.1.1"] = ()=> new Tasks.Block3.Type1.Task1(),
+        //["3.1.1"] = ()=> new Tasks.Block3.Type1.Task1(),
         // 2.
     };
 
