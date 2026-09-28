@@ -1,19 +1,82 @@
 namespace Core;
 
+/// <summary>
+/// Контейнер одной сгенерированной задачи: идентификатор типа,
+/// входные данные и правильный ответ.
+/// </summary>
+/// <remarks>
+/// <para>
+/// Создаётся в <see cref="Generator.Generate"/> и передаётся в
+/// <see cref="ITask.GenerateData"/>, где и наполняется числами.
+/// </para>
+/// <para>
+/// Все три поля — строковые: это позволяет одной структурой описывать
+/// задачи с разным числом и типом входных/выходных значений
+/// (углы, длины, отношения и т.п.) без привязки к конкретному формату.
+/// </para>
+/// </remarks>
 public class TaskData
 {
-    string _id;
+    /// <summary>
+    /// Внутреннее хранилище для <see cref="ID"/>. Меняется только
+    /// через сеттер, который проверяет формат.
+    /// </summary>
+    private string _id;
+
+    /// <summary>
+    /// Идентификатор типа задачи в формате <c>число.число[.число...]</c>,
+    /// например <c>"1.1"</c> или <c>"3.5.2"</c>.
+    /// </summary>
+    /// <remarks>
+    /// При установке значения выполняется проверка: строка разбивается
+    /// по точке, и каждый сегмент должен парситься как <see cref="int"/>.
+    /// Это защищает от опечаток вроде <c>"1.a"</c> или <c>"1..2"</c>.
+    /// </remarks>
+    /// <exception cref="ArgumentNullException">
+    /// Бросается, если передан <c>null</c>.
+    /// </exception>
+    /// <exception cref="ArgumentException">
+    /// Бросается, если хотя бы один сегмент не является целым числом.
+    /// </exception>
     public string ID
     {
         get => _id;
         set
-        { 
-            if (value is null) throw new ArgumentNullException(nameof(value));
+        {
+            // null отсекаем отдельно: пустая строка ниже обработается
+            // через Split и TryParse, а вот null.Split упадёт с NRE.
+            if (value is null)
+                throw new ArgumentNullException(nameof(value));
+
+            // Каждый сегмент между точками должен быть числом.
+            // "1.2.3" → ["1","2","3"] — ок. "1.a" → ["1","a"] — исключение.
             foreach (string i in value.Split('.'))
-                if (!int.TryParse(i, out int result)) throw new ArgumentException("ID должен иметь вид: число.число.число и т.д. (например, 1.2.3).", nameof(value));
+                if (!int.TryParse(i, out int result))
+                    throw new ArgumentException(
+                        "ID должен иметь вид: число.число.число и т.д. (например, 1.2.3).",
+                        nameof(value));
+
             _id = value;
         }
     }
+
+    /// <summary>
+    /// Входные данные задачи — те числа, которые показываются
+    /// пользователю в условии.
+    /// </summary>
+    /// <remarks>
+    /// По умолчанию пустой массив, а не <c>null</c>, чтобы потребитель
+    /// мог безопасно итерироваться, даже если генератор ничего не записал.
+    /// </remarks>
     public string[] InputData { get; set; } = Array.Empty<string>();
-    public string[] Answer    { get; set; } = Array.Empty<string>();
+
+    /// <summary>
+    /// Правильный ответ задачи в виде массива строк.
+    /// </summary>
+    /// <remarks>
+    /// Массив, а не одно значение: некоторые задачи могут иметь
+    /// несколько правильных ответов (например, «найти оба угла»).
+    /// По умолчанию пустой массив, чтобы избежать <c>NullReferenceException</c>.
+    /// </remarks>
+    public string[] Answer { get; set; } = Array.Empty<string>();
 }
