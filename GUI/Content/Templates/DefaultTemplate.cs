@@ -6,6 +6,6 @@ public class DefaultTemplate : Template
 	{
 		name = "Default";
 
-		Content = new VerticalStackLayout();
+		AddElement(new Label(){Text="SASASAS"});
 	}
 }

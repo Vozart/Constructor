@@ -13,10 +13,13 @@ private readonly List<Template> _tabs;
 
         _tabs = new List<Template>()
         {
-            new DefaultTemplate(),
-            new Template() {name = "1"},
-            new Template() {name = "2"}
+            new DefaultTemplate()
         };
+
+        for (int i = 0; i<100; i++)
+        {
+            _tabs.Add(new Template() {name = $"{i}"});
+        }
 
 		foreach (Template i in _tabs)
 		{

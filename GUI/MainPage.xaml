@@ -19,8 +19,10 @@
                 </VerticalStackLayout>
 
                 <!-- Панель вкладок -->
-                <HorizontalStackLayout x:Name="TabTemplates" Grid.Row="1" Spacing="0" Padding="10">
-                </HorizontalStackLayout>
+                <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Always" Grid.Row="1">
+                    <HorizontalStackLayout x:Name="TabTemplates" Spacing="0" Padding="10">
+                    </HorizontalStackLayout>
+                </ScrollView>
 
                 <!-- Контейнер содержимого -->
                 <ContentView Grid.Row="2" x:Name="TabContentHost" />
