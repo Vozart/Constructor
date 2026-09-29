@@ -1,23 +1,50 @@
-﻿namespace GUI;
+﻿using GUI.Content.Templates;
+using System.Linq;
+
+namespace GUI;
 
 public partial class MainPage : ContentPage
 {
-	int count = 0;
+private readonly List<Template> _tabs;
 
-	public MainPage()
-	{
-		InitializeComponent();
-	}
+    public MainPage()
+    {
+        InitializeComponent();
 
-	private void OnCounterClicked(object? sender, EventArgs e)
-	{
-		count++;
+        _tabs = new List<Template>()
+        {
+            new DefaultTemplate(),
+            new Template() {name = "1"},
+            new Template() {name = "2"}
+        };
 
-		if (count == 1)
-			CounterBtn.Text = $"Clicked {count} time";
-		else
-			CounterBtn.Text = $"Clicked {count} times";
+		foreach (Template i in _tabs)
+		{
+			var btn = new Button { Text = i.name };
+			btn.Clicked += OnTabClicked;
+            TabTemplates.Children.Add(btn);
+		}
+		
+        ShowTab(_tabs[0]);
+    }
 
-		SemanticScreenReader.Announce(CounterBtn.Text);
-	}
+    private void OnTabClicked(object sender, EventArgs e)
+    {
+        if (sender is Button btn)
+            ShowTab(_tabs.FirstOrDefault(t => t.name == btn.Text));
+    }
+
+    private void ShowTab(Template template)
+    {
+        TabContentHost.Content = template.Content;
+
+		foreach (Button btn in TabTemplates.Children.OfType<Button>()) btn.BackgroundColor = Colors.Transparent;
+
+        var active = TabTemplates.Children
+    		.OfType<Button>()
+    		.FirstOrDefault(b => b.Text == template.name);
+
+		if (active != null)
+    		active.BackgroundColor = Colors.LightGray;
+    }
 }
