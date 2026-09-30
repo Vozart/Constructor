@@ -33,6 +33,7 @@ public class Template : ContentView
         };
         var label = new Label { Text = "qasas", TextColor = Colors.Black };
         var button = new Button { Text = "sas" };
+        button.Clicked += OnAddButtonClicked;
 
         grid.Add(label, 0, 0);
         grid.Add(button, 1, 0);
@@ -44,5 +45,10 @@ public class Template : ContentView
     {
         _stack.Children.Add(new Border(){Content = (View)view });
         Content = new ScrollView { Content = _stack };
+    }
+    
+    private void OnAddButtonClicked(object sender, EventArgs e)
+    {
+        this.AddElement()
     }
 }
