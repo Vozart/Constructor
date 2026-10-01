@@ -13,6 +13,7 @@ public class Template : ContentView
     };
     public Template()
     {
+        Content = _stack;
         var grid = new Grid
         {
             RowDefinitions =
@@ -50,29 +51,21 @@ public class Template : ContentView
     public void AddElement(IView view)
     {
         _stack.Children.Add(new Border() { Content = (View)view });
-        Content = new ScrollView { Content = _stack };
     }
 
     private void OnAddButtonClicked(object sender, EventArgs e)
     {
-        var button = sender as Button;
+        // Находим Border, в котором лежит нажатая кнопка
+        var border = (sender as Button)?.Parent as Border;
+        if (border == null) return;
 
-        var parent = button.Parent;
-        while (parent != null && !(parent is Border))
-        {
-            parent = parent.Parent;
-        }
+        int index = _stack.Children.IndexOf(border);
+        _stack.Children.RemoveAt(index);
 
-        if (parent is Border container)
-        {
-            RemoveElement(container);
-        }
+        var newButton = new Button { Text = "+" };
+        newButton.Clicked += OnAddButtonClicked;
 
-        AddElement(new TemplateElement());
-
-        button = new Button() { Text = "+" };
-        button.Clicked += OnAddButtonClicked;
-
-        AddElement(button);
+        _stack.Children.Insert(index, new Border { Content = new TemplateElement() });
+        _stack.Children.Insert(index + 1, new Border { Content = newButton });
     }
 }
