@@ -28,10 +28,10 @@
 		<MauiXamlInflator>SourceGen</MauiXamlInflator>
 
 		<!-- Display name -->
-		<ApplicationTitle>GUI</ApplicationTitle>
+		<ApplicationTitle>Degenerator</ApplicationTitle>
 
 		<!-- App Identifier -->
-		<ApplicationId>com.companyname.gui</ApplicationId>
+		<ApplicationId>com.bbc.degenerator</ApplicationId>
 
 		<!-- Versions -->
 		<ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>

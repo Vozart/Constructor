@@ -26,7 +26,8 @@
             </ScrollView>
 
             <!-- Контейнер содержимого -->
-            <ScrollView Grid.Row="2"
+            <ScrollView x:Name="TemplateScroll"
+                Grid.Row="2"
                         Orientation="Vertical"
                         VerticalScrollBarVisibility="Always">
                 <ContentView x:Name="TabContentHost"/>

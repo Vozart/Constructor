@@ -6,6 +6,6 @@ public class DefaultTemplate : Template
 	{
 		name = "Default";
 
-		AddElement(new Label(){Text="SASASAS"});
+		AddElementBefore(new Label() { Text = "SASASAS" });
 	}
 }

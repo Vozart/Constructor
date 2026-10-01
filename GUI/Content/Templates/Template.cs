@@ -4,6 +4,7 @@ namespace GUI.Content.Templates;
 
 public class Template : ContentView
 {
+    public event EventHandler? ScrollToBottomRequested;
     public string name { get; set; } = string.Empty;
 
     public VerticalStackLayout _stack = new()
@@ -36,7 +37,7 @@ public class Template : ContentView
         grid.Add(label, 0, 0);
 
         AddElement(grid);
-        AddElement(new TemplateElement());
+        //AddElement(new TemplateElement());
 
         var button = new Button() { Text = "+" };
         button.Clicked += OnAddButtonClicked;
@@ -53,6 +54,19 @@ public class Template : ContentView
         _stack.Children.Add(new Border() { Content = (View)view });
     }
 
+    public void AddElementBefore(IView view)
+    {
+        var border = new Border { Content = (View)view };
+
+        if (_stack.Children.Count == 0)
+        {
+            _stack.Children.Add(border);
+            return;
+        }
+
+        _stack.Children.Insert(_stack.Children.Count - 1, border);
+    }
+
     private void OnAddButtonClicked(object sender, EventArgs e)
     {
         // Находим Border, в котором лежит нажатая кнопка
@@ -67,5 +81,7 @@ public class Template : ContentView
 
         _stack.Children.Insert(index, new Border { Content = new TemplateElement() });
         _stack.Children.Insert(index + 1, new Border { Content = newButton });
+
+        ScrollToBottomRequested?.Invoke(this, EventArgs.Empty);
     }
 }
