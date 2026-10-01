@@ -11,7 +11,6 @@ public class Template : ContentView
         HorizontalOptions = LayoutOptions.Fill,
         VerticalOptions = LayoutOptions.Fill
     };
-
     public Template()
     {
         var grid = new Grid
@@ -32,23 +31,48 @@ public class Template : ContentView
             Padding = new Thickness(20)
         };
         var label = new Label { Text = "qasas", TextColor = Colors.Black };
-        var button = new Button { Text = "sas" };
-        button.Clicked += OnAddButtonClicked;
 
         grid.Add(label, 0, 0);
-        grid.Add(button, 1, 0);
 
         AddElement(grid);
+        AddElement(new TemplateElement());
+
+        var button = new Button() { Text = "+" };
+        button.Clicked += OnAddButtonClicked;
+
+        AddElement(button);
     }
 
+    public void RemoveElement(IView view)
+    {
+        _stack.Children.Remove(view);
+    }
     public void AddElement(IView view)
     {
-        _stack.Children.Add(new Border(){Content = (View)view });
+        _stack.Children.Add(new Border() { Content = (View)view });
         Content = new ScrollView { Content = _stack };
     }
-    
+
     private void OnAddButtonClicked(object sender, EventArgs e)
     {
-        this.AddElement()
+        var button = sender as Button;
+
+        var parent = button.Parent;
+        while (parent != null && !(parent is Border))
+        {
+            parent = parent.Parent;
+        }
+
+        if (parent is Border container)
+        {
+            RemoveElement(container);
+        }
+
+        AddElement(new TemplateElement());
+
+        button = new Button() { Text = "+" };
+        button.Clicked += OnAddButtonClicked;
+
+        AddElement(button);
     }
 }

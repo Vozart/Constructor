@@ -3,31 +3,35 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="GUI.MainPage">
 
-    <ScrollView>
-        <VerticalStackLayout
-            Padding="30,0"
-            Spacing="25">
+    <Grid ColumnDefinitions="*,3*,*">
 
-            <Label
-                Text="Hello, World!"
-                Style="{StaticResource Headline}"
-                SemanticProperties.HeadingLevel="Level1" />
+        <Grid Grid.Column="1"
+              Padding="30,20"
+              RowDefinitions="Auto,Auto,*"
+              RowSpacing="25">
 
-            <Grid RowDefinitions="Auto,Auto,*">
-                <VerticalStackLayout Grid.Row="0" Padding="20" Spacing="10">
-                    <Label Text="Заголовок" FontSize="24" />
-                </VerticalStackLayout>
+            <!-- Заголовок -->
+            <Label Grid.Row="0"
+                   Text="Degenerator3000"
+                   Style="{StaticResource Headline}"
+                   SemanticProperties.HeadingLevel="Level1"/>
 
-                <!-- Панель вкладок -->
-                <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Always" Grid.Row="1">
-                    <HorizontalStackLayout x:Name="TabTemplates" Spacing="0" Padding="10">
-                    </HorizontalStackLayout>
-                </ScrollView>
+            <!-- Панель вкладок -->
+            <ScrollView Grid.Row="1"
+                        Orientation="Horizontal"
+                        HorizontalScrollBarVisibility="Always">
+                <HorizontalStackLayout x:Name="TabTemplates"
+                                       Spacing="0"
+                                       Padding="10"/>
+            </ScrollView>
 
-                <!-- Контейнер содержимого -->
-                <ContentView Grid.Row="2" x:Name="TabContentHost" />
-            </Grid>
-        </VerticalStackLayout>
-    </ScrollView>
+            <!-- Контейнер содержимого -->
+            <ScrollView Grid.Row="2"
+                        Orientation="Vertical"
+                        VerticalScrollBarVisibility="Always">
+                <ContentView x:Name="TabContentHost"/>
+            </ScrollView>
 
+        </Grid>
+    </Grid>
 </ContentPage>
