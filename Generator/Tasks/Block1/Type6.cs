@@ -1,10 +1,237 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using Core;
 
-namespace Generator.Tasks.Block1
+namespace Generator.Tasks.Block1;
+
+/// <summary>
+/// Задачи типа 6: Вписанные и центральные углы.
+/// Соответствуют задачам 6.1–6.11 из сборника.
+/// </summary>
+public static class Type6
 {
-    internal class Type6
+    /// <summary>
+    /// Задача 6.1: Центральный угол больше вписанного на X°.
+    /// Найти центральный угол.
+    /// </summary>
+    /// <remarks>
+    /// Центральный = 2 * вписанный. Разница = вписанный = X.
+    /// Ответ: 2 * X.
+    /// </remarks>
+    public class Task1 : ITask
     {
+        public void GenerateData(TaskData td)
+        {
+            var rnd = RandomProvider.Random;
+            // X от 10 до 80 (вписанный острый, < 90)
+            int X = rnd.Next(10, 80);
+            td.InputData = new[] { X.ToString() };
+            td.Answer = new[] { (2 * X).ToString() };
+        }
+    }
+
+    /// <summary>
+    /// Задача 6.2: Центральный угол больше острого вписанного на X°.
+    /// Найти вписанный угол.
+    /// </summary>
+    /// <remarks>
+    /// Вписанный = X. Ответ: X.
+    /// </remarks>
+    public class Task2 : ITask
+    {
+        public void GenerateData(TaskData td)
+        {
+            var rnd = RandomProvider.Random;
+            // X от 10 до 80 (вписанный острый)
+            int X = rnd.Next(10, 80);
+            td.InputData = new[] { X.ToString() };
+            td.Answer = new[] { X.ToString() };
+        }
+    }
+
+    /// <summary>
+    /// Задача 6.3: AC и BD — диаметры. Дан угол AOD.
+    /// Найти вписанный угол ACB.
+    /// </summary>
+    /// <remarks>
+    /// ∠ACB = (180° − ∠AOD) / 2.
+    /// </remarks>
+    public class Task3 : ITask
+    {
+        public void GenerateData(TaskData td)
+        {
+            var rnd = RandomProvider.Random;
+            // ∠AOD от 20 до 160, чётный, чтобы ответ был целым
+            int AOD = rnd.Next(10, 80) * 2;
+            td.InputData = new[] { AOD.ToString() };
+            td.Answer = new[] { ((180 - AOD) / 2).ToString() };
+        }
+    }
+
+    /// <summary>
+    /// Задача 6.4: AC и BD — диаметры. Дан вписанный угол ACB.
+    /// Найти угол AOD.
+    /// </summary>
+    /// <remarks>
+    /// ∠AOD = 180° − 2 * ∠ACB.
+    /// </remarks>
+    public class Task4 : ITask
+    {
+        public void GenerateData(TaskData td)
+        {
+            var rnd = RandomProvider.Random;
+            // ∠ACB от 10 до 80
+            int ACB = rnd.Next(10, 80);
+            td.InputData = new[] { ACB.ToString() };
+            td.Answer = new[] { (180 - 2 * ACB).ToString() };
+        }
+    }
+
+    /// <summary>
+    /// Задача 6.5: Вписанный угол опирается на дугу, равную k/n окружности.
+    /// Найти угол.
+    /// </summary>
+    /// <remarks>
+    /// Угол = (k/n) * 180°.
+    /// </remarks>
+    public class Task5 : ITask
+    {
+        public void GenerateData(TaskData td)
+        {
+            var rnd = RandomProvider.Random;
+            // k/n: 1/5, 13/36, 7/18, 5/12
+            (int k, int n)[] values = { (1, 5), (13, 36), (7, 18), (5, 12) };
+            var (k, n) = values[rnd.Next(values.Length)];
+            int angle = k * 180 / n;
+
+            td.InputData = new[] { k.ToString(), n.ToString() };
+            td.Answer = new[] { angle.ToString() };
+        }
+    }
+
+    /// <summary>
+    /// Задача 6.6: Даны дуги AC и BC, не содержащие третью точку.
+    /// Найти вписанный угол ACB.
+    /// </summary>
+    /// <remarks>
+    /// Дуга AB = 360° − дуга AC − дуга BC.
+    /// ∠ACB = дуга AB / 2.
+    /// </remarks>
+    public class Task6 : ITask
+    {
+        public void GenerateData(TaskData td)
+        {
+            var rnd = RandomProvider.Random;
+            // Дуги AC и BC от 50 до 150, чтобы дуга AB была положительной и чётной
+            int arcAC = rnd.Next(50, 150);
+            int arcBC = rnd.Next(50, 150);
+            // Проверим, что дуга AB = 360 - arcAC - arcBC > 0 и чётная
+            while (360 - arcAC - arcBC <= 0 || (360 - arcAC - arcBC) % 2 != 0)
+            {
+                arcAC = rnd.Next(50, 150);
+                arcBC = rnd.Next(50, 150);
+            }
+            int arcAB = 360 - arcAC - arcBC;
+
+            td.InputData = new[] { arcAC.ToString(), arcBC.ToString() };
+            td.Answer = new[] { (arcAB / 2).ToString() };
+        }
+    }
+
+    /// <summary>
+    /// Задача 6.7: Дан угол ACO, сторона CA — касательная, CO пересекает окружность в B.
+    /// Найти дугу AB в угле ACO.
+    /// </summary>
+    /// <remarks>
+    /// Дуга AB = 90° − ∠ACO.
+    /// </remarks>
+    public class Task7 : ITask
+    {
+        public void GenerateData(TaskData td)
+        {
+            var rnd = RandomProvider.Random;
+            // ∠ACO от 10 до 80, чтобы дуга AB была положительной
+            int ACO = rnd.Next(10, 80);
+            td.InputData = new[] { ACO.ToString() };
+            td.Answer = new[] { (90 - ACO).ToString() };
+        }
+    }
+
+    /// <summary>
+    /// Задача 6.8: Угол ACO, сторона CA — касательная, CO пересекает окружность в B.
+    /// Дана дуга AB. Найти угол ACO.
+    /// </summary>
+    /// <remarks>
+    /// ∠ACO = 90° − дуга AB.
+    /// </remarks>
+    public class Task8 : ITask
+    {
+        public void GenerateData(TaskData td)
+        {
+            var rnd = RandomProvider.Random;
+            // Дуга AB от 10 до 80
+            int arcAB = rnd.Next(10, 80);
+            td.InputData = new[] { arcAB.ToString() };
+            td.Answer = new[] { (90 - arcAB).ToString() };
+        }
+    }
+
+    /// <summary>
+    /// Задача 6.9: Дан угол ACO, сторона CA — касательная, CO пересекает окружность в B и D.
+    /// Найти дугу AD в угле ACO.
+    /// </summary>
+    /// <remarks>
+    /// Дуга AD = 90° + ∠ACO.
+    /// </remarks>
+    public class Task9 : ITask
+    {
+        public void GenerateData(TaskData td)
+        {
+            var rnd = RandomProvider.Random;
+            // ∠ACO от 10 до 80
+            int ACO = rnd.Next(10, 80);
+            td.InputData = new[] { ACO.ToString() };
+            td.Answer = new[] { (90 + ACO).ToString() };
+        }
+    }
+
+    /// <summary>
+    /// Задача 6.10: Через концы A и B дуги проведены касательные AC и BC.
+    /// Дана меньшая дуга AB. Найти угол ACB.
+    /// </summary>
+    /// <remarks>
+    /// ∠ACB = 180° − дуга AB.
+    /// </remarks>
+    public class Task10 : ITask
+    {
+        public void GenerateData(TaskData td)
+        {
+            var rnd = RandomProvider.Random;
+            // Дуга AB от 20 до 160
+            int arcAB = rnd.Next(20, 160);
+            td.InputData = new[] { arcAB.ToString() };
+            td.Answer = new[] { (180 - arcAB).ToString() };
+        }
+    }
+
+    /// <summary>
+    /// Задача 6.11: Дан угол ACB и дуга AB (не содержащая D и E).
+    /// Найти угол DAE.
+    /// </summary>
+    /// <remarks>
+    /// ∠DAE = ∠ACB (вписанные углы, опирающиеся на одну дугу).
+    /// Дуга дана для отвлечения.
+    /// </remarks>
+    public class Task11 : ITask
+    {
+        public void GenerateData(TaskData td)
+        {
+            var rnd = RandomProvider.Random;
+            // ∠ACB от 30 до 80
+            int ACB = rnd.Next(30, 80);
+            // Дуга AB от 100 до 200 (не связана с ∠ACB, для отвлечения)
+            int arcAB = rnd.Next(100, 200);
+
+            td.InputData = new[] { ACB.ToString(), arcAB.ToString() };
+            td.Answer = new[] { ACB.ToString() };
+        }
     }
 }

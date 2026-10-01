@@ -59,11 +59,45 @@ public static class Generator
         ["1.4.2"] = () => new Tasks.Block1.Type4.Task2(),
         ["1.4.3"] = () => new Tasks.Block1.Type4.Task3(),
         ["1.4.4"] = () => new Tasks.Block1.Type4.Task4(),
-        // 5. Триганометрия и Пифагор
+        // 5. Тригонометрия и Пифагор
+        ["1.5.1"] = () => new Tasks.Block1.Type5.Task1(),
+        ["1.5.2"] = () => new Tasks.Block1.Type5.Task2(),
+        ["1.5.3"] = () => new Tasks.Block1.Type5.Task3(),
+        ["1.5.4"] = () => new Tasks.Block1.Type5.Task4(),
+        ["1.5.5"] = () => new Tasks.Block1.Type5.Task5(),
+        ["1.5.6"] = () => new Tasks.Block1.Type5.Task6(),
+        ["1.5.7"] = () => new Tasks.Block1.Type5.Task7(),
+        ["1.5.8"] = () => new Tasks.Block1.Type5.Task8(),
+        ["1.5.9"] = () => new Tasks.Block1.Type5.Task9(),
+        ["1.5.10"] = () => new Tasks.Block1.Type5.Task10(),
         // 6. Вписанные и центральные углы
+        ["1.6.1"] = () => new Tasks.Block1.Type6.Task1(),
+        ["1.6.2"] = () => new Tasks.Block1.Type6.Task2(),
+        ["1.6.3"] = () => new Tasks.Block1.Type6.Task3(),
+        ["1.6.4"] = () => new Tasks.Block1.Type6.Task4(),
+        ["1.6.5"] = () => new Tasks.Block1.Type6.Task5(),
+        ["1.6.6"] = () => new Tasks.Block1.Type6.Task6(),
+        ["1.6.7"] = () => new Tasks.Block1.Type6.Task7(),
+        ["1.6.8"] = () => new Tasks.Block1.Type6.Task8(),
+        ["1.6.9"] = () => new Tasks.Block1.Type6.Task9(),
+        ["1.6.10"] = () => new Tasks.Block1.Type6.Task10(),
+        ["1.6.11"] = () => new Tasks.Block1.Type6.Task11(),
         // 7. Вписанная окружность
+        ["1.7.1"] = () => new Tasks.Block1.Type7.Task1(),
+        ["1.7.2"] = () => new Tasks.Block1.Type7.Task2(),
+        ["1.7.3"] = () => new Tasks.Block1.Type7.Task3(),
+        ["1.7.4"] = () => new Tasks.Block1.Type7.Task4(),
+        ["1.7.5"] = () => new Tasks.Block1.Type7.Task5(),
         // 8. Описанная окружность
-        // 9. Расширенная теорема синусов... //Блок 3//1. Парал-ед...
+        ["1.8.1"] = () => new Tasks.Block1.Type8.Task1(),
+        ["1.8.2"] = () => new Tasks.Block1.Type8.Task2(),
+        ["1.8.3"] = () => new Tasks.Block1.Type8.Task3(),
+        ["1.8.4"] = () => new Tasks.Block1.Type8.Task4(),
+        ["1.8.5"] = () => new Tasks.Block1.Type8.Task5(),
+        ["1.8.6"] = () => new Tasks.Block1.Type8.Task6(),
+        // 9. Расширенная теорема синусов... 
+        // 9. Расширенная теорема синусов
+        ["1.9.1"] = () => new Tasks.Block1.Type9.Task1(),
         //Блок 3
         // 1. Параллелипипед
         //["3.1.1"] = ()=> new Tasks.Block3.Type1.Task1(),
