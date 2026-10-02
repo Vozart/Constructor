@@ -26,7 +26,20 @@ namespace TestProjectForTests
     [TestClass]
     public sealed class TestBlock1Type1
     {
+        
         [TestMethod] public void Task1_Generated() => TaskAssert.AssertGenerated(new Type1.Task1());
+        [TestMethod] public void Task1_SumOfAngles()
+        {
+            var td = new TaskData();
+            var task = new Type1.Task1();
+            task.GenerateData(td);
+            // Проверяем, что сумма углов равна 180
+            int angleA = int.Parse(td.InputData[0]);
+            //int angleB = int.Parse(td.InputData[1]);
+            int angleC = int.Parse(td.Answer[0]);
+            Assert.AreEqual(180, angleA + angleA + angleC, "Сумма углов треугольника должна быть равна 180°");
+
+        }
         [TestMethod] public void Task2_Generated() => TaskAssert.AssertGenerated(new Type1.Task2());
         [TestMethod] public void Task3_Generated() => TaskAssert.AssertGenerated(new Type1.Task3());
         [TestMethod] public void Task4_Generated() => TaskAssert.AssertGenerated(new Type1.Task4());

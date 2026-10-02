@@ -17,7 +17,7 @@ public class Task1 : ITask
     public void GenerateData(TaskData td)
     {
         var rnd = RandomProvider.Random;
-        int inputAngle = rnd.Next(10, 80);
+        int inputAngle = rnd.Next(10, 81);
         td.InputData = new[] { inputAngle.ToString() };
         td.Answer = new[] { (180 - 2 * inputAngle).ToString() };
     }
@@ -33,7 +33,7 @@ public class Task2 : ITask
     public void GenerateData(TaskData td)
     {
         var rnd = RandomProvider.Random;
-        int inputAngle = rnd.Next(10, 80) * 2;   // 20..158, чётный
+        int inputAngle = rnd.Next(5, 81) * 2;   // 10..160, чётный
         td.InputData = new[] { inputAngle.ToString() };
         td.Answer = new[] { ((180 - inputAngle) / 2).ToString() };
     }

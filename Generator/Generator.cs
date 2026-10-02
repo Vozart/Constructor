@@ -128,13 +128,13 @@ public static class Generator
     /// </example>
     public static TaskData Generate(string id)
     {
-        // Ищем фабрику по id. Если нет — сообщаем, какую именно задачу
-        // запрашивали, чтобы было проще отлаживать.
+        // Ищет генератор по id. Если нет — сообщает, какую именно задачу
+        // запрашивали, чтобы было проще отлаживать
         if (!_factories.TryGetValue(id, out var factory))
             throw new KeyNotFoundException($"Задача '{id}' не найдена.");
 
         // Создаём контейнер, сразу проставляем ID, затем наполняем
-        // его данными через сгенерированный экземпляр задачи.
+        // его данными через сгенерированный экземпляр задачи
         var td = new TaskData { ID = id };
         factory().GenerateData(td);
         return td;
