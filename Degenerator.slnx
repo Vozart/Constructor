@@ -2,4 +2,5 @@
     <Project Path="Core/Core.csproj" />
     <Project Path="Generator/Generator.csproj" />
     <Project Path="GUI/GUI.csproj" />
+    <Project Path="TestProjectForTests/TestProjectForTests.csproj" Id="b1334068-1b54-4ebb-aa59-51f40f3acc6e" />
 </Solution>
