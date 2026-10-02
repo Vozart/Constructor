@@ -21,10 +21,11 @@ public class Template : ContentView
                 {
                     new RowDefinition { Height = new GridLength(1, GridUnitType.Star) },
                     new RowDefinition { Height = new GridLength(1, GridUnitType.Star) },
-                    new RowDefinition { Height = GridLength.Auto }
+                    new RowDefinition { Height = new GridLength(1, GridUnitType.Star) }
                 },
             ColumnDefinitions =
                 {
+                    new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) },
                     new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) },
                     new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) }
                 },
@@ -37,7 +38,6 @@ public class Template : ContentView
         grid.Add(label, 0, 0);
 
         AddElement(grid);
-        //AddElement(new TemplateElement());
 
         var button = new Button() { Text = "+" };
         button.Clicked += OnAddButtonClicked;
@@ -45,9 +45,16 @@ public class Template : ContentView
         AddElement(button);
     }
 
+    private void OnDeleteButtonClicke(object sender, EventArgs e)
+    {
+        RemoveElement((IView)sender);
+    }
     public void RemoveElement(IView view)
     {
-        _stack.Children.Remove(view);
+        var border = view?.Parent as Border;
+        if (border == null) return;
+
+        _stack.Children.Remove(border);
     }
     public void AddElement(IView view)
     {
@@ -69,7 +76,6 @@ public class Template : ContentView
 
     private void OnAddButtonClicked(object sender, EventArgs e)
     {
-        // Находим Border, в котором лежит нажатая кнопка
         var border = (sender as Button)?.Parent as Border;
         if (border == null) return;
 
@@ -79,7 +85,10 @@ public class Template : ContentView
         var newButton = new Button { Text = "+" };
         newButton.Clicked += OnAddButtonClicked;
 
-        _stack.Children.Insert(index, new Border { Content = new TemplateElement() });
+        var element = new TemplateElement();
+        element.ButtonClicked += OnDeleteButtonClicke;
+
+        _stack.Children.Insert(index, new Border { Content = element });
         _stack.Children.Insert(index + 1, new Border { Content = newButton });
 
         ScrollToBottomRequested?.Invoke(this, EventArgs.Empty);

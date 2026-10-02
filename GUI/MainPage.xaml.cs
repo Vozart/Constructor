@@ -16,11 +16,6 @@ public partial class MainPage : ContentPage
             new DefaultTemplate()
         };
 
-        for (int i = 0; i < 100; i++)
-        {
-            _tabs.Add(new Template() { name = $"{i}" });
-        }
-
         foreach (Template i in _tabs)
         {
             var btn = new Button { Text = i.name };
