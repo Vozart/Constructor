@@ -87,23 +87,19 @@ public static class Type4
             // Генерируем два разных основания
             int a = rnd.Next(2, 20);
             int b = rnd.Next(2, 20);
-
             // Убедимся, что они разные
             while (a == b)
             {
                 b = rnd.Next(2, 20);
             }
-
             // Определяем большее и меньшее
             int larger = Math.Max(a, b);
             int smaller = Math.Min(a, b);
-
             // Делаем большее основание чётным, чтобы ответ был целым
             if (larger % 2 != 0)
             {
                 larger++; // увеличиваем на 1, чтобы стало чётным
             }
-
             // Перемешиваем порядок для входа
             int base1 = rnd.Next(2) == 0 ? smaller : larger;
             int base2 = (base1 == smaller) ? larger : smaller;

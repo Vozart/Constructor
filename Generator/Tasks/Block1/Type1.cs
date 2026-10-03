@@ -11,7 +11,7 @@ public static class Type1
 /// Задача 1.1.1: в р/б треугольнике ABC (AC = BC) дан угол A при основании.
 /// Найти угол C при вершине. (№1–4 сборника)
 /// </summary>
-/// <remarks>∠C = 180° − 2·∠A. Вход: [10°, 79°].</remarks>
+/// <remarks>∠C = 180° − 2·∠A. Вход: [10°, 80°].</remarks>
 public class Task1 : ITask
 {
     public void GenerateData(TaskData td)
@@ -43,13 +43,13 @@ public class Task2 : ITask
 /// Задача 1.1.3: в р/б треугольнике дан внешний угол при основании.
 /// Найти угол C при вершине. (№9–12)
 /// </summary>
-/// <remarks>Внешний угол при B = 180° − ∠B. Ответ: ∠C = 2·внеш − 180°. Вход: [100°, 169°].</remarks>
+/// <remarks>Внешний угол при B = 180° − ∠B. Ответ: ∠C = 2·внеш − 180°. Вход: [100°, 160°].</remarks>
 public class Task3 : ITask
 {
     public void GenerateData(TaskData td)
     {
         var rnd = RandomProvider.Random;
-        int inputAngle = rnd.Next(100, 170);
+        int inputAngle = rnd.Next(100, 161);
         td.InputData = new[] { inputAngle.ToString() };
         td.Answer = new[] { (2 * inputAngle - 180).ToString() };
     }
@@ -65,7 +65,7 @@ public class Task4 : ITask
     public void GenerateData(TaskData td)
     {
         var rnd = RandomProvider.Random;
-        int inputAngle = rnd.Next(10, 80) * 2;
+        int inputAngle = rnd.Next(10, 81) * 2;
         td.InputData = new[] { inputAngle.ToString() };
         td.Answer = new[] { (90 + inputAngle / 2).ToString() };
     }
@@ -91,13 +91,13 @@ public class Task5 : ITask
 /// Задача 1.1.6: в пр/уг треугольнике дан острый угол B.
 /// Найти угол между биссектрисой CD и медианой CM из прямого угла C. (№21–24)
 /// </summary>
-/// <remarks>|45° − ∠B|. Вход: [5°, 39°], чтобы ответ был положительным.</remarks>
+/// <remarks>Вход: [5°, 40°], чтобы ответ был положительным.</remarks>
 public class Task6 : ITask
 {
     public void GenerateData(TaskData td)
     {
         var rnd = RandomProvider.Random;
-        int inputAngle = rnd.Next(5, 40);
+        int inputAngle = rnd.Next(5, 41);
         td.InputData = new[] { inputAngle.ToString() };
         td.Answer = new[] { (45 - inputAngle).ToString() };
     }
@@ -113,7 +113,7 @@ public class Task7 : ITask
     public void GenerateData(TaskData td)
     {
         var rnd = RandomProvider.Random;
-        int inputAngle = rnd.Next(5, 40);
+        int inputAngle = rnd.Next(5, 41);
         td.InputData = new[] { inputAngle.ToString() };
         td.Answer = new[] { (45 - inputAngle).ToString() };
     }
@@ -123,13 +123,13 @@ public class Task7 : ITask
 /// Задача 1.1.8: в пр/уг треугольнике дан острый угол B.
 /// Найти угол между высотой CH и биссектрисой CD из прямого угла C. (№29–32)
 /// </summary>
-/// <remarks>|45° − ∠B|. Совпадает с 1.1.6 — это геометрически верно.</remarks>
+/// <remarks>|45° − ∠B|. </remarks>
 public class Task8 : ITask
 {
     public void GenerateData(TaskData td)
     {
         var rnd = RandomProvider.Random;
-        int inputAngle = rnd.Next(5, 40);
+        int inputAngle = rnd.Next(5, 41);
         td.InputData = new[] { inputAngle.ToString() };
         td.Answer = new[] { (45 - inputAngle).ToString() };
     }
