@@ -1,4 +1,5 @@
 <Solution>
+    <Project Path="Converter/Converter.csproj" />
     <Project Path="Core/Core.csproj" />
     <Project Path="Generator/Generator.csproj" />
     <Project Path="GUI/GUI.csproj" />

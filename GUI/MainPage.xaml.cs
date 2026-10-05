@@ -18,14 +18,18 @@ public partial class MainPage : ContentPage
 
         foreach (Template i in _tabs)
         {
-            var btn = new Button { Text = i.name };
-            btn.Clicked += OnTabClicked;
-            TabTemplates.Children.Add(btn);
+            AddTemplate(i);
         }
 
         ShowTab(_tabs[0]);
     }
-
+    
+    private void AddTemplate(Template t)
+    {
+        var btn = new Button { Text = t.name };
+        btn.Clicked += OnTabClicked;
+        TabTemplates.Children.Add(btn);
+    }
     private void OnTabClicked(object sender, EventArgs e)
     {
         if (sender is Button btn)

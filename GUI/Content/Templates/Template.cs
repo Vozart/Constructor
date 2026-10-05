@@ -49,6 +49,33 @@ public class Template : ContentView
     {
         RemoveElement((IView)sender);
     }
+
+    private void SwapElement(object? sender, bool e)
+    {
+        var border = (sender as TemplateElement)?.Parent as Border;
+        if (border == null) return;
+
+        int index = _stack.Children.IndexOf(border);
+        if (index < 0) return;
+
+        int target = e ? index - 1 : index + 1;
+
+        if (target < 0 || target >= _stack.Children.Count - 1) return;
+
+        MainThread.BeginInvokeOnMainThread(() =>
+        {
+            int i = Math.Min(index, target);
+            int j = Math.Max(index, target);
+
+            var a = _stack.Children[i];
+            var b = _stack.Children[j];
+
+            _stack.Children.RemoveAt(j);
+            _stack.Children.RemoveAt(i);
+            _stack.Children.Insert(i, b);
+            _stack.Children.Insert(j, a);
+        });
+    }
     public void RemoveElement(IView view)
     {
         var border = view?.Parent as Border;
@@ -87,10 +114,13 @@ public class Template : ContentView
 
         var element = new TemplateElement();
         element.ButtonClicked += OnDeleteButtonClicke;
+        element.OnSwapButtonClicked += SwapElement;
 
         _stack.Children.Insert(index, new Border { Content = element });
         _stack.Children.Insert(index + 1, new Border { Content = newButton });
 
         ScrollToBottomRequested?.Invoke(this, EventArgs.Empty);
     }
+
+
 }
