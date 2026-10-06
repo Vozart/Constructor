@@ -1,4 +1,4 @@
-using GUI.Content;
+using Core.Content;
 
 namespace GUI.Content.Templates;
 
