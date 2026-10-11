@@ -21,11 +21,11 @@ public static class Type5
         public void GenerateData(TaskData td)
         {
             var rnd = RandomProvider.Random;
-            // Пифагоровы тройки для красоты: (3,4,5), (6,8,10), (5,12,13), (8,15,17)
             // cos(A) = (AB/2) / AC. Пусть AB/2 = k * p, AC = k * q, где p/q — простая дробь.
-            // Возьмем cos(A) из набора: 0.25, 0.3, 0.4, 0.5, 0.6, 0.8
-            double[] cosValues = { 0.25, 0.3, 0.4, 0.5, 0.6, 0.8 };
-            double cosA = cosValues[rnd.Next(cosValues.Length)];
+            // Возьмем 0.2 <= cos(A) <= 0.8, 100 * cos(A) - целое, делится на 5
+            double cosA = rnd.Next(4, 17) / 20.0;
+            //double[] cosValues = { 0.25, 0.3, 0.4, 0.5, 0.6, 0.8 };
+            //double cosA = cosValues[rnd.Next(cosValues.Length)];
 
             // AC = side, AB = 2 * cosA * side. Чтобы AB было целым, side должно быть кратно знаменателю cosA.
             // cosA = 0.25 = 1/4 => side кратно 4
@@ -36,13 +36,20 @@ public static class Type5
             // cosA = 0.8 = 4/5 => side кратно 5
             int denominator = cosA switch
             {
+                0.2 => 5,
                 0.25 => 4,
                 0.3 => 10,
+                0.35 => 20,
                 0.4 => 5,
+                0.45 => 20,
                 0.5 => 2,
+                0.55 => 20,
                 0.6 => 5,
+                0.65 => 20,
+                0.7 => 10,
+                0.75 => 4,
                 0.8 => 5,
-                _ => 1
+                _ => 20
             };
 
             int multiplier = rnd.Next(2, 10); // 2..9
@@ -68,8 +75,8 @@ public static class Type5
         public void GenerateData(TaskData td)
         {
             var rnd = RandomProvider.Random;
-            // cos(B) = 3/5, 4/5, 5/13, 12/13, 8/17, 15/17
-            (int num, int den)[] cosValues = { (3, 5), (4, 5), (5, 13), (12, 13), (8, 17), (15, 17) };
+            // cos(B) = ?/5, ?/7
+            (int num, int den)[] cosValues = { (2, 5), (3, 5), (4, 5), (2, 7), (3, 7), (4, 7), (5, 7), (6, 7) };
             var (num, den) = cosValues[rnd.Next(cosValues.Length)];
 
             // BC должно быть кратно num, чтобы AB = BC / (num/den) = BC * den / num было целым.
@@ -87,6 +94,7 @@ public static class Type5
     /// Найти синус угла A между ними.
     /// </summary>
     /// <remarks>
+    /// Дорогой наблюдатель! Если ты читаешь это, то знай: эта штука не работает.
     /// sin(A) = BC / AB, где BC = sqrt(AB² − AC²).
     /// Используем пифагоровы тройки.
     /// </remarks>
@@ -109,6 +117,7 @@ public static class Type5
             td.InputData = new[] { AB.ToString(), AC.ToString() };
             // Ответ: sin(A) = BC / AB в виде десятичной дроби
             double sinA = (double)BC / AB;
+            // А как же 5/13?
             td.Answer = new[] { sinA.ToString("0.##") };
         }
     }
@@ -118,6 +127,7 @@ public static class Type5
     /// Найти косинус угла A между гипотенузой и другим катетом AC.
     /// </summary>
     /// <remarks>
+    /// Дорогой наблюдатель! Если ты читаешь это, то знай: эта штука не работает
     /// cos(A) = AC / AB, где AC = sqrt(AB² − BC²).
     /// Используем пифагоровы тройки.
     /// </remarks>
@@ -138,6 +148,7 @@ public static class Type5
 
             td.InputData = new[] { AB.ToString(), BC.ToString() };
             double cosA = (double)AC / AB;
+            // А как же 5/13?
             td.Answer = new[] { cosA.ToString("0.##") };
         }
     }
@@ -147,6 +158,7 @@ public static class Type5
     /// Найти sin(B).
     /// </summary>
     /// <remarks>
+    /// Дорогой наблюдатель! Помни: реальность - иллюзия.
     /// sin(B) = cos(A) = sqrt(1 − sin²(A)).
     /// </remarks>
     public class Task5 : ITask
@@ -155,7 +167,8 @@ public static class Type5
         {
             var rnd = RandomProvider.Random;
             // sin(A) из набора: 0.6, 0.8 (или 0.28, 0.96, но реже)
-            double[] sinValues = { 0.6, 0.8 };
+            // Я бы с радостью воспользовался дробями и корнями(((
+            double[] sinValues = { 0.6, 0.8, 0.28, 0.96 };
             double sinA = sinValues[rnd.Next(sinValues.Length)];
             double sinB = Math.Sqrt(1 - sinA * sinA);
 
@@ -169,6 +182,7 @@ public static class Type5
     /// Найти гипотенузу AB.
     /// </summary>
     /// <remarks>
+    /// Дорогой наблюдатель! Если ты читаешь это, то знай: эта штука не работает
     /// tg(A) = BC / AC => BC = AC * tg(A). AB = sqrt(AC² + BC²).
     /// Используем пифагоровы тройки.
     /// </remarks>
@@ -187,6 +201,7 @@ public static class Type5
             int BC = num * multiplier;
             int AB = (int)Math.Sqrt(AC * AC + BC * BC);
 
+            // А как же 4/3?
             td.InputData = new[] { AC.ToString(), $"{num}/{den}" };
             td.Answer = new[] { AB.ToString() };
         }
@@ -197,6 +212,7 @@ public static class Type5
     /// Найти боковую сторону AC.
     /// </summary>
     /// <remarks>
+    /// Дорогой наблюдатель! Помни: реальность - иллюзия.
     /// sin(A) = sqrt(1 − cos²(A)). AC = CH / sin(A).
     /// </remarks>
     public class Task7 : ITask
@@ -205,7 +221,8 @@ public static class Type5
         {
             var rnd = RandomProvider.Random;
             // cos(A) = 4/5, 3/5, 0.8, 0.6, 0.28 (7/25)
-            (double cos, double sin)[] values = { (0.8, 0.6), (0.6, 0.8), (0.28, 0.96) };
+            // Я бы с радостью воспользовался дробями и корнями(((
+            (double cos, double sin)[] values = { (0.8, 0.6), (0.6, 0.8), (0.28, 0.96), (0.96, 0.28) };
             var (cosA, sinA) = values[rnd.Next(values.Length)];
 
             // CH должно быть кратно sinA (в виде дроби). Если sinA = 0.6 = 3/5, CH кратно 3.
@@ -215,6 +232,7 @@ public static class Type5
                 0.6 => 3,
                 0.8 => 4,
                 0.96 => 24,
+                0.28 => 7,
                 _ => 1
             };
 
@@ -241,8 +259,24 @@ public static class Type5
             var rnd = RandomProvider.Random;
             // sin = AH/AB. Выбираем AB и sin так, чтобы AH было целым.
             // sin = 0.4 = 2/5, AB кратно 5. sin = 0.3 = 3/10, AB кратно 10. sin = 0.5 = 1/2, AB кратно 2.
-            (double sin, int den)[] values = { (0.4, 5), (0.3, 10), (0.5, 2), (0.6, 5), (0.8, 5) };
-            var (sinVal, den) = values[rnd.Next(values.Length)];
+            double sinVal = rnd.Next(4, 17) / 20.0;
+            int den = sinVal switch
+            {
+                0.2 => 5,
+                0.25 => 4,
+                0.3 => 10,
+                0.35 => 20,
+                0.4 => 5,
+                0.45 => 20,
+                0.5 => 2,
+                0.55 => 20,
+                0.6 => 5,
+                0.65 => 20,
+                0.7 => 10,
+                0.75 => 4,
+                0.8 => 5,
+                _ => 20
+            };
 
             int multiplier = rnd.Next(2, 10); // 2..9
             int AB = den * multiplier;
@@ -254,7 +288,7 @@ public static class Type5
     }
 
     /// <summary>
-    /// Задача 5.9: В равнобедренном треугольнике ABC (AC = BC) дано основание AB, высота AH и BH.
+    /// Задача 5.9: В равнобедренном треугольнике ABC (AC = BC) дано основание AB и BH (AH - высота).
     /// Найти косинус угла BAC.
     /// </summary>
     /// <remarks>
@@ -266,8 +300,24 @@ public static class Type5
         {
             var rnd = RandomProvider.Random;
             // cos = BH/AB. Выбираем AB и cos так, чтобы BH было целым.
-            (double cos, int den)[] values = { (0.4, 5), (0.3, 10), (0.5, 2), (0.6, 5), (0.8, 5) };
-            var (cosVal, den) = values[rnd.Next(values.Length)];
+            double cosVal = rnd.Next(4, 17) / 20.0;
+            int den = cosVal switch
+            {
+                0.2 => 5,
+                0.25 => 4,
+                0.3 => 10,
+                0.35 => 20,
+                0.4 => 5,
+                0.45 => 20,
+                0.5 => 2,
+                0.55 => 20,
+                0.6 => 5,
+                0.65 => 20,
+                0.7 => 10,
+                0.75 => 4,
+                0.8 => 5,
+                _ => 20
+            };
 
             int multiplier = rnd.Next(2, 10); // 2..9
             int AB = den * multiplier;
@@ -283,12 +333,15 @@ public static class Type5
     /// Найти синус угла ACB.
     /// </summary>
     /// <remarks>
+    /// Дорогой наблюдатель! Эта задача идентична 5.8, однако условие не то. 
+    /// Если это задание для 149, 150, то точно что-то не так.
     /// sin(C) = 2 * sin(A) * cos(A), где sin(A) = AH/AB, cos(A) = sqrt(1 − sin²(A)).
     /// </remarks>
     public class Task10 : ITask
     {
         public void GenerateData(TaskData td)
         {
+            // Не понял
             var rnd = RandomProvider.Random;
             // sin(A) = AH/AB. Возьмем sin(A) = 0.6, cos(A)=0.8 => sin(C)=0.96.
             // Или sin(A)=0.8, cos(A)=0.6 => sin(C)=0.96.

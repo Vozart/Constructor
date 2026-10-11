@@ -1,4 +1,5 @@
-﻿using Core;
+﻿using System.Net;
+using Core;
 
 namespace Generator.Tasks.Block1;
 
@@ -22,63 +23,13 @@ public static class Type7
         public void GenerateData(TaskData td)
         {
             var rnd = RandomProvider.Random;
-            // Выбираем случайный вариант: какую сторону ищем
-            int variant = rnd.Next(3); // 0: CD, 1: AD, 2: BC
+            int a = rnd.Next(5, 20);
+            int b = rnd.Next(5, 20);
+            int c = rnd.Next(5, a + b - 4); // противолежащая
+            int d = a + b - c; // ищем
 
-            int AB, BC, CD, AD;
-
-            if (variant == 0)
-            {
-                // Ищем CD. Даны AB, BC, AD.
-                AB = rnd.Next(5, 20);
-                BC = rnd.Next(5, 20);
-                AD = rnd.Next(5, 20);
-                // CD = BC + AD - AB, должно быть > 0
-                CD = BC + AD - AB;
-                while (CD <= 0)
-                {
-                    AB = rnd.Next(5, 20);
-                    BC = rnd.Next(5, 20);
-                    AD = rnd.Next(5, 20);
-                    CD = BC + AD - AB;
-                }
-                td.InputData = new[] { AB.ToString(), BC.ToString(), AD.ToString() };
-                td.Answer = new[] { CD.ToString() };
-            }
-            else if (variant == 1)
-            {
-                // Ищем AD. Даны AB, BC, CD.
-                AB = rnd.Next(5, 20);
-                BC = rnd.Next(5, 20);
-                CD = rnd.Next(5, 20);
-                AD = AB + CD - BC;
-                while (AD <= 0)
-                {
-                    AB = rnd.Next(5, 20);
-                    BC = rnd.Next(5, 20);
-                    CD = rnd.Next(5, 20);
-                    AD = AB + CD - BC;
-                }
-                td.InputData = new[] { AB.ToString(), BC.ToString(), CD.ToString() };
-                td.Answer = new[] { AD.ToString() };
-            }
-            else
-            {
-                // Ищем BC. Даны AB, CD, AD.
-                AB = rnd.Next(5, 20);
-                CD = rnd.Next(5, 20);
-                AD = rnd.Next(5, 20);
-                BC = AB + CD - AD;
-                while (BC <= 0)
-                {
-                    AB = rnd.Next(5, 20);
-                    CD = rnd.Next(5, 20);
-                    AD = rnd.Next(5, 20);
-                    BC = AB + CD - AD;
-                }
-                td.InputData = new[] { AB.ToString(), CD.ToString(), AD.ToString() };
-                td.Answer = new[] { BC.ToString() };
-            }
+            td.InputData = new[] { a.ToString(), b.ToString(), c.ToString() };
+            td.Answer = new[] { d.ToString() };
         }
     }
 
@@ -116,7 +67,7 @@ public static class Type7
             var rnd = RandomProvider.Random;
             int AB = rnd.Next(5, 20);
             // P = 2 * (AB + CD). Пусть CD от 5 до 20, тогда P от 2*(AB+5) до 2*(AB+20).
-            int CD = rnd.Next(5, 21);
+            int CD = rnd.Next(5, 20);
             int P = 2 * (AB + CD);
             td.InputData = new[] { P.ToString(), AB.ToString() };
             td.Answer = new[] { CD.ToString() };
@@ -138,14 +89,14 @@ public static class Type7
         public void GenerateData(TaskData td)
         {
             var rnd = RandomProvider.Random;
-            // Большая боковая c от 5 до 20
+            // Радиус окружности
+            int r = rnd.Next(2, 11);
+            // Меньшая боковая сторона (высота)
+            int d = 2 * r;
+            // Больша боковая сторона
             int c = rnd.Next(5, 21);
-            // Меньшая боковая d (высота) от 2 до 20, чётная
-            int d = rnd.Next(1, 11) * 2;
-            // P = 2 * (c + d)
+            // Периметр трапеции
             int P = 2 * (c + d);
-            // r = d / 2
-            int r = d / 2;
 
             td.InputData = new[] { P.ToString(), c.ToString() };
             td.Answer = new[] { r.ToString() };

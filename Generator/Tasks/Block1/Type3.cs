@@ -1,4 +1,5 @@
-﻿using Core;
+﻿using System.Runtime.Intrinsics.X86;
+using Core;
 
 namespace Generator.Tasks.Block1;
 
@@ -21,33 +22,26 @@ public static class Type3
         public void GenerateData(TaskData td)
         {
             var rnd = RandomProvider.Random;
-            // Меньшая сторона a от 5 до 15
-            int a = rnd.Next(5, 16);
-            // Высота к меньшей стороне h_a от 3 до 10
-            int h_a = rnd.Next(3, 11);
-            // Большая сторона b: подбираем так, чтобы (a * h_a) делилось на b нацело.
-            // Ищем делители числа (a * h_a), которые больше a.
+            // Меньшая сторона a от 5 до 30
+            int a = rnd.Next(5, 31);
+            // Высота к меньшей стороне h_a от 3 до 20
+            int h_a = rnd.Next(3, 21);
+            // Большая сторона b: подбираем так, чтобы (a * h_a) делилось на b без периодичности.
+            // Ищем делители числа (a * h_a), которые больше max(a, h_a).
             int area = a * h_a;
             int b = 0;
             // Перебираем возможные делители от a+1 до area
             var divisors = new List<int>();
-            for (int i = a + 1; i <= area; i++)
+            for (int i = Math.Max(a, h_a) + 1; i <= area; i++)
             {
-                if (area % i == 0)
+                var x = 10.0 * area / i;
+                if (Math.Abs(x - Math.Round(x)) < 1e-9)
                     divisors.Add(i);
             }
-            if (divisors.Count > 0)
-            {
-                b = divisors[rnd.Next(divisors.Count)];
-            }
-            else
-            {
-                b = area / 2;
-                if (b <= a) b = area;
-            }
+            b = divisors[rnd.Next(divisors.Count)];
 
             td.InputData = new[] { a.ToString(), h_a.ToString(), b.ToString() };
-            td.Answer = new[] { (area / b).ToString() };
+            td.Answer = new[] { ((double)area / b).ToString("##.##") };
         }
     }
 
@@ -108,14 +102,15 @@ public static class Type3
             var rnd = RandomProvider.Random;
             // Большая сторона a от 10 до 30
             int a = rnd.Next(10, 31);
-            // Высота к большей стороне h_a от 3 до 15
-            int h_a = rnd.Next(3, 16);
+            // Высота к большей стороне h_a от 3 до a-6
+            int h_a = rnd.Next(3, a - 5);
             // Меньшая сторона b: подбираем так, чтобы (a * h_a) делилось на b нацело.
             int area = a * h_a;
             var divisors = new List<int>();
-            for (int i = 2; i < a; i++) // b должна быть меньше a
+            for (int i = h_a + 1; i < a; i++) // b должна быть меньше a и больше h_a.
             {
-                if (area % i == 0)
+                var x = 10.0 * area / i;
+                if (Math.Abs(x - Math.Round(x)) < 1e-9)
                     divisors.Add(i);
             }
             int b;
@@ -125,14 +120,12 @@ public static class Type3
             }
             else
             {
-                // если делителей нет, берем b = a/2 (если делится) или 1
-                b = a / 2;
-                if (b == 0) b = 1;
-                area = b * (area / b); // на всякий случай
+                // если делителей нет, берем b = h_a (как крайний случай с пр/уг тр-ком)
+                b = h_a;
             }
 
             td.InputData = new[] { a.ToString(), h_a.ToString(), b.ToString() };
-            td.Answer = new[] { (area / b).ToString() };
+            td.Answer = new[] { ((double)area / b).ToString("##.##") };
         }
     }
 
@@ -149,11 +142,11 @@ public static class Type3
         public void GenerateData(TaskData td)
         {
             var rnd = RandomProvider.Random;
-            // Боковая сторона от 6 до 30, чётная
-            int side = rnd.Next(3, 16) * 2;
+            // Боковая сторона от 6 до 30
+            int side = rnd.Next(6, 31);
 
             td.InputData = new[] { side.ToString() };
-            td.Answer = new[] { (side * side / 4).ToString() };
+            td.Answer = new[] { (side * side / 4.0).ToString("###.##") };
         }
     }
 

@@ -14,17 +14,14 @@ public static class Type9
     /// </summary>
     /// <remarks>
     /// По расширенной теореме синусов: AB / sin(C) = 2R => R = AB / (2 * sin(C)).
-    /// В задачах угол C тупой: 120° или 135°.
-    /// Если C = 120°, то AB = R√3, ответ R.
-    /// Если C = 135°, то AB = R√2, ответ R.
     /// </remarks>
     public class Task1 : ITask
     {
         public void GenerateData(TaskData td)
         {
             var rnd = RandomProvider.Random;
-            // Выбираем угол C: 120° или 135°
-            int[] angles = { 120, 135 };
+            // Выбираем угол C из стандартных
+            int[] angles = { 30, 45, 60, 90, 120, 135, 150 };
             int angleC = angles[rnd.Next(angles.Length)];
 
             // Выбираем радиус R от 2 до 20
@@ -35,6 +32,12 @@ public static class Type9
             // Если C = 135°, sin = √2/2, AB = R√2
             // Вход: коэффициент при корне и угол.
             // Например, если AB = 3√2, то InputData = ["3", "135"].
+            // Но! так было бы для нормальных. Теперь:
+            // C = 30 или C = 150 => sin = 1/2, AB = R
+            // C = 45 или C = 135 => sin = √2/2, AB = R√2
+            // C = 60 или C = 120 => sin = √3/2, AB = R√3
+            // C = 90 => sin = 1, AB = 2R
+            // Удачи))
 
             td.InputData = new[] { R.ToString(), angleC.ToString() };
             td.Answer = new[] { R.ToString() };

@@ -20,14 +20,9 @@ public static class Type8
         public void GenerateData(TaskData td)
         {
             var rnd = RandomProvider.Random;
-            int ABD = rnd.Next(20, 70);
-            int CAD = rnd.Next(20, 70);
-            // Проверим, что сумма < 180 (чтобы угол ABC был < 180)
-            while (ABD + CAD >= 180)
-            {
-                ABD = rnd.Next(20, 70);
-                CAD = rnd.Next(20, 70);
-            }
+            int ABD = rnd.Next(20, 80);
+            int CAD = rnd.Next(20, 80);
+
             td.InputData = new[] { ABD.ToString(), CAD.ToString() };
             td.Answer = new[] { (ABD + CAD).ToString() };
         }
@@ -45,19 +40,13 @@ public static class Type8
         public void GenerateData(TaskData td)
         {
             var rnd = RandomProvider.Random;
-            // ∠CAD от 20 до 60
-            int CAD = rnd.Next(20, 60);
-            // ∠ABD от 20 до 60
-            int ABD = rnd.Next(20, 60);
+            // ∠CAD от 20 до 80
+            int CAD = rnd.Next(20, 80);
+            // ∠ABD от 20 до 80
+            int ABD = rnd.Next(20, 80);
             // ∠ABC = ∠ABD + ∠CAD
             int ABC = ABD + CAD;
-            // Проверим, что ABC < 180
-            while (ABC >= 180)
-            {
-                CAD = rnd.Next(20, 60);
-                ABD = rnd.Next(20, 60);
-                ABC = ABD + CAD;
-            }
+
             td.InputData = new[] { ABC.ToString(), CAD.ToString() };
             td.Answer = new[] { ABD.ToString() };
         }
@@ -75,18 +64,13 @@ public static class Type8
         public void GenerateData(TaskData td)
         {
             var rnd = RandomProvider.Random;
-            // ∠ABD от 20 до 60
-            int ABD = rnd.Next(20, 60);
-            // ∠CAD от 20 до 60
-            int CAD = rnd.Next(20, 60);
+            // ∠ABD от 20 до 80
+            int ABD = rnd.Next(20, 80);
+            // ∠CAD от 20 до 80
+            int CAD = rnd.Next(20, 80);
             // ∠ABC = ∠ABD + ∠CAD
             int ABC = ABD + CAD;
-            while (ABC >= 180)
-            {
-                ABD = rnd.Next(20, 60);
-                CAD = rnd.Next(20, 60);
-                ABC = ABD + CAD;
-            }
+
             td.InputData = new[] { ABC.ToString(), ABD.ToString() };
             td.Answer = new[] { CAD.ToString() };
         }
@@ -127,10 +111,8 @@ public static class Type8
             var rnd = RandomProvider.Random;
             int X = rnd.Next(30, 150);
             int Y = rnd.Next(30, 150);
-            // Проверим, что оставшиеся углы положительны
-            while (180 - X <= 0 || 180 - Y <= 0)
+            while (X + Y == 180 || X == Y)
             {
-                X = rnd.Next(30, 150);
                 Y = rnd.Next(30, 150);
             }
             int smaller = 180 - Math.Max(X, Y);
@@ -154,7 +136,7 @@ public static class Type8
             var rnd = RandomProvider.Random;
             int X = rnd.Next(30, 150);
             int Y = rnd.Next(30, 150);
-            while (180 - X <= 0 || 180 - Y <= 0)
+            while (X + Y == 180 || X == Y)
             {
                 X = rnd.Next(30, 150);
                 Y = rnd.Next(30, 150);

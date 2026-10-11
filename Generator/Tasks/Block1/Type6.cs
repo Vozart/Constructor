@@ -62,7 +62,7 @@ public static class Type6
             // ∠AOD от 20 до 160, чётный, чтобы ответ был целым
             int AOD = rnd.Next(10, 80) * 2;
             td.InputData = new[] { AOD.ToString() };
-            td.Answer = new[] { ((180 - AOD) / 2).ToString() };
+            td.Answer = new[] { (90 - AOD / 2).ToString() };
         }
     }
 
@@ -97,8 +97,17 @@ public static class Type6
         public void GenerateData(TaskData td)
         {
             var rnd = RandomProvider.Random;
-            // k/n: 1/5, 13/36, 7/18, 5/12
-            (int k, int n)[] values = { (1, 5), (13, 36), (7, 18), (5, 12) };
+            // k/n: 1/5, 13/36, 7/18, 5/12, ...
+            (int k, int n)[] values = { (1, 4), (1, 5), (2, 5), (1, 6), (1, 9), (2, 9),
+                                        (1, 10), (3, 10), (1, 12), (5, 12), (1, 15), (2, 15),
+                                        (4, 15), (7, 15), (1, 18), (5, 18), (7, 18), (3, 20),
+                                        (7, 20), (9, 20), (7, 30), (11, 30), (13, 30), (5, 36),
+                                        (7, 36), (11, 36), (13, 36), (17, 36), (4, 45), (7, 45),
+                                        (8, 45), (11, 45), (13, 45), (14, 45), (16, 45), (17, 45),
+                                        (19, 45), (22, 45), (7, 60), (11, 60), (13, 60), (17, 60),
+                                        (19, 60), (23, 60), (29, 60), (7, 90), (11, 90), (13, 90),
+                                        (17, 90), (19, 90), (23, 90), (29, 90), (31, 90), (37, 90),
+                                        (41, 90), (43, 90) };
             var (k, n) = values[rnd.Next(values.Length)];
             int angle = k * 180 / n;
 
@@ -124,9 +133,8 @@ public static class Type6
             int arcAC = rnd.Next(50, 150);
             int arcBC = rnd.Next(50, 150);
             // Проверим, что дуга AB = 360 - arcAC - arcBC > 0 и чётная
-            while (360 - arcAC - arcBC <= 0 || (360 - arcAC - arcBC) % 2 != 0)
+            while ((arcAC + arcBC) % 2 != 0)
             {
-                arcAC = rnd.Next(50, 150);
                 arcBC = rnd.Next(50, 150);
             }
             int arcAB = 360 - arcAC - arcBC;
@@ -217,8 +225,7 @@ public static class Type6
     /// Найти угол DAE.
     /// </summary>
     /// <remarks>
-    /// ∠DAE = ∠ACB (вписанные углы, опирающиеся на одну дугу).
-    /// Дуга дана для отвлечения.
+    /// ∠DAE = ∠ADB - ∠ACB = дуга AB / 2 - ∠ACB
     /// </remarks>
     public class Task11 : ITask
     {
@@ -227,11 +234,11 @@ public static class Type6
             var rnd = RandomProvider.Random;
             // ∠ACB от 30 до 80
             int ACB = rnd.Next(30, 80);
-            // Дуга AB от 100 до 200 (не связана с ∠ACB, для отвлечения)
-            int arcAB = rnd.Next(100, 200);
+            // Дуга AB от 100 до 200, четная
+            int arcAB = rnd.Next(50, 100) * 2;
 
             td.InputData = new[] { ACB.ToString(), arcAB.ToString() };
-            td.Answer = new[] { ACB.ToString() };
+            td.Answer = new[] { (arcAB / 2 - ACB).ToString() };
         }
     }
 }
