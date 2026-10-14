@@ -25,16 +25,14 @@ internal static class Program
         // 1. Формируем запрос: 3 варианта, в каждом — три задачи.
         var request = new GenerationRequest();
 
-        for (int v = 1; v <= 3; v++)
+        for (int v = 1; v <= 100; v++)
         {
             request.Variants.Add(new VariantRequest
             {
                 VariantNumber = v,
                 Tasks = new List<TaskRequest>
                 {
-                    new() { TaskId = "1.2.1", Count = 1 },   // 1 блок, тип 2.1
-                    new() { TaskId = "1.5.5", Count = 1 },   // 1 блок, тип 2.5
-                    new() { TaskId = "1.3.1", Count = 1 },   // 3 блок, тип 2.1
+                    new() { TaskId = "1.5.10", Count = 1 },                       
                 }
             });
         }
