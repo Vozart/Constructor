@@ -1,4 +1,5 @@
 ﻿using Core;
+using Core.Content;
 
 namespace Generator.Tasks.Block1;
 
@@ -17,6 +18,7 @@ public static class Type2
     /// В четырехугольнике AEOD углы E и D прямые (90°). 
     /// Сумма углов четырехугольника 360°, значит ∠DOE = 180° − ∠A.
     /// </remarks>
+    [TaskId("1.2.1")]
     public class Task1 : ITask
     {
         public void GenerateData(TaskData td)
@@ -38,6 +40,7 @@ public static class Type2
     /// ∠AOB = 90° + ∠C / 2. 
     /// Генерируем чётный угол C, чтобы ответ был целым числом.
     /// </remarks>
+    [TaskId("1.2.2")]
     public class Task2 : ITask
     {
         public void GenerateData(TaskData td)
@@ -60,6 +63,7 @@ public static class Type2
     /// Меньший угол = (180° − разница) / 2. 
     /// Разница должна быть чётной для целого ответа.
     /// </remarks>
+    [TaskId("1.2.3")]
     public class Task3 : ITask
     {
         public void GenerateData(TaskData td)
@@ -80,6 +84,7 @@ public static class Type2
     /// <remarks>
     /// Больший угол = 180° − Меньший угол = (180° + разница) / 2.
     /// </remarks>
+    [TaskId("1.2.4")]
     public class Task4 : ITask
     {
         public void GenerateData(TaskData td)
@@ -103,6 +108,7 @@ public static class Type2
     /// ∠BDC = ∠B / 2 = (180° − ∠A) / 2. 
     /// Угол A должен быть чётным для целого ответа.
     /// </remarks>
+    [TaskId("1.2.5")]
     public class Task5 : ITask
     {
         public void GenerateData(TaskData td)

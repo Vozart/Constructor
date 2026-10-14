@@ -1,5 +1,6 @@
 ﻿using System.Net;
 using Core;
+using Core.Content;
 
 namespace Generator.Tasks.Block1;
 
@@ -18,6 +19,7 @@ public static class Type7
     /// Если даны AB, BC, AD, то CD = BC + AD − AB.
     /// Генерируем три стороны так, чтобы четвёртая была положительной.
     /// </remarks>
+    [TaskId("1.7.1")]
     public class Task1 : ITask
     {
         public void GenerateData(TaskData td)
@@ -40,6 +42,7 @@ public static class Type7
     /// <remarks>
     /// P = 2 * (AB + CD).
     /// </remarks>
+    [TaskId("1.7.2")]
     public class Task2 : ITask
     {
         public void GenerateData(TaskData td)
@@ -60,6 +63,7 @@ public static class Type7
     /// P = 2 * (AB + CD) => CD = P/2 − AB.
     /// P должно быть чётным и больше 2*AB.
     /// </remarks>
+    [TaskId("1.7.3")]
     public class Task3 : ITask
     {
         public void GenerateData(TaskData td)
@@ -84,6 +88,7 @@ public static class Type7
     /// d = P/2 − c. r = d/2 = (P/2 − c)/2 = P/4 − c/2.
     /// Генерируем так, чтобы d было чётным (тогда r целое).
     /// </remarks>
+    [TaskId("1.7.4")]
     public class Task4 : ITask
     {
         public void GenerateData(TaskData td)
@@ -112,6 +117,7 @@ public static class Type7
     /// m = (a + b) / 2 = (c + d) / 2.
     /// Сумма боковых сторон должна быть чётной.
     /// </remarks>
+    [TaskId("1.7.5")]
     public class Task5 : ITask
     {
         public void GenerateData(TaskData td)

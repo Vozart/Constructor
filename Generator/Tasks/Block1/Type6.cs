@@ -1,4 +1,5 @@
 ﻿using Core;
+using Core.Content;
 
 namespace Generator.Tasks.Block1;
 
@@ -16,6 +17,7 @@ public static class Type6
     /// Центральный = 2 * вписанный. Разница = вписанный = X.
     /// Ответ: 2 * X.
     /// </remarks>
+    [TaskId("1.6.1")]
     public class Task1 : ITask
     {
         public void GenerateData(TaskData td)
@@ -35,6 +37,7 @@ public static class Type6
     /// <remarks>
     /// Вписанный = X. Ответ: X.
     /// </remarks>
+    [TaskId("1.6.2")]
     public class Task2 : ITask
     {
         public void GenerateData(TaskData td)
@@ -54,6 +57,7 @@ public static class Type6
     /// <remarks>
     /// ∠ACB = (180° − ∠AOD) / 2.
     /// </remarks>
+    [TaskId("1.6.3")]
     public class Task3 : ITask
     {
         public void GenerateData(TaskData td)
@@ -73,6 +77,7 @@ public static class Type6
     /// <remarks>
     /// ∠AOD = 180° − 2 * ∠ACB.
     /// </remarks>
+    [TaskId("1.6.4")]
     public class Task4 : ITask
     {
         public void GenerateData(TaskData td)
@@ -92,6 +97,7 @@ public static class Type6
     /// <remarks>
     /// Угол = (k/n) * 180°.
     /// </remarks>
+    [TaskId("1.6.5")]
     public class Task5 : ITask
     {
         public void GenerateData(TaskData td)
@@ -124,6 +130,7 @@ public static class Type6
     /// Дуга AB = 360° − дуга AC − дуга BC.
     /// ∠ACB = дуга AB / 2.
     /// </remarks>
+    [TaskId("1.6.6")]
     public class Task6 : ITask
     {
         public void GenerateData(TaskData td)
@@ -151,6 +158,7 @@ public static class Type6
     /// <remarks>
     /// Дуга AB = 90° − ∠ACO.
     /// </remarks>
+    [TaskId("1.6.7")]
     public class Task7 : ITask
     {
         public void GenerateData(TaskData td)
@@ -170,6 +178,7 @@ public static class Type6
     /// <remarks>
     /// ∠ACO = 90° − дуга AB.
     /// </remarks>
+    [TaskId("1.6.8")]
     public class Task8 : ITask
     {
         public void GenerateData(TaskData td)
@@ -189,6 +198,7 @@ public static class Type6
     /// <remarks>
     /// Дуга AD = 90° + ∠ACO.
     /// </remarks>
+    [TaskId("1.6.9")]
     public class Task9 : ITask
     {
         public void GenerateData(TaskData td)
@@ -208,6 +218,7 @@ public static class Type6
     /// <remarks>
     /// ∠ACB = 180° − дуга AB.
     /// </remarks>
+    [TaskId("1.6.10")]
     public class Task10 : ITask
     {
         public void GenerateData(TaskData td)
@@ -227,6 +238,7 @@ public static class Type6
     /// <remarks>
     /// ∠DAE = ∠ADB - ∠ACB = дуга AB / 2 - ∠ACB
     /// </remarks>
+    [TaskId("1.6.11")]
     public class Task11 : ITask
     {
         public void GenerateData(TaskData td)

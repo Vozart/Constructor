@@ -1,4 +1,5 @@
 ﻿using Core;
+using Core.Content;
 
 namespace Generator.Tasks.Block1;
 
@@ -15,6 +16,7 @@ public static class Type9
     /// <remarks>
     /// По расширенной теореме синусов: AB / sin(C) = 2R => R = AB / (2 * sin(C)).
     /// </remarks>
+    [TaskId("1.9.1")]
     public class Task1 : ITask
     {
         public void GenerateData(TaskData td)

@@ -1,4 +1,5 @@
 ﻿using Core;
+using Core.Content;
 
 namespace Generator.Tasks.Block1;
 
@@ -15,6 +16,7 @@ public static class Type8
     /// <remarks>
     /// ∠ABC = ∠ABD + ∠CAD.
     /// </remarks>
+    [TaskId("1.8.1")]
     public class Task1 : ITask
     {
         public void GenerateData(TaskData td)
@@ -35,6 +37,7 @@ public static class Type8
     /// <remarks>
     /// ∠ABD = ∠ABC − ∠CAD.
     /// </remarks>
+    [TaskId("1.8.2")]
     public class Task2 : ITask
     {
         public void GenerateData(TaskData td)
@@ -59,6 +62,7 @@ public static class Type8
     /// <remarks>
     /// ∠CAD = ∠ABC − ∠ABD.
     /// </remarks>
+    [TaskId("1.8.3")]
     public class Task3 : ITask
     {
         public void GenerateData(TaskData td)
@@ -83,6 +87,7 @@ public static class Type8
     /// <remarks>
     /// ∠BAD + ∠BCD = 180°.
     /// </remarks>
+    [TaskId("1.8.4")]
     public class Task4 : ITask
     {
         public void GenerateData(TaskData td)
@@ -104,6 +109,7 @@ public static class Type8
     /// <remarks>
     /// Меньший из оставшихся = 180° − max(X, Y).
     /// </remarks>
+    [TaskId("1.8.5")]
     public class Task5 : ITask
     {
         public void GenerateData(TaskData td)
@@ -129,6 +135,7 @@ public static class Type8
     /// <remarks>
     /// Больший из оставшихся = 180° − min(X, Y).
     /// </remarks>
+    [TaskId("1.8.6")]
     public class Task6 : ITask
     {
         public void GenerateData(TaskData td)

@@ -1,5 +1,6 @@
 ﻿using System.Runtime.Intrinsics.X86;
 using Core;
+using Core.Content;
 
 namespace Generator.Tasks.Block1;
 
@@ -17,6 +18,7 @@ public static class Type3
     /// S = a * h_a = b * h_b, откуда h_b = (a * h_a) / b.
     /// Подбираем числа так, чтобы произведение делилось нацело на большую сторону.
     /// </remarks>
+    [TaskId("1.3.1")]
     public class Task1 : ITask
     {
         public void GenerateData(TaskData td)
@@ -53,6 +55,7 @@ public static class Type3
     /// Площадь треугольника AFD = S_парал / 4.
     /// Генерируем площадь, кратную 4.
     /// </remarks>
+    [TaskId("1.3.2")]
     public class Task2 : ITask
     {
         public void GenerateData(TaskData td)
@@ -74,6 +77,7 @@ public static class Type3
     /// Площадь трапеции = S_парал - S_треугольника = S - S/4 = 3S/4.
     /// Генерируем площадь, кратную 4.
     /// </remarks>
+    [TaskId("1.3.3")]
     public class Task3 : ITask
     {
         public void GenerateData(TaskData td)
@@ -95,6 +99,7 @@ public static class Type3
     /// S = (1/2) * a * h_a = (1/2) * b * h_b, откуда h_b = (a * h_a) / b.
     /// a — большая сторона, b — меньшая.
     /// </remarks>
+    [TaskId("1.3.4")]
     public class Task4 : ITask
     {
         public void GenerateData(TaskData td)
@@ -137,6 +142,7 @@ public static class Type3
     /// S = (1/2) * side² * sin(30°) = (1/2) * side² * (1/2) = side² / 4.
     /// Генерируем чётную боковую сторону.
     /// </remarks>
+    [TaskId("1.3.5")]
     public class Task5 : ITask
     {
         public void GenerateData(TaskData td)
@@ -157,6 +163,7 @@ public static class Type3
     /// <remarks>
     /// h = (a * √3) / 2 => a = (2 * h) / √3 = 2k.
     /// </remarks>
+    [TaskId("1.3.6")]
     public class Task6 : ITask
     {
         public void GenerateData(TaskData td)

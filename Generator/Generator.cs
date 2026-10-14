@@ -1,21 +1,114 @@
 using Core;
 using Generator.Tasks.Block1;
 using Generator.Tasks.Block3;
+using System.Reflection;
+using Core.Content;
 namespace Generator;
+
+/// <summary>
+/// Запрос на генерацию нескольких задач одного типа.
+/// </summary>
+public class TaskRequest
+{
+    /// <summary>
+    /// Идентификатор типа задачи (например, "1.1.1", "1.5.3", "3.1.1").
+    /// </summary>
+    public string TaskId { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Сколько задач этого типа нужно сгенерировать.
+    /// </summary>
+    public int Count { get; set; } = 1;
+}
+/// <summary>
+/// Запрос на генерацию одного варианта.
+/// </summary>
+public class VariantRequest
+{
+    /// <summary>
+    /// Номер варианта (для отображения в заголовке).
+    /// </summary>
+    public int VariantNumber { get; set; }
+
+    /// <summary>
+    /// Список запросов на задачи, которые должны быть в этом варианте.
+    /// </summary>
+    public List<TaskRequest> Tasks { get; set; } = new();
+}
+/// <summary>
+/// Общий запрос на генерацию набора вариантов.
+/// </summary>
+public class GenerationRequest
+{
+    /// <summary>
+    /// Список вариантов для генерации.
+    /// </summary>
+    public List<VariantRequest> Variants { get; set; } = new();
+}
+/// <summary>
+/// Результат генерации одного варианта.
+/// </summary>
+public class GeneratedVariant
+{
+    public int VariantNumber { get; set; }
+    public List<TaskData> Tasks { get; set; } = new();
+}
+/// <summary>
+/// Генерирует варианты заданий по запросу от GUI.
+/// </summary>
+public static class VariantGenerator
+{
+    /// <summary>
+    /// Принимает запрос, возвращает готовые варианты с задачами и ответами.
+    /// </summary>
+    public static List<GeneratedVariant> Generate(GenerationRequest request)
+    {
+        var result = new List<GeneratedVariant>();
+
+        foreach (var variantReq in request.Variants)
+        {
+            var variant = new GeneratedVariant
+            {
+                VariantNumber = variantReq.VariantNumber
+            };
+
+            foreach (var taskReq in variantReq.Tasks)
+            {
+                for (int i = 0; i < taskReq.Count; i++)
+                {
+                    TaskData td = TaskRegistry.Generate(taskReq.TaskId);
+
+                    variant.Tasks.Add(new TaskData
+                    {
+                        ID = td.ID,
+                        InputData = td.InputData,
+                        Answer = td.Answer
+                    });
+                }
+            }
+
+            result.Add(variant);
+        }
+
+        return result;
+    }
+}
+
 /// <summary>
 /// Реестр генераторов задач. По строковому идентификатору вида
-/// <c>"1.1"</c>, <c>"3.5"</c> и т.п. находит нужный генератор,
+/// <c>"1.1.1"</c>, <c>"3.5.2"</c> и т.п. находит нужный генератор,
 /// создаёт <see cref="TaskData"/> и заполняет его данными.
 /// </summary>
 /// <remarks>
 /// Класс статический: реестр фабрик строится один раз при первом обращении
-/// к типу. Чтобы добавить новую задачу, достаточно дописать пару
-/// <c>"id" = () => new SomeTask()</c> в <see cref="_factories"/>.
+/// к типу. Чтобы добавить новую задачу, достаточно пометить её класс
+/// атрибутом <see cref="TaskIdAttribute"/> — реестр подхватит её
+/// автоматически через рефлексию.
 /// </remarks>
-public static class Generator
+public static class TaskRegistry
 {
     /// <summary>
-    /// Таблица «идентификатор задачи → фабрика генератора».
+    /// Таблица «идентификатор задачи + фабрика генератора».
     /// Ключ — строка вида <c>"задание.блок.тип"</c> (например <c>"1.1"</c>).
     /// Значение — функция без параметров, возвращающая новый экземпляр
     /// <see cref="ITask"/>.
@@ -25,84 +118,32 @@ public static class Generator
     /// <see cref="Generate"/> получал свежий экземпляр генератора —
     /// это важно, если генератор когда-нибудь начнёт хранить состояние.
     /// </remarks>
-    private static readonly Dictionary<string, Func<ITask>> _factories = new()
+    private static readonly Dictionary<string, Func<ITask>> _factories = BuildFactories();
+
+    /// <summary>
+    /// Сканирует текущую сборку и строит таблицу фабрик:
+    /// для каждого неабстрактного класса, реализующего <see cref="ITask"/>
+    /// и помеченного <see cref="TaskIdAttribute"/>, регистрируется
+    /// фабрика по его идентификатору.
+    /// </summary>
+    private static Dictionary<string, Func<ITask>> BuildFactories()
     {
-        // Блок 1
-        // 1. Углы треугольников
-        ["1.1.1"] = () => new Tasks.Block1.Type1.Task1(),
-        ["1.1.2"] = () => new Tasks.Block1.Type1.Task2(),
-        ["1.1.3"] = () => new Tasks.Block1.Type1.Task3(),
-        ["1.1.4"] = () => new Tasks.Block1.Type1.Task4(),
-        ["1.1.5"] = () => new Tasks.Block1.Type1.Task5(),
-        ["1.1.6"] = () => new Tasks.Block1.Type1.Task6(),
-        ["1.1.7"] = () => new Tasks.Block1.Type1.Task7(),
-        ["1.1.8"] = () => new Tasks.Block1.Type1.Task8(),
-        ["1.1.9"] = () => new Tasks.Block1.Type1.Task9(),
-        ["1.1.10"] = () => new Tasks.Block1.Type1.Task10(),
-        ["1.1.11"] = () => new Tasks.Block1.Type1.Task11(),
-        ["1.1.12"] = () => new Tasks.Block1.Type1.Task12(),
-        // 2. Углы в четырёхугольниках
-        ["1.2.1"] = () => new Tasks.Block1.Type2.Task1(),
-        ["1.2.2"] = () => new Tasks.Block1.Type2.Task2(),
-        ["1.2.3"] = () => new Tasks.Block1.Type2.Task3(),
-        ["1.2.4"] = () => new Tasks.Block1.Type2.Task4(),
-        ["1.2.5"] = () => new Tasks.Block1.Type2.Task5(),
-        // 3. Площадь и Пифагор
-        ["1.3.1"] = () => new Tasks.Block1.Type3.Task1(),
-        ["1.3.2"] = () => new Tasks.Block1.Type3.Task2(),
-        ["1.3.3"] = () => new Tasks.Block1.Type3.Task3(),
-        ["1.3.4"] = () => new Tasks.Block1.Type3.Task4(),
-        ["1.3.5"] = () => new Tasks.Block1.Type3.Task5(),
-        ["1.3.6"] = () => new Tasks.Block1.Type3.Task6(),
-        // 4. Подобные треугольники
-        ["1.4.1"] = () => new Tasks.Block1.Type4.Task1(),
-        ["1.4.2"] = () => new Tasks.Block1.Type4.Task2(),
-        ["1.4.3"] = () => new Tasks.Block1.Type4.Task3(),
-        ["1.4.4"] = () => new Tasks.Block1.Type4.Task4(),
-        // 5. Тригонометрия и Пифагор
-        ["1.5.1"] = () => new Tasks.Block1.Type5.Task1(),
-        ["1.5.2"] = () => new Tasks.Block1.Type5.Task2(),
-        ["1.5.3"] = () => new Tasks.Block1.Type5.Task3(),
-        ["1.5.4"] = () => new Tasks.Block1.Type5.Task4(),
-        ["1.5.5"] = () => new Tasks.Block1.Type5.Task5(),
-        ["1.5.6"] = () => new Tasks.Block1.Type5.Task6(),
-        ["1.5.7"] = () => new Tasks.Block1.Type5.Task7(),
-        ["1.5.8"] = () => new Tasks.Block1.Type5.Task8(),
-        ["1.5.9"] = () => new Tasks.Block1.Type5.Task9(),
-        ["1.5.10"] = () => new Tasks.Block1.Type5.Task10(),
-        // 6. Вписанные и центральные углы
-        ["1.6.1"] = () => new Tasks.Block1.Type6.Task1(),
-        ["1.6.2"] = () => new Tasks.Block1.Type6.Task2(),
-        ["1.6.3"] = () => new Tasks.Block1.Type6.Task3(),
-        ["1.6.4"] = () => new Tasks.Block1.Type6.Task4(),
-        ["1.6.5"] = () => new Tasks.Block1.Type6.Task5(),
-        ["1.6.6"] = () => new Tasks.Block1.Type6.Task6(),
-        ["1.6.7"] = () => new Tasks.Block1.Type6.Task7(),
-        ["1.6.8"] = () => new Tasks.Block1.Type6.Task8(),
-        ["1.6.9"] = () => new Tasks.Block1.Type6.Task9(),
-        ["1.6.10"] = () => new Tasks.Block1.Type6.Task10(),
-        ["1.6.11"] = () => new Tasks.Block1.Type6.Task11(),
-        // 7. Вписанная окружность
-        ["1.7.1"] = () => new Tasks.Block1.Type7.Task1(),
-        ["1.7.2"] = () => new Tasks.Block1.Type7.Task2(),
-        ["1.7.3"] = () => new Tasks.Block1.Type7.Task3(),
-        ["1.7.4"] = () => new Tasks.Block1.Type7.Task4(),
-        ["1.7.5"] = () => new Tasks.Block1.Type7.Task5(),
-        // 8. Описанная окружность
-        ["1.8.1"] = () => new Tasks.Block1.Type8.Task1(),
-        ["1.8.2"] = () => new Tasks.Block1.Type8.Task2(),
-        ["1.8.3"] = () => new Tasks.Block1.Type8.Task3(),
-        ["1.8.4"] = () => new Tasks.Block1.Type8.Task4(),
-        ["1.8.5"] = () => new Tasks.Block1.Type8.Task5(),
-        ["1.8.6"] = () => new Tasks.Block1.Type8.Task6(),
-        // 9. Расширенная теорема синусов... 
-        // 9. Расширенная теорема синусов
-        ["1.9.1"] = () => new Tasks.Block1.Type9.Task1(),
-        //Блок 3
-        // 1. Параллелипипед
-        //["3.1.1"] = ()=> new Tasks.Block3.Type1.Task1(),
-        // 2.
-    };
+        var result = new Dictionary<string, Func<ITask>>();
+
+        foreach (var type in Assembly.GetExecutingAssembly().GetTypes())
+        {
+            if (type.IsAbstract || !typeof(ITask).IsAssignableFrom(type))
+                continue;
+
+            var attr = type.GetCustomAttribute<TaskIdAttribute>();
+            if (attr is null)
+                continue;
+
+            result[attr.Id] = () => (ITask)Activator.CreateInstance(type)!;
+        }
+
+        return result;
+    }
 
     /// <summary>
     /// Генерирует задачу по её идентификатору.
@@ -115,13 +156,9 @@ public static class Generator
     /// Новый <see cref="TaskData"/> с заполненными <c>ID</c>,
     /// <see cref="TaskData.InputData"/> и <see cref="TaskData.Answer"/>.
     /// </returns>
-    /// <exception cref="KeyNotFoundException">
-    /// Бросается, если для переданного <paramref name="id"/> нет
-    /// зарегистрированной фабрики.
-    /// </exception>
     /// <example>
     /// <code>
-    /// var td = Generator.Generate("1.1");
+    /// var td = TaskRegistry.Generate("1.1");
     /// Console.WriteLine(string.Join(", ", td.InputData)); // входные числа
     /// Console.WriteLine(string.Join(", ", td.Answer));    // правильный ответ
     /// </code>

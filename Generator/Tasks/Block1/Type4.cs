@@ -1,4 +1,5 @@
 ﻿using Core;
+using Core.Content;
 
 namespace Generator.Tasks.Block1;
 
@@ -16,6 +17,7 @@ public static class Type4
     /// Треугольник CDE подобен CAB с коэффициентом 1/2, поэтому S_CDE = S_ABC / 4.
     /// Генерируем площадь, кратную 4.
     /// </remarks>
+    [TaskId("1.4.1")]
     public class Task1 : ITask
     {
         public void GenerateData(TaskData td)
@@ -37,6 +39,7 @@ public static class Type4
     /// S_ABDE = S_ABC - S_CDE = S - S/4 = 3S/4.
     /// Генерируем площадь, кратную 4.
     /// </remarks>
+    [TaskId("1.4.2")]
     public class Task2 : ITask
     {
         public void GenerateData(TaskData td)
@@ -57,6 +60,7 @@ public static class Type4
     /// <remarks>
     /// S_ABC = 4 * S_CDE.
     /// </remarks>
+    [TaskId("1.4.3")]
     public class Task3 : ITask
     {
         public void GenerateData(TaskData td)
@@ -79,6 +83,7 @@ public static class Type4
     /// Больший отрезок = max(a, b) / 2.
     /// Генерируем основания так, чтобы большее было чётным.
     /// </remarks>
+    [TaskId("1.4.4")]
     public class Task4 : ITask
     {
         public void GenerateData(TaskData td)

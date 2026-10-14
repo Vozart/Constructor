@@ -1,4 +1,5 @@
 ﻿using Core;
+using Core.Content;
 
 namespace Generator.Tasks.Block1;
 
@@ -16,6 +17,7 @@ public static class Type5
     /// cos(A) = AB / (2 * AC).
     /// Генерируем AC и cos(A) в виде простой дроби, затем вычисляем AB.
     /// </remarks>
+    [TaskId("1.5.1")]
     public class Task1 : ITask
     {
         public void GenerateData(TaskData td)
@@ -70,6 +72,7 @@ public static class Type5
     /// cos(B) = BC / AB => AB = BC / cos(B).
     /// Генерируем cos(B) из простых дробей и BC кратно числителю.
     /// </remarks>
+    [TaskId("1.5.2")]
     public class Task2 : ITask
     {
         public void GenerateData(TaskData td)
@@ -98,6 +101,7 @@ public static class Type5
     /// sin(A) = BC / AB, где BC = sqrt(AB² − AC²).
     /// Используем пифагоровы тройки.
     /// </remarks>
+    [TaskId("1.5.3")]
     public class Task3 : ITask
     {
         public void GenerateData(TaskData td)
@@ -131,6 +135,7 @@ public static class Type5
     /// cos(A) = AC / AB, где AC = sqrt(AB² − BC²).
     /// Используем пифагоровы тройки.
     /// </remarks>
+    [TaskId("1.5.4")]
     public class Task4 : ITask
     {
         public void GenerateData(TaskData td)
@@ -161,6 +166,7 @@ public static class Type5
     /// Дорогой наблюдатель! Помни: реальность - иллюзия.
     /// sin(B) = cos(A) = sqrt(1 − sin²(A)).
     /// </remarks>
+    [TaskId("1.5.5")]
     public class Task5 : ITask
     {
         public void GenerateData(TaskData td)
@@ -186,6 +192,7 @@ public static class Type5
     /// tg(A) = BC / AC => BC = AC * tg(A). AB = sqrt(AC² + BC²).
     /// Используем пифагоровы тройки.
     /// </remarks>
+    [TaskId("1.5.6")]
     public class Task6 : ITask
     {
         public void GenerateData(TaskData td)
@@ -215,6 +222,7 @@ public static class Type5
     /// Дорогой наблюдатель! Помни: реальность - иллюзия.
     /// sin(A) = sqrt(1 − cos²(A)). AC = CH / sin(A).
     /// </remarks>
+    [TaskId("1.5.7")]
     public class Task7 : ITask
     {
         public void GenerateData(TaskData td)
@@ -252,6 +260,7 @@ public static class Type5
     /// <remarks>
     /// sin(BAC) = sin(B) = AH / AB.
     /// </remarks>
+    [TaskId("1.5.8")]
     public class Task8 : ITask
     {
         public void GenerateData(TaskData td)
@@ -294,6 +303,7 @@ public static class Type5
     /// <remarks>
     /// cos(BAC) = cos(B) = BH / AB.
     /// </remarks>
+    [TaskId("1.5.9")]
     public class Task9 : ITask
     {
         public void GenerateData(TaskData td)
@@ -337,6 +347,7 @@ public static class Type5
     /// Если это задание для 149, 150, то точно что-то не так.
     /// sin(C) = 2 * sin(A) * cos(A), где sin(A) = AH/AB, cos(A) = sqrt(1 − sin²(A)).
     /// </remarks>
+    [TaskId("1.5.10")]
     public class Task10 : ITask
     {
         public void GenerateData(TaskData td)
