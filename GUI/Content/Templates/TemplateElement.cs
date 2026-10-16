@@ -1,5 +1,3 @@
-using Core.Content;
-
 namespace GUI.Content.Templates;
 
 public class TemplateElement : ContentView

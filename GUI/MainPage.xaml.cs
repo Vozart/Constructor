@@ -1,34 +1,84 @@
-﻿using GUI.Content.Templates;
-using System.Linq;
+﻿using CommunityToolkit.Maui;
+using CommunityToolkit.Maui.Extensions;
+using GUI.Content.Templates;
+using GUI.Content;
+using System.Text.Json;
 
 namespace GUI;
 
 public partial class MainPage : ContentPage
 {
-    private readonly List<Template> _tabs;
+    private readonly List<Template> _tabs = new();
+    private Button? _addButton;
 
     public MainPage()
     {
         InitializeComponent();
 
-        _tabs = new List<Template>()
-        {
-            new DefaultTemplate()
-        };
+        AddTemplate(new DefaultTemplate());
 
-        foreach (Template i in _tabs)
-        {
-            AddTemplate(i);
-        }
-
+        AddAddButton();
         ShowTab(_tabs[0]);
     }
-    
+
     private void AddTemplate(Template t)
     {
+        _tabs.Add(t);
         var btn = new Button { Text = t.name };
         btn.Clicked += OnTabClicked;
         TabTemplates.Children.Add(btn);
+    }
+
+    private void AddAddButton()
+    {
+        var btn = new Button { Text = "+" };
+        btn.Clicked += OnAddButtonClicked;
+        TabTemplates.Children.Add(btn);
+
+        _addButton = btn;
+    }
+
+    private async void OnAddButtonClicked(object sender, EventArgs e)
+    {
+        var popup = new TemplateAddPopup();
+
+        await this.ShowPopupAsync(popup, PopupOptions.Empty, CancellationToken.None);
+
+        // Читаем результат из свойства после закрытия
+        var result = popup.Result;
+
+        if (result.Confirmed)
+        {
+            try
+            {
+                var template = JsonSerializer.Deserialize<Template>(File.ReadAllText(result.Path));
+                if (template.name == "" || template.name == null)
+                {
+                    await DisplayAlert("Еррор", "Шаблон повреждён", "ОК");
+                    return;
+                }
+
+                AddTemplate(template);
+            }
+            catch (Exception ex)
+            {
+                await DisplayAlert("Еррор", ex.Message, "ОК");
+            }
+
+        }
+        else if (!result.Confirmed && result.Path != "")
+        {
+            var template = new Template() { name = result.Path };
+
+            AddTemplate(template);
+        }
+        else
+        {
+            return;
+        }
+
+        TabTemplates.Children.Remove(_addButton);
+        AddAddButton();
     }
     private void OnTabClicked(object sender, EventArgs e)
     {

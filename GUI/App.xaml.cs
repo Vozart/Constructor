@@ -1,6 +1,4 @@
-﻿using Microsoft.Extensions.DependencyInjection;
-
-namespace GUI;
+﻿namespace GUI;
 
 public partial class App : Application
 {

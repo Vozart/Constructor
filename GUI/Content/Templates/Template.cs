@@ -1,5 +1,3 @@
-using System.ComponentModel;
-
 namespace GUI.Content.Templates;
 
 public class Template : ContentView
@@ -60,7 +58,7 @@ public class Template : ContentView
 
         int target = e ? index - 1 : index + 1;
 
-        if (target < 0 || target >= _stack.Children.Count - 1) return;
+        if (target < 1 || target >= _stack.Children.Count - 1) return;
 
         MainThread.BeginInvokeOnMainThread(() =>
         {
@@ -121,6 +119,4 @@ public class Template : ContentView
 
         ScrollToBottomRequested?.Invoke(this, EventArgs.Empty);
     }
-
-
 }

@@ -1,0 +1,22 @@
+<toolkit:Popup
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+    x:Class="GUI.Content.TemplateAddPopup">
+
+    <VerticalStackLayout Padding="20" Spacing="15" WidthRequest="300">
+        <Label Text="Введите имя шаблона или выберите его:" FontAttributes="Bold" />
+        
+        <Editor x:Name="FileNameEditor"
+                Placeholder="Введите имя файла здесь..."
+                HeightRequest="100"
+                AutoSize="TextChanges" />
+
+        <Button Text="Обзор..." Clicked="OnBrowseButtonClicked" />
+
+        <HorizontalStackLayout Spacing="20" HorizontalOptions="End">
+            <Button Text="Отмена" Clicked="OnCancelClicked" />
+            <Button Text="OK" Clicked="OnOkClicked" />
+        </HorizontalStackLayout>
+    </VerticalStackLayout>
+</toolkit:Popup>

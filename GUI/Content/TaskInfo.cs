@@ -1,5 +1,3 @@
-using System;
-
 namespace GUI.Content;
 
 public static class TaskInfo
