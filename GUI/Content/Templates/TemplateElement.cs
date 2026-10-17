@@ -1,3 +1,6 @@
+using Core.Content;
+
+
 namespace GUI.Content.Templates;
 
 public class TemplateElement : ContentView
@@ -96,19 +99,34 @@ public class TemplateElement : ContentView
 	{
 		OnSwapButtonClicked.Invoke(this, false);
 	}
-	private void OnSelectChanged(object? sender, EventArgs e)
+	private void OnSelectChanged(object sender, EventArgs e)
 	{
 		var selected = sender as Picker;
-		var data = TaskInfo.GetInfo((string)selected.SelectedItem);
-		title.Text = data[0];
-		if (data.Length > 1)
+		var parts = ((string)selected.SelectedItem).Count('.');
+
+		if (parts >= 2)
 		{
+			var data = TaskInfo.GetInfo(string.Join('.', ((string)selected.SelectedItem).Split('.').SkipLast(2)), new string[] { });
+			title.Text = data[0];
+			data = TaskInfo.GetInfo(string.Join('.', ((string)selected.SelectedItem).Split('.').SkipLast(1)), new string[] { });
+			title.Text += " " + data[0];
 			gridTitle.Remove(status);
-			info.Text = data[1];
+			data = TaskInfo.GetInfo((string)selected.SelectedItem, new string[] { "N", "N", "N", "N", "N", "N" });
+			info.Text = data[0];
 		}
 		else
 		{
-			gridTitle.Add(status, 0, 0);
+			var data = TaskInfo.GetInfo(string.Join('.', ((string)selected.SelectedItem).Split('.').SkipLast(1)), new string[] { });
+			title.Text = data[0];
+			data = TaskInfo.GetInfo(string.Join('.', ((string)selected.SelectedItem).Split('.')), new string[] { });
+			title.Text += " " + data[0];
+			try
+			{
+				gridTitle.Add(status, 0, 0);
+			}
+			catch
+			{
+			}
 			info.Text = "";
 		}
 	}
