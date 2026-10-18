@@ -1,0 +1,156 @@
+﻿using SkiaSharp;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Converter
+
+{
+    public class TriangleHelper : ImageHelper
+    {
+        private const float LabelPadding = 16f;
+        /// <summary>
+        /// Рвносторонний треугольник.
+        /// </summary>
+        public void Ravnostoronny(SKCanvas canvas, float left, float top, float right, float bottom)
+        {
+            GetArea(left, top, right, bottom, out float areaLeft, out float areaTop, out float areaRight, out float areaBottom);
+
+            float W = areaRight - areaLeft;
+            float H = areaBottom - areaTop;
+            if (W <= 0 || H <= 0) return;
+
+            float sqrt3 = (float)Math.Sqrt(3.0);
+            float s = Math.Min(W, H * 2f / sqrt3);
+            float h = s * sqrt3 / 2f;
+            float cx = (areaLeft + areaRight) / 2f;
+
+            SKPoint A = new SKPoint(cx, areaTop);
+            SKPoint B = new SKPoint(cx + s / 2f, areaTop + h);
+            SKPoint C = new SKPoint(cx - s / 2f, areaTop + h);
+
+            DrawFigure(canvas, A, B, C);
+        }
+        /// <summary>
+        /// Прямоугольный треугольник с прямым углом в вершине B (снизу справа),
+        /// гипотенуза AC слева — идёт от верхнего угла A к нижнему левому C.
+        /// </summary>
+        public void Pryamougolny(SKCanvas canvas, float left, float top, float right, float bottom)
+        {
+            GetArea(left, top, right, bottom, out float areaLeft, out float areaTop, out float areaRight, out float areaBottom);
+
+            float W = areaRight - areaLeft;
+            float H = areaBottom - areaTop;
+            if (W <= 0 || H <= 0) return;
+
+            SKPoint A = new SKPoint(areaLeft, areaTop);
+            SKPoint B = new SKPoint(areaRight, areaBottom);
+            SKPoint C = new SKPoint(areaLeft, areaBottom);
+
+            DrawFigure(canvas, A, B, C);
+        }
+        /// <summary>
+        /// Остроугольный треугольник. Разносторонний.
+        /// Вершины: A сверху по центру, B справа снизу, C слева снизу,
+        /// но сдвинуты так, чтобы треугольник выглядел остроугольным.
+        /// </summary>
+        public SKPoint[]? Ostrougolny(SKCanvas canvas, float left, float top, float right, float bottom)
+        {
+            GetArea(left, top, right, bottom, out float areaLeft, out float areaTop, out float areaRight, out float areaBottom);
+
+            float W = areaRight - areaLeft;
+            float H = areaBottom - areaTop;
+            if (W <= 0 || H <= 0) return null;
+
+            SKPoint A = new SKPoint(areaLeft + W * 0.30f, areaTop);
+            SKPoint B = new SKPoint(areaLeft + W * 0.90f, areaBottom);
+            SKPoint C = new SKPoint(areaLeft + W * 0.05f, areaBottom);
+
+            DrawFigure(canvas, A, B, C);
+            return new[] { A, B, C };
+        }
+        /// <summary>
+        /// Тупоугольный треугольник. Разносторонний.
+        /// Вершина A смещена далеко вправо, угол при ней острый,
+        /// угол при B (справа снизу) — тупой.
+        /// </summary>
+        public void Tupougolny(SKCanvas canvas, float left, float top, float right, float bottom)
+        {
+            GetArea(left, top, right, bottom, out float areaLeft, out float areaTop, out float areaRight, out float areaBottom);
+
+            float W = areaRight - areaLeft;
+            float H = areaBottom - areaTop;
+            if (W <= 0 || H <= 0) return;
+
+            SKPoint A = new SKPoint(areaRight, areaTop);
+            SKPoint B = new SKPoint(areaLeft + W * 0.70f, areaBottom);
+            SKPoint C = new SKPoint(areaLeft, areaBottom);
+
+            DrawFigure(canvas, A, B, C);
+        }
+        /// <summary>Полезная область с учётом отступа под подписи.</summary>
+        private void GetArea(float left, float top, float right, float bottom, out float areaLeft, out float areaTop, out float areaRight, out float areaBottom)
+        {
+            areaLeft = left + LabelPadding;
+            areaTop = top + LabelPadding;
+            areaRight = right - LabelPadding;
+            areaBottom = bottom - LabelPadding;
+        }
+
+        #region Методы высоты и биссектрисы.
+        /// <summary>
+        /// Высота из вершины triangle[0] к противолежащей стороне (triangle[1], triangle[2]). label — подпись основания (например, "H").
+        /// </summary>
+        public void DrawHeight(SKCanvas canvas, SKPoint[] triangle, string label)
+        {
+            if (triangle == null || triangle.Length < 3) return;
+
+            SKPoint A = triangle[0];
+            SKPoint B = triangle[1];
+            SKPoint C = triangle[2];
+
+            SKPoint foot = ProjectPointOnLine(A, B, C);
+            DrawAuxiliaryLine(canvas, A, foot, label);
+        }
+        /// <summary>
+        /// Биссектриса из вершины triangle[0] к противолежащей стороне (triangle[1], triangle[2]). label — подпись основания (например, "L").
+        /// </summary>
+        public void DrawBisector(SKCanvas canvas, SKPoint[] triangle, string label)
+        {
+            if (triangle == null || triangle.Length < 3) return;
+
+            SKPoint A = triangle[0];
+            SKPoint B = triangle[1];
+            SKPoint C = triangle[2];
+
+            SKPoint foot = BisectorIntersection(A, B, C);
+            DrawAuxiliaryLine(canvas, A, foot, label);
+        }
+        /// <summary>
+        /// Точка пересечения биссектрисы угла при вершине vertex с противолежащей стороной (a, b).
+        /// Использует теорему о биссектрисе: делит сторону в отношении длин прилежащих сторон.
+        /// </summary>
+        protected SKPoint BisectorIntersection(SKPoint vertex, SKPoint a, SKPoint b)
+        {
+            // Векторы от вершины к концам противолежащей стороны
+            float ax = a.X - vertex.X, ay = a.Y - vertex.Y;
+            float bx = b.X - vertex.X, by = b.Y - vertex.Y;
+
+            // Длины прилежащих сторон
+            float la = (float)Math.Sqrt(ax * ax + ay * ay);
+            float lb = (float)Math.Sqrt(bx * bx + by * by);
+
+            // Защита от вырожденного случая
+            if (la < 0.001f || lb < 0.001f) return a;
+
+            // По теореме о биссектрисе: точка делит сторону в отношении la : lb
+            // Значит, параметр t на отрезке (a, b) равен la / (la + lb)
+            float t = la / (la + lb);
+
+            return new SKPoint(a.X + (b.X - a.X) * t, a.Y + (b.Y - a.Y) * t);
+        }
+        #endregion
+    }
+}
