@@ -54,7 +54,7 @@ public partial class MainPage : ContentPage
                 var template = JsonSerializer.Deserialize<Template>(File.ReadAllText(result.Path));
                 if (template.name == "" || template.name == null)
                 {
-                    await DisplayAlert("Еррор", "Шаблон повреждён", "ОК");
+                    await DisplayAlertAsync("Еррор", "Шаблон повреждён", "ОК");
                     return;
                 }
 
@@ -62,7 +62,7 @@ public partial class MainPage : ContentPage
             }
             catch (Exception ex)
             {
-                await DisplayAlert("Еррор", ex.Message, "ОК");
+                await DisplayAlertAsync("Еррор", ex.Message, "ОК");
             }
 
         }
