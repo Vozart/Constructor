@@ -21,3 +21,8 @@ public interface ITaskGenerator
     string Statement { get; }   // текст условия
     void GenerateData(TaskData td);
 }
+
+public interface IPDFMaker
+{
+    byte[] GeneratePDF(TaskData[] tds);
+}
