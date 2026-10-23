@@ -25,13 +25,14 @@ internal static class Program
         // 1. Формируем запрос: 3 варианта, в каждом — три задачи.
         var request = new GenerationRequest();
 
-        for (int v = 1; v <= 10; v++)
+        for (int v = 1; v <= 2; v++)
         {
             request.Variants.Add(new VariantRequest
             {
                 VariantNumber = v,
                 Tasks = new List<TaskRequest>
                 {
+            
                     new() { TaskId = "1.1.1", Count = 1 },
                     new() { TaskId = "1.1.2", Count = 1 },
                     new() { TaskId = "1.1.3", Count = 1 },
@@ -44,6 +45,35 @@ internal static class Program
                     new() { TaskId = "1.1.10", Count = 1 },
                     new() { TaskId = "1.1.11", Count = 1 },
                     new() { TaskId = "1.1.12", Count = 1 },
+
+                    new() { TaskId = "1.2.1", Count = 1 },
+                    new() { TaskId = "1.2.2", Count = 1 },
+                    new() { TaskId = "1.2.3", Count = 1 },
+                    new() { TaskId = "1.2.4", Count = 1 },
+                    new() { TaskId = "1.2.5", Count = 1 },
+
+                    new() { TaskId = "1.3.1", Count = 1 },
+                    new() { TaskId = "1.3.2", Count = 1 },
+                    new() { TaskId = "1.3.3", Count = 1 },
+                    new() { TaskId = "1.3.4", Count = 1 },
+                    new() { TaskId = "1.3.5", Count = 1 },
+                    new() { TaskId = "1.3.6", Count = 1 },
+
+                    new() { TaskId = "1.4.1", Count = 1 },
+                    new() { TaskId = "1.4.2", Count = 1 },
+                    new() { TaskId = "1.4.3", Count = 1 },
+                    new() { TaskId = "1.4.4", Count = 1 },
+
+                    new() { TaskId = "1.5.1", Count = 1 },
+                    new() { TaskId = "1.5.2", Count = 1 },
+                    new() { TaskId = "1.5.3", Count = 1 },
+                    new() { TaskId = "1.5.4", Count = 1 },
+                    new() { TaskId = "1.5.5", Count = 1 },
+                    new() { TaskId = "1.5.6", Count = 1 },
+                    new() { TaskId = "1.5.7", Count = 1 },
+                    new() { TaskId = "1.5.8", Count = 1 },
+                    new() { TaskId = "1.5.9", Count = 1 },
+                    new() { TaskId = "1.5.10", Count = 1 },
                 }
             });
         }
