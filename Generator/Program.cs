@@ -74,6 +74,33 @@ internal static class Program
                     new() { TaskId = "1.5.8", Count = 1 },
                     new() { TaskId = "1.5.9", Count = 1 },
                     new() { TaskId = "1.5.10", Count = 1 },
+
+                    new() { TaskId = "1.6.1", Count = 1 },
+                    new() { TaskId = "1.6.2", Count = 1 },
+                    new() { TaskId = "1.6.3", Count = 1 },
+                    new() { TaskId = "1.6.4", Count = 1 },
+                    new() { TaskId = "1.6.5", Count = 1 },
+                    new() { TaskId = "1.6.6", Count = 1 },
+                    new() { TaskId = "1.6.7", Count = 1 },
+                    new() { TaskId = "1.6.8", Count = 1 },
+                    new() { TaskId = "1.6.9", Count = 1 },
+                    new() { TaskId = "1.6.10", Count = 1 },
+                    new() { TaskId = "1.6.11", Count = 1 },
+
+                    new() { TaskId = "1.7.1", Count = 1 },
+                    new() { TaskId = "1.7.2", Count = 1 },
+                    new() { TaskId = "1.7.3", Count = 1 },
+                    new() { TaskId = "1.7.4", Count = 1 },
+                    new() { TaskId = "1.7.5", Count = 1 },
+
+                    new() { TaskId = "1.8.1", Count = 1 },
+                    new() { TaskId = "1.8.2", Count = 1 },
+                    new() { TaskId = "1.8.3", Count = 1 },
+                    new() { TaskId = "1.8.4", Count = 1 },
+                    new() { TaskId = "1.8.5", Count = 1 },
+                    new() { TaskId = "1.8.6", Count = 1 },
+
+                    new() { TaskId = "1.9.1", Count = 1 },
                 }
             });
         }
