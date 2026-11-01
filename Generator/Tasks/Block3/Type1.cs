@@ -17,7 +17,7 @@ namespace Generator.Tasks.Block3
         /// Задача 3.1.1: В прям/уг парал-де даны три измерения (рёбра типа OX OY OZ). 
         /// Найти диагональ парал-еда
         /// </summary>
-        [TaskId("3.1.")]
+        [TaskId("3.1.1")]
         public class Task1 : ITask
         {
             public void GenerateData(TaskData td)
