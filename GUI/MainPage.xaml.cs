@@ -109,4 +109,9 @@ public partial class MainPage : ContentPage
         await Task.Yield();
         await TemplateScroll.ScrollToAsync(0, TemplateScroll.ContentSize.Height, true);
     }
+
+    private async void OnPrintButtonClicked(object sender, EventArgs e)
+    {
+        await DisplayAlertAsync("Ошибка", "Успех!", "Отмена");
+    }
 }

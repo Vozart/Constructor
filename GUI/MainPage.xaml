@@ -7,11 +7,16 @@
 
         <Grid Grid.Column="0"
               Padding="30,20"
+              RowDefinitions="Auto,Auto"
               RowSpacing="25">
 
             <Label Grid.Row="0"
-                   Text="Degenerator3000"
+                   Text="КНОПКА ПЕЧАТИ ↓↓↓"
                    Style="{StaticResource Headline}"/>
+            
+            <Button Grid.Row="1" 
+                Text="НАЖМИ МЕНЯ"
+                Clicked="OnPrintButtonClicked"/>
 
         </Grid>
 
