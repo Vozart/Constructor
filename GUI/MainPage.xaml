@@ -5,6 +5,16 @@
 
     <Grid ColumnDefinitions="*,3*,*">
 
+        <Grid Grid.Column="0"
+              Padding="30,20"
+              RowSpacing="25">
+
+            <Label Grid.Row="0"
+                   Text="Degenerator3000"
+                   Style="{StaticResource Headline}"/>
+
+        </Grid>
+
         <Grid Grid.Column="1"
               Padding="30,20"
               RowDefinitions="Auto,Auto,*"
@@ -12,7 +22,7 @@
 
             <!-- Заголовок -->
             <Label Grid.Row="0"
-                   Text="Degenerator3000"
+                   Text="Конструктор!!!"
                    Style="{StaticResource Headline}"
                    SemanticProperties.HeadingLevel="Level1"/>
 

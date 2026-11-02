@@ -2,14 +2,14 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
-    x:Class="GUI.Content.TemplateAddPopup">
+    x:Class="GUI.Content.TemplateAddPopup"
+    BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource OffBlack}}">
 
     <VerticalStackLayout Padding="20" Spacing="15" WidthRequest="300">
-        <Label Text="Введите имя шаблона или выберите его:" FontAttributes="Bold" />
+        <Label Text="Введите имя шаблона или выберите его:" />
         
         <Editor x:Name="FileNameEditor"
                 Placeholder="Введите имя файла здесь..."
-                HeightRequest="100"
                 AutoSize="TextChanges" />
 
         <Button Text="Обзор..." Clicked="OnBrowseButtonClicked" />

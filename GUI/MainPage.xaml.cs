@@ -44,7 +44,6 @@ public partial class MainPage : ContentPage
 
         await this.ShowPopupAsync(popup, PopupOptions.Empty, CancellationToken.None);
 
-        // Читаем результат из свойства после закрытия
         var result = popup.Result;
 
         if (result.Confirmed)
@@ -78,6 +77,7 @@ public partial class MainPage : ContentPage
         }
 
         TabTemplates.Children.Remove(_addButton);
+        ShowTab(_tabs.Last());
         AddAddButton();
     }
     private void OnTabClicked(object sender, EventArgs e)
@@ -94,7 +94,7 @@ public partial class MainPage : ContentPage
         template.ScrollToBottomRequested -= OnTemplateScrollRequested;
         template.ScrollToBottomRequested += OnTemplateScrollRequested;
 
-        foreach (Button btn in TabTemplates.Children.OfType<Button>()) btn.BackgroundColor = Colors.Transparent;
+        foreach (Button btn in TabTemplates.Children.OfType<Button>()) btn.ClearValue(Button.BackgroundColorProperty);
 
         var active = TabTemplates.Children
             .OfType<Button>()

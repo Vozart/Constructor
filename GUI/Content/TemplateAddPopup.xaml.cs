@@ -50,6 +50,11 @@ public partial class TemplateAddPopup : Popup
 
     private async void OnOkClicked(object sender, EventArgs e)
     {
+        if (FileNameEditor.Text == "")
+        {
+            return;
+        }
+
         Result = (false, FileNameEditor.Text);
         await CloseAsync();
     }
