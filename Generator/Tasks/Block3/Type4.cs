@@ -320,7 +320,7 @@ namespace Generator.Tasks.Block3
                 int v0 = _v0 * (n + 1) * (n + 1) * (n + 1);
                 int v = v0 - _v0;
 
-                td.InputData = new[] { v0.ToString(), $"1:{n}" };
+                td.InputData = new[] { $"1:{n}", v0.ToString() };
                 td.Answer = new[] { v.ToString() };
             }
         }
