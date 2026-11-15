@@ -9,11 +9,11 @@ namespace Converter
 {
     public class ImageHelper : IDisposable
     {
-        protected readonly SKFont _font;
-        protected readonly SKPaint _strokePaint;
-        protected readonly SKPaint _textPaint;
-        protected readonly SKPaint _dashPaint;    // пунктир для вспомогательных линий
-        protected readonly SKPaint _vertexPaint;  // заливка для маркеров оснований
+        public readonly SKFont _font;
+        public readonly SKPaint _strokePaint;
+        public readonly SKPaint _textPaint;
+        public readonly SKPaint _dashPaint;    // пунктир для вспомогательных линий
+        public readonly SKPaint _vertexPaint;  // заливка для маркеров оснований
         public ImageHelper()
         {
             _font = new SKFont
@@ -49,13 +49,12 @@ namespace Converter
                 IsAntialias = true,
                 Style = SKPaintStyle.Fill
             };
-        }
-        
+        }       
         /// <summary>
         /// Подписывает вершины буквами A, B, C, D, ... по порядку.
         /// Буквы отодвигаются от центроида наружу.
         /// </summary>
-        protected void DrawVertexLabels(SKCanvas canvas, params SKPoint[] points)
+        public void DrawVertexLabels(SKCanvas canvas, params SKPoint[] points)
         {
             if (points == null || points.Length == 0) return;
 
@@ -68,7 +67,7 @@ namespace Converter
             }
         }
         /// <summary>Центроид — среднее арифметическое вершин.</summary>
-        protected SKPoint GetCentroid(params SKPoint[] points)
+        public SKPoint GetCentroid(params SKPoint[] points)
         {
             if (points == null || points.Length == 0)
                 return new SKPoint(0, 0);
@@ -82,7 +81,7 @@ namespace Converter
             return new SKPoint(sumX / points.Length, sumY / points.Length);
         }
         /// <summary>Рисует замкнутый многоугольник по вершинам.</summary>
-        protected void DrawPolygon(SKCanvas canvas, params SKPoint[] points)
+        public void DrawPolygon(SKCanvas canvas, params SKPoint[] points)
         {
             if (points == null || points.Length < 2) return;
 
@@ -94,8 +93,7 @@ namespace Converter
             }
         }
         /// <summary>Рисует одну подпись рядом с вершиной.</summary>
-        protected void DrawVertexLabel(SKCanvas canvas,
-            SKPoint vertex, string label, SKPoint centroid)
+        public void DrawVertexLabel(SKCanvas canvas, SKPoint vertex, string label, SKPoint centroid)
         {
             float dx = vertex.X - centroid.X;
             float dy = vertex.Y - centroid.Y;
@@ -130,7 +128,7 @@ namespace Converter
         /// <summary>
         /// Рисует многоугольник по вершинам и подписывает их A, B, C, ...
         /// </summary>
-        protected void DrawFigure(SKCanvas canvas, params SKPoint[] points)
+        public void DrawFigure(SKCanvas canvas, params SKPoint[] points)
         {
             if (points == null || points.Length < 2) return;
 
@@ -142,7 +140,7 @@ namespace Converter
         /// <summary>
         /// Рисует отрезок от вершины до точки на противолежащей стороне и подписывает основание буквой.
         /// </summary>
-        protected void DrawAuxiliaryLine(SKCanvas canvas, SKPoint vertex, SKPoint foot, string label)
+        public void DrawAuxiliaryLine(SKCanvas canvas, SKPoint vertex, SKPoint foot, string label)
         {
             // Сам отрезок — пунктиром
             canvas.DrawLine(vertex, foot, _dashPaint);
@@ -154,7 +152,7 @@ namespace Converter
         /// <summary>
         /// Рисует подпись рядом с точкой, отодвигая её от опорной точки (обычно — от противоположной вершины, чтобы буква не легла на линию).
         /// </summary>
-        protected void DrawLabelNearPoint(SKCanvas canvas, SKPoint point, string label, float referenceX, float referenceY)
+        public void DrawLabelNearPoint(SKCanvas canvas, SKPoint point, string label, float referenceX, float referenceY)
         {
             float dx = point.X - referenceX;
             float dy = point.Y - referenceY;
@@ -187,7 +185,7 @@ namespace Converter
             canvas.DrawText(label, tx, ty, _font, _textPaint);
         }
         /// <summary>Проекция точки p на прямую (a, b).</summary>
-        protected SKPoint ProjectPointOnLine(SKPoint p, SKPoint a, SKPoint b)
+        public SKPoint ProjectPointOnLine(SKPoint p, SKPoint a, SKPoint b)
         {
             float abx = b.X - a.X;
             float aby = b.Y - a.Y;
@@ -198,7 +196,41 @@ namespace Converter
             return new SKPoint(a.X + t * abx, a.Y + t * aby);
         }
         #endregion
-
+        #region Вспомогательные методы точки пересечения прямых внутри фигуры.
+/// <summary>
+/// Находит точку пересечения двух прямых, заданных отрезками.
+/// Рассчитан на то, что пересечение гарантированно лежит внутри фигуры.
+/// </summary>
+public SKPoint? GetLinesIntersection(SKPoint p1, SKPoint p2, SKPoint p3, SKPoint p4)
+{
+    float x1 = p1.X, y1 = p1.Y;
+    float x2 = p2.X, y2 = p2.Y;
+    float x3 = p3.X, y3 = p3.Y;
+    float x4 = p4.X, y4 = p4.Y;
+    // Знаменатель (определитель системы)
+    float denom = (y4 - y3) * (x2 - x1) - (x4 - x3) * (y2 - y1);
+    // Если знаменатель близок к нулю, прямые параллельны
+    if (Math.Abs(denom) < 0.0001f) return null;
+    // Находим параметр t для первой прямой (от p1 к p2)
+    float t = ((x4 - x3) * (y1 - y3) - (y4 - y3) * (x1 - x3)) / denom;
+    // Вычисляем координаты точки пересечения
+    float x = x1 + t * (x2 - x1);
+    float y = y1 + t * (y2 - y1);
+    return new SKPoint(x, y);
+}
+/// <summary>
+/// Рисует маркер в точке пересечения и подписывает её.
+/// </summary>
+public void DrawIntersectionPoint(SKCanvas canvas, SKPoint point, string label, float offsetX = 8f, float offsetY = -8f)
+{
+    // 1. Рисуем маркер
+    canvas.DrawCircle(point, 2.5f, _vertexPaint);
+    // 2. Рисуем подпись
+    float tx = point.X + offsetX;
+    float ty = point.Y + offsetY;
+    canvas.DrawText(label, tx, ty, _font, _textPaint);
+}
+#endregion
         public void Dispose()
         {
             _font?.Dispose();
@@ -207,6 +239,5 @@ namespace Converter
             _dashPaint?.Dispose();
             _vertexPaint?.Dispose();
         }
-    }
-    
+    } 
 }

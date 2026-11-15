@@ -1,8 +1,12 @@
 ﻿using CommunityToolkit.Maui;
 using CommunityToolkit.Maui.Extensions;
 using GUI.Content.Templates;
+using CommunityToolkit.Maui.Storage;
+using System.Text;
 using GUI.Content;
+using CommunityToolkit.Maui.Alerts;
 using System.Text.Json;
+using Core;
 
 namespace GUI;
 
@@ -67,6 +71,12 @@ public partial class MainPage : ContentPage
         }
         else if (!result.Confirmed && result.Path != "")
         {
+            if (_tabs.FirstOrDefault(t => t.name == result.Path) is not null)
+            {
+                await DisplayAlertAsync("Еррор", "Такой шаблон уже существует", "ОК");
+                return;
+            }
+            
             var template = new Template() { name = result.Path };
 
             AddTemplate(template);
@@ -113,5 +123,56 @@ public partial class MainPage : ContentPage
     private async void OnPrintButtonClicked(object sender, EventArgs e)
     {
         await DisplayAlertAsync("Ошибка", "Успех!", "Отмена");
+    }
+
+    private async Task<bool> RequestStoragePermissionsAsync()
+    {
+#if ANDROID
+        if (DeviceInfo.Version.Major >= 13)
+            return true;
+
+        var readStatus = await Permissions.RequestAsync<Permissions.StorageRead>();
+        var writeStatus = await Permissions.RequestAsync<Permissions.StorageWrite>();
+
+        return readStatus == PermissionStatus.Granted
+            && writeStatus == PermissionStatus.Granted;
+#else
+        await Task.CompletedTask;
+        return true;
+#endif
+    }
+
+    public async Task SaveFileExampleAsync(IPDFMaker converter, CancellationToken cancellationToken = default)
+    {
+        if (!await RequestStoragePermissionsAsync())
+        {
+            await Toast.Make("Нет разрешений для сохранения файла").Show();
+            return;
+        }
+
+        using var stream = new MemoryStream(converter.GeneratePDF(GetTaskData()));
+
+        try
+        {
+            var result = await FileSaver.Default.SaveAsync("Вариант.pdf", stream, cancellationToken);
+
+            if (result.IsSuccessful)
+            {
+                await Toast.Make($"Файл сохранен: {result.FilePath}").Show(cancellationToken);
+            }
+            else
+            {
+                await Toast.Make($"Ошибка сохранения: {result.Exception?.Message}").Show(cancellationToken);
+            }
+        }
+        catch (Exception ex)
+        {
+            await Toast.Make($"Непредвиденная ошибка: {ex.Message}").Show(cancellationToken);
+        }
+    }
+
+    private TaskData[] GetTaskData()
+    {
+        throw new NotImplementedException();
     }
 }

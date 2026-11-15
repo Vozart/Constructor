@@ -95,6 +95,43 @@ namespace Converter
         DrawFigure(canvas, A, B, C);
         return new[] { A, B, C };
     }
+    /// <summary>
+/// Равнобедренный треугольник (AC = BC) с внешним углом при основании (при вершине B).
+/// Рисует треугольник, продолжает сторону AB за точку B и подписывает внешний угол.
+/// </summary>
+public void RavnobedrennyWithExternalAngle(SKCanvas canvas, float left, float top, float right, float bottom)
+{
+    GetArea(left, top, right, bottom, out float areaLeft, out float areaTop, out float areaRight, out float areaBottom);
+
+    float W = areaRight - areaLeft;
+    float H = areaBottom - areaTop;
+    if (W <= 0 || H <= 0) return;
+    float cx = (areaLeft + areaRight) / 2f;
+
+    SKPoint C = new SKPoint(cx, areaTop);
+    float halfBase = W * 0.35f;
+    SKPoint A = new SKPoint(cx - halfBase, areaBottom);
+    SKPoint B = new SKPoint(cx + halfBase, areaBottom);
+
+    DrawFigure(canvas, A, B, C);
+
+    float dx = B.X - A.X;
+    float dy = B.Y - A.Y;
+    float extensionLength = (float)Math.Sqrt(dx * dx + dy * dy) * 0.3f;
+
+    // Нормализуем вектор и откладываем длину
+    float len = (float)Math.Sqrt(dx * dx + dy * dy);
+    if (len > 0)
+    {
+        dx = (dx / len) * extensionLength;
+        dy = (dy / len) * extensionLength;
+    }
+
+    SKPoint D = new SKPoint(B.X + dx, B.Y + dy);
+    canvas.DrawLine(B, D, _strokePaint);
+    SKPoint centroid = GetCentroid(A, B, C);
+    DrawLabelNearPoint(canvas, D, "D", centroid.X, centroid.Y);
+}
     #endregion
 
     /// <summary>Полезная область с учётом отступа под подписи.</summary>
@@ -151,7 +188,7 @@ namespace Converter
     /// Точка пересечения биссектрисы угла при вершине vertex с противолежащей стороной (a, b).
     /// Использует теорему о биссектрисе: делит сторону в отношении длин прилежащих сторон.
     /// </summary>
-    protected SKPoint BisectorIntersection(SKPoint vertex, SKPoint a, SKPoint b)
+    public SKPoint BisectorIntersection(SKPoint vertex, SKPoint a, SKPoint b)
     {
         // Векторы от вершины к концам противолежащей стороны
         float ax = a.X - vertex.X, ay = a.Y - vertex.Y;
