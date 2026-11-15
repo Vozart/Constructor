@@ -9,17 +9,6 @@ namespace Converter
 {
     public class TriangleHelper : ImageHelper
     {
-        private const float LabelPadding = 16f;
-
-        // Структура для хранения вычисленных границ области
-        private struct Area
-        {
-            public float Left, Top, Right, Bottom;
-            public float W => Right - Left;
-            public float H => Bottom - Top;
-            public bool IsValid => W > 0 && H > 0;
-        }
-
         #region Методы равностороннего, прямоугольного, остроугольного, тупоугольного треугольников.        
         /// <summary>
         /// Равносторонний треугольник.
@@ -134,18 +123,6 @@ namespace Converter
             }
         }
         #endregion
-
-        /// <summary>Полезная область с учётом отступа под подписи.</summary>
-        private Area GetArea(float left, float top, float right, float bottom)
-        {
-            return new Area
-            {
-                Left = left + LabelPadding,
-                Top = top + LabelPadding,
-                Right = right - LabelPadding,
-                Bottom = bottom - LabelPadding
-            };
-        }
 
         #region Методы высоты, медианы, биссектрисы и средней линии.
         /// <summary>

@@ -14,6 +14,30 @@ namespace Converter
         public readonly SKPaint _textPaint;
         public readonly SKPaint _dashPaint;    // пунктир для вспомогательных линий
         public readonly SKPaint _vertexPaint;  // заливка для маркеров оснований
+
+        #region Границы области
+        public const float LabelPadding = 16f;
+        // Структура для хранения вычисленных границ области
+        public struct Area
+        {
+            public float Left, Top, Right, Bottom;
+            public float W => Right - Left;
+            public float H => Bottom - Top;
+            public bool IsValid => W > 0 && H > 0;
+        }
+        /// <summary>Полезная область с учётом отступа под подписи.</summary>
+        public Area GetArea(float left, float top, float right, float bottom)
+        {
+            return new Area
+            {
+                Left = left + LabelPadding,
+                Top = top + LabelPadding,
+                Right = right - LabelPadding,
+                Bottom = bottom - LabelPadding
+            };
+        }
+        #endregion
+
         public ImageHelper()
         {
             _font = new SKFont
