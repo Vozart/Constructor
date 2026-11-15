@@ -10,7 +10,7 @@ namespace Generator.Tasks.Block3
     /// Задачи типа 2: Призма<br/>
     /// Соответствует задачам 2.1-2.10
     /// </summary>
-    internal class Type2
+    public class Type2
     {
         /// <summary>
         /// Задание 3.2.1<br/>
@@ -59,11 +59,9 @@ namespace Generator.Tasks.Block3
                 int a = rnd.Next(2, 11);
                 int b = rnd.Next(2, 11);
                 int h = rnd.Next(4, 13);
-
-                // Для целого v необходимо, чтобы произведение abh делилось на 2
-                if (a * b * h % 2 == 1) h++;
+                // Гарантируем целостность v
+                if ((a * b * h) % 2 != 0) h++;
                 int v = a * b * h / 2;
-
                 td.InputData = new[] { a.ToString(), b.ToString(), v.ToString() };
                 td.Answer = new[] { h.ToString() };
             }
@@ -85,11 +83,8 @@ namespace Generator.Tasks.Block3
             {
                 var rnd = RandomProvider.Random;
                 int a = rnd.Next(1, 11);
-
-                int x = 45; // * (1~2)
-
-                td.InputData = new[] { a.ToString(), "???" };
-                td.Answer = new[] { x.ToString() };
+                td.InputData = new[] { a.ToString() }; // только одно число!
+                td.Answer = new[] { "45" };
             }
         }
         /// <summary>
@@ -205,11 +200,9 @@ namespace Generator.Tasks.Block3
             {
                 var rnd = RandomProvider.Random;
                 int s = rnd.Next(2, 10);
-                int h = rnd.Next(2, 10) + 2 * s % 3;
-
-                int v = s * h / 3; // * 1~2
-
-                td.InputData = new[] { s.ToString(), h.ToString(), "???" };
+                int h = 3 * rnd.Next(2, 10); // h кратно 3, чтобы v было целым
+                int v = s * h / 3;
+                td.InputData = new[] { s.ToString(), h.ToString() };
                 td.Answer = new[] { v.ToString() };
             }
         }
@@ -230,11 +223,8 @@ namespace Generator.Tasks.Block3
             {
                 var rnd = RandomProvider.Random;
                 int a = rnd.Next(1, 11);
-
-                int x = 30; // * (3~4)
-
-                td.InputData = new[] { a.ToString(), "???" };
-                td.Answer = new[] { x.ToString() };
+                td.InputData = new[] { a.ToString() };
+                td.Answer = new[] { "60" };
             }
         }
         /// <summary>
@@ -253,12 +243,10 @@ namespace Generator.Tasks.Block3
             public void GenerateData(TaskData td)
             {
                 var rnd = RandomProvider.Random;
-                int s = rnd.Next(4, 13); //???
-                int h = rnd.Next(2, 16); //???
-
-                int v = s * h; // * (1/18 ~ 2/9 ~ 1/6 ~ 1/3)
-
-                td.InputData = new[] { s.ToString(), h.ToString(), "???" };
+                int s = 6 * rnd.Next(1, 5); // S кратно 6, чтобы V было целым
+                int h = rnd.Next(2, 16);
+                int v = s * h / 6;
+                td.InputData = new[] { s.ToString(), h.ToString() };
                 td.Answer = new[] { v.ToString() };
             }
         }

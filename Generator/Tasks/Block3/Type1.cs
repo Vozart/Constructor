@@ -1,8 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using Core;
 using Core.Content;
-using Core;
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Text;
 
 namespace Generator.Tasks.Block3
 {
@@ -10,7 +11,7 @@ namespace Generator.Tasks.Block3
     /// Задачи типа 1: Параллелепипед
     /// Соответствует задачам 1.1-1.12
     /// </summary>
-    internal class Type1
+    public class Type1
     {
         /// <summary>
         /// Задача 3.1.1: В прям/уг парал-де даны три измерения (рёбра типа OX OY OZ). 
@@ -58,11 +59,9 @@ namespace Generator.Tasks.Block3
             public void GenerateData(TaskData td)
             {
                 var rnd = RandomProvider.Random;
-                int[] variants = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 };
-                int a = variants[rnd.Next(variants.Length)];
-                int n = 3 * a * a;      // подкоренное число диагонали: d = √n = a√3
-                int v = a * a * a;      // объём куба
-                td.InputData = new[] { $"√{n}" };
+                int a = rnd.Next(1, 11); // ребро куба
+                int v = a * a * a;       // объём
+                td.InputData = new[] { $"{a}√3" }; // диагональ = a√3
                 td.Answer = new[] { v.ToString() };
             }
         }
@@ -77,21 +76,15 @@ namespace Generator.Tasks.Block3
             public void GenerateData(TaskData td)
             {
                 var rnd = RandomProvider.Random;
-                (int x, int y, int m)[] pythagorean =
-                {
-                    (3, 4, 5), (6, 8, 10), (5, 12, 13), (9, 12, 15), (8, 15, 17),
-                    (12, 16, 20), (7, 24, 25), (20, 21, 29), (15, 20, 25),
-                    (9, 40, 41), (12, 35, 37), (24, 32, 40), (27, 36, 45), (15, 8, 17),
-                };
-
-                var (x, y, m) = pythagorean[rnd.Next(pythagorean.Length)];
-                int[] heights = { 4, 8, 10, 12, 21, 23, 32, 5, 6, 7, 9, 11, 15, 20 };
-                int h = heights[rnd.Next(heights.Length)];
-
-                if (rnd.Next(2) == 0) (x, y) = (y, x);
-
-                int area = h * m;
-
+                // (y, h, m) — пифагорова тройка, m = sqrt(y^2 + h^2)
+                (int y, int h, int m)[] pythagorean = {
+            (3, 4, 5), (6, 8, 10), (5, 12, 13), (9, 12, 15), (8, 15, 17),
+            (12, 16, 20), (7, 24, 25), (20, 21, 29), (15, 20, 25),
+            (9, 40, 41), (12, 35, 37), (24, 32, 40), (27, 36, 45), (8, 15, 17),
+        };
+                var (y, h, m) = pythagorean[rnd.Next(pythagorean.Length)];
+                int x = rnd.Next(2, 25); // AB — любое
+                int area = x * m;
                 td.InputData = new[] { x.ToString(), y.ToString(), h.ToString() };
                 td.Answer = new[] { area.ToString() };
             }
@@ -174,13 +167,10 @@ namespace Generator.Tasks.Block3
         {
             public void GenerateData(TaskData td)
             {
-                // В кубе углы между ребром и диагональю грани всегда 45 или 60.
-                // Так как в шаблоне нет плейсхолдеров (просто "В кубе найдите..."), 
-                // InputData можно оставить пустым.
-                var rnd = RandomProvider.Random;
-                int[] variants = { 45, 60 };
+                // В кубе угол между прямыми BC1 и A1B всегда равен 60 градусам.
+                // Мы не генерируем случайные числа, так как геометрия фиксирована.
                 td.InputData = new string[0];
-                td.Answer = new[] { variants[rnd.Next(variants.Length)].ToString() };
+                td.Answer = new[] { "60" };
             }
         }
 
@@ -213,38 +203,18 @@ namespace Generator.Tasks.Block3
             public void GenerateData(TaskData td)
             {
                 var rnd = RandomProvider.Random;
-                // Прямые A1D1 и AC. Угол между ними равен углу между AD и AC.
-                // Это угол между стороной прямоугольника и его диагональю.
-                // Если катеты (a, b) образуют пифагорову тройку с диагональю (c), 
-                // то sin(угла) = противолежащий катет / гипотенуза.
-
-                (int a, int b, int c)[] variants = {
-                    (6, 8, 10),   // sin = 8/10 = 0.8
-                    (8, 6, 10),   // sin = 6/10 = 0.6
-                    (3, 4, 5),    // sin = 4/5 = 0.8
-                    (4, 3, 5),    // sin = 3/5 = 0.6
-                    (5, 12, 13),  // sin = 12/13
-                    (12, 5, 13),  // sin = 5/13
-                    (8, 15, 17),  // sin = 15/17
-                    (15, 8, 17),  // sin = 8/17
-                    (7, 24, 25),  // sin = 24/25
-                    (24, 7, 25)   // sin = 7/25
-                };
-
-                var (x, y, hyp) = variants[rnd.Next(variants.Length)];
-                int h = rnd.Next(5, 30); // Высота AA1 произвольная, на ответ не влияет
-
-                // Чтобы синус был правильным, нужно понять, какой из катетов противолежит.
-                // Прямая A1D1 параллельна AD. Угол между AD и AC — это угол CAD.
-                // Синус этого угла = CD / AC = x / hyp (если x - это CD).
-
-                // В нашей тройке x и y — это стороны AB и AD. 
-                // Если x - это AB, а y - это AD, то sin(CAD) = AB / AC = x / hyp.
-                // Округлим до сотых для красоты (обычно в ЕГЭ просят десятичную дробь).
-                double sin = (double)x / hyp;
-
-                td.InputData = new[] { x.ToString(), y.ToString(), h.ToString() };
-                td.Answer = new[] { sin.ToString("0.00").TrimEnd('0').TrimEnd(',') };
+                // (AB, AD, AC) — пифагорова тройка, sin = AB/AC
+                (int ab, int ad, int ac)[] variants = {
+            (6, 8, 10), (8, 6, 10), (3, 4, 5), (4, 3, 5),
+            (12, 16, 20), (16, 12, 20), (9, 12, 15), (12, 9, 15),
+        };
+                var (ab, ad, ac) = variants[rnd.Next(variants.Length)];
+                int h = rnd.Next(5, 30);
+                // sin = AB / AC
+                double sin = (double)ab / ac;
+                string ans = sin.ToString("0.0").Replace(",", "."); // 0.6, 0.8 и т.д.
+                td.InputData = new[] { ab.ToString(), ad.ToString(), h.ToString() };
+                td.Answer = new[] { ans };
             }
         }
 
@@ -260,63 +230,21 @@ namespace Generator.Tasks.Block3
             public void GenerateData(TaskData td)
             {
                 var rnd = RandomProvider.Random;
-
-                // Варианты конфигураций: (a, b, c, d, e)
-                // 1. Классическая "ступенька" (Г-образная): 
-                //    нет сквозного выреза, просто срезан угол. 
-                //    d = 0, e = b (отрезана только часть третьей стороны).
-                //    Пример из PDF (задача 19, рис. 1): низ 5, высота 3, верхняя часть 1x3.
-                //    a = 2, b = 5, c = 3, d = 0, e = 5, S = 2*(2*5 + 2*3 + 5*3) = 62.
-
-                // 2. "П-образная" деталь (как на рис. 1 из задачи 19 в самом начале тренажера):
-                //    Есть центральный вырез. a = 2 (глубина), b = 5 (общая ширина), 
-                //    c = 1 (левая стойка), d = 3 (вырез), e = 1 (правая стойка).
-
-                // 3. Сложный вырез сбоку (как на рис. 2 или 4):
-
-                // Сгенерируем несколько красивых наборов
+                // (a, b, c, d, e) — те же конфигурации
                 (int a, int b, int c, int d, int e)[] variants = {
-                    // 1. Ступеньки
-                    (2, 5, 3, 0, 5),   // Простая ступенька
-                    (3, 4, 2, 0, 4),   // Поменьше
-                    (4, 5, 2, 0, 5),   // Вытянутая
-                    
-                    // 2. П-образные (вырез сверху)
-                    (2, 5, 1, 3, 1),   // Классическая П
-                    (3, 6, 2, 2, 2),   // Симметричная
-                    (2, 7, 1, 5, 1),   // Широкая
-                    (1, 4, 1, 2, 1),   // Маленькая
-                    (3, 5, 1, 3, 1),   // Средняя
-                    
-                    // 3. Сложные (с боковым вырезом)
-                    (4, 5, 1, 2, 3),   // Вырез сбоку
-                    (5, 6, 2, 3, 2),   // Большая с вырезом
-                    (3, 4, 2, 2, 1),   // Асимметричная
-                    
-                    // 4. Без выреза (просто прямоугольный параллелепипед, но по формуле)
-                    (3, 4, 5, 0, 4),   // d=0, e=b -> S = 2(ab + a(c) + b(c)) = обычный пар-д
-                };
-
+            (2, 5, 3, 0, 5), (3, 4, 2, 0, 4), (4, 5, 2, 0, 5),
+            (2, 5, 1, 3, 1), (3, 6, 2, 2, 2), (2, 7, 1, 5, 1),
+            (1, 4, 1, 2, 1), (3, 5, 1, 3, 1),
+            (4, 5, 1, 2, 3), (5, 6, 2, 3, 2), (3, 4, 2, 2, 1),
+            (3, 4, 5, 0, 4),
+        };
                 var (a, b, c, d, e) = variants[rnd.Next(variants.Length)];
-
-                // Вычисляем площадь по универсальной формуле
-                // S = 2 * (a*b + a*(c+d) + b*(c+d) - d*(b-e))
-                int s = 2 * (a * b + a * (c + d) + b * (c + d) - d * (b - e));
-
-                // Передаем данные в строгом порядке: a, b, c, d, e
-                // (все как строки, чтобы генератор просто подставил их в условие)
-                td.InputData = new[] {
-                    a.ToString(),
-                    b.ToString(),
-                    c.ToString(),
-                    d.ToString(),
-                    e.ToString()
-                };
-
-                td.Answer = new[] { s.ToString() };
+                // Объём: V = a * b * (c + d) - a * d * (b - e)
+                int v = a * b * (c + d) - a * d * (b - e);
+                td.InputData = new[] { a.ToString(), b.ToString(), c.ToString(), d.ToString(), e.ToString() };
+                td.Answer = new[] { v.ToString() };
             }
         }
-
         /// <summary>
         /// Задача 3.1.9: Найти объём многогранника с вершинами в указанных точках.
         /// </summary>
@@ -364,7 +292,7 @@ namespace Generator.Tasks.Block3
 
                 int vCube = (int)(v * 8);
 
-                td.InputData = new[] { v.ToString("0.0").Replace(",", ".") }; // В ЕГЭ точка
+                td.InputData = new[] { v.ToString("0.#") }; 
                 td.Answer = new[] { vCube.ToString() };
             }
         }
@@ -386,9 +314,10 @@ namespace Generator.Tasks.Block3
 
                 // Ответ может быть дробным, если V не кратен 8 (но мы берем кратные)
                 double ans = v / 8.0;
-
+                string formattedAns = ans % 1 == 0 ? ((int)ans).ToString() : ans.ToString("0.0#", CultureInfo.InvariantCulture);
+                td.Answer = new[] { formattedAns };
                 td.InputData = new[] { v.ToString() };
-                td.Answer = new[] { ans.ToString("0.0").TrimEnd('0').TrimEnd('.').Replace(",", ".") };
+                td.Answer = new[] { formattedAns };
             }
         }
 

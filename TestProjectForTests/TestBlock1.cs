@@ -2,8 +2,8 @@
 using Generator;
 using Generator.Tasks.Block1;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using TestProjectForTests;
-namespace TestProjectForTests
+using TestProjectForTests1;
+namespace TestProjectForTests1
 {
     /// <summary>
     /// Общие проверки, которые подходят для любой задачи.
@@ -1128,7 +1128,7 @@ namespace TestProjectForTests
     }
     #endregion
     #endregion
-    #region Блок 3
-    #endregion
+
+    
 }
 

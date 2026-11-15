@@ -6,7 +6,7 @@ using Core;
 
 namespace Generator.Tasks.Block3
 {
-    internal class Type6
+    public class Type6
     {
         [TaskId("3.6.1")]
         public class Task1 : ITask

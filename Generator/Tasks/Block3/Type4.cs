@@ -11,7 +11,7 @@ namespace Generator.Tasks.Block3
     /// Задачи типа 4: Конус<br/>
     /// Соответствует задачам 4.1-4.12
     /// </summary>
-    internal class Type4
+    public class Type4
     {
         static (int, int, int)[] Triples = [
             (3, 4, 5),
@@ -194,7 +194,7 @@ namespace Generator.Tasks.Block3
 
                 int s = r * h;
 
-                td.InputData = new[] { h.ToString(), $"{r * r}π" };
+                td.InputData = new[] { $"{r * r}π", h.ToString() };
                 td.Answer = new[] { s.ToString() };
             }
         }
@@ -294,7 +294,7 @@ namespace Generator.Tasks.Block3
                 int v0 = _v0 * k.num * k.num * k.num; // По формуле v0 делится на num^3 для цельности
                 int v = _v0 * k.den * k.den * k.den - v0;
 
-                td.InputData = new[] { v0.ToString(), $"{k.num}/{k.den}" };
+                td.InputData = new[] { $"{k.num}/{k.den}", v0.ToString() };
                 td.Answer = new[] { v.ToString() };
             }
         }

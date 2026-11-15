@@ -6,7 +6,7 @@ using Core;
 
 namespace Generator.Tasks.Block3
 {
-    internal class Type3
+    public class Type3
     {
         /// <summary>
         /// 3.3.1: Даны боковое ребро и диагональ основания. Найти высоту.
@@ -99,8 +99,8 @@ namespace Generator.Tasks.Block3
             {
                 var rnd = RandomProvider.Random;
                 (string a, string s)[] variants = {
-                    ("2", "2"), ("4", "8"), ("6", "18"), ("8", "32"), ("10", "50"), ("12", "72")
-                };
+                ("2", "1"), ("4", "4"), ("6", "9"), ("8", "16"), ("10", "25"), ("12", "36")
+            };
 
                 var (a, s) = variants[rnd.Next(variants.Length)];
 

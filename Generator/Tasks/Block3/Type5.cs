@@ -6,7 +6,7 @@ using Core;
 
 namespace Generator.Tasks.Block3
 {
-    internal class Type5
+    public class Type5
     {
         /// <summary>
         /// 3.5.1: Дана площадь боковой поверхности и высота. Найти диаметр.
