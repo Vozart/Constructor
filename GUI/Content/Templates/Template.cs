@@ -4,36 +4,50 @@ public class Template : ContentView
 {
     public event EventHandler? ScrollToBottomRequested;
     public string name { get; set; } = string.Empty;
-
     public VerticalStackLayout _stack = new()
     {
         HorizontalOptions = LayoutOptions.Fill,
         VerticalOptions = LayoutOptions.Fill
     };
-    public Template()
+    public Grid grid = new Grid
     {
-        Content = _stack;
-        var grid = new Grid
-        {
-            RowDefinitions =
+        RowDefinitions =
                 {
                     new RowDefinition { Height = new GridLength(1, GridUnitType.Star) },
                     new RowDefinition { Height = new GridLength(1, GridUnitType.Star) },
                     new RowDefinition { Height = new GridLength(1, GridUnitType.Star) }
                 },
-            ColumnDefinitions =
+        ColumnDefinitions =
                 {
                     new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) },
                     new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) },
                     new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) }
                 },
-            RowSpacing = 10,
-            ColumnSpacing = 10,
-            Padding = new Thickness(20)
-        };
-        var label = new Label { Text = "qasas", TextColor = Colors.Black };
+        RowSpacing = 10,
+        ColumnSpacing = 10,
+        Padding = new Thickness(20)
+    };
 
-        grid.Add(label, 0, 0);
+    public Template()
+    {
+        Content = _stack;
+
+        var checkGrid = new Grid
+        {
+            RowDefinitions =
+                {
+                    new RowDefinition { Height = new GridLength(1, GridUnitType.Auto) }
+                },
+            ColumnDefinitions =
+                {
+                    new ColumnDefinition { Width = new GridLength(1, GridUnitType.Auto) },
+                    new ColumnDefinition { Width = new GridLength(1, GridUnitType.Auto) }
+                }
+        };
+
+        checkGrid.Add(new CheckBox { HorizontalOptions=LayoutOptions.Start, VerticalOptions=LayoutOptions.Center}, 0, 0);
+        checkGrid.Add(new Label { Text = "Перемешать?", HorizontalOptions=LayoutOptions.Start, VerticalOptions=LayoutOptions.Center}, 1, 0);
+        grid.Add(checkGrid, 0, 0);
 
         AddElement(grid);
 

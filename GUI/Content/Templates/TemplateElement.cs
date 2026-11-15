@@ -36,33 +36,37 @@ public class TemplateElement : ContentView
 			}
 	};
 
-	public TemplateElement()
+	private Grid grid = new Grid
 	{
-		ToolTipProperties.SetText(status, "Вы выбрали только категорию задания.");
-		var grid = new Grid
-		{
-			RowDefinitions =
+		RowDefinitions =
 			{
 				new RowDefinition { Height = GridLength.Star },
 				new RowDefinition { Height = GridLength.Star },
 				new RowDefinition { Height = GridLength.Star }
 			},
-			ColumnDefinitions =
+		ColumnDefinitions =
 			{
 				new ColumnDefinition { Width = GridLength.Auto },
 				new ColumnDefinition { Width = GridLength.Star },
 				new ColumnDefinition { Width = GridLength.Auto }
 			}
-		};
+	};
+
+	public TemplateElement()
+	{
+		ToolTipProperties.SetText(status, "Вы выбрали только категорию задания.");
+
 		var dropBox = new Picker();
 		dropBox.SelectedIndexChanged += OnSelectChanged;
 
 		foreach (var i in TaskInfo.GetKeys())
 			dropBox.Items.Add(i);
 
+		grid.Add(dropBox, 0, 0);
+
+
 		var button = new Button() { Text = "✕" };
 		button.Clicked += OnDeleteClicked;
-
 		grid.Add(button, 2, 0);
 
 		button = new Button() { Text = "↑" };
@@ -75,14 +79,37 @@ public class TemplateElement : ContentView
 
 		grid.Add(gridControl, 2, 1);
 
-		grid.Add(dropBox, 0, 0);
 
 		gridTitle.Add(title, 1, 0);
 
 		grid.Add(gridTitle, 1, 0);
+
 		grid.Add(info, 1, 1);
 
+
+		var countButton = new Editor()
+		{
+			Text = "1",
+			Keyboard = Keyboard.Numeric
+		};
+
+		grid.Add(countButton, 0, 2);
+
 		Content = grid;
+	}
+
+	public int GetCount()
+	{
+		var editor = grid.Children.OfType<Editor>().First();
+
+		return int.Parse(editor.Text);
+	}
+
+	public string GetTaskId()
+	{
+		var drop = grid.Children.OfType<Picker>().First();
+
+		return drop.SelectedItem as string;
 	}
 
 	private void OnDeleteClicked(object sender, EventArgs e)
