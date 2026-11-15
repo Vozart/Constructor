@@ -15,7 +15,7 @@ namespace Generator.Tasks.Block3
             {
                 var rnd = RandomProvider.Random;
 
-                td.InputData = new[] { "X","X","X","X" };
+                td.InputData = new[] { "X", "X", "X", "X" };
                 td.Answer = new[] { "X" };
             }
         }
@@ -26,7 +26,7 @@ namespace Generator.Tasks.Block3
             {
                 var rnd = RandomProvider.Random;
 
-                td.InputData = new[] { "X","X","X","X" };
+                td.InputData = new[] { "X", "X", "X", "X" };
                 td.Answer = new[] { "X" };
             }
         }
@@ -37,7 +37,7 @@ namespace Generator.Tasks.Block3
             {
                 var rnd = RandomProvider.Random;
 
-                td.InputData = new[] { "X","X","X","X" };
+                td.InputData = new[] { "X", "X", "X", "X" };
                 td.Answer = new[] { "X" };
             }
         }
@@ -48,10 +48,10 @@ namespace Generator.Tasks.Block3
             {
                 var rnd = RandomProvider.Random;
 
-                td.InputData = new[] { "X","X","X","X" };
+                td.InputData = new[] { "X", "X", "X", "X" };
                 td.Answer = new[] { "X" };
             }
         }
-       
+
     }
 }

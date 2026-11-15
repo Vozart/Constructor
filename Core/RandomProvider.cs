@@ -38,4 +38,5 @@ namespace Core
         /// </summary>
         public static readonly Random Random = new Random();
     }
+   
 }

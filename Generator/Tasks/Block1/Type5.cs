@@ -1,6 +1,6 @@
 ﻿using Core;
 using Core.Content;
-
+using System.Globalization;
 namespace Generator.Tasks.Block1;
 
 /// <summary>
@@ -11,87 +11,85 @@ public static class Type5
 {
     /// <summary>
     /// Задача 5.1: В равнобедренном треугольнике ABC (AC = BC) даны все стороны.
-    /// Найти косинус угла A при основании.
+    /// Найти косинус угла A при основании. (109–112)
     /// </summary>
-    /// <remarks>
-    /// cos(A) = AB / (2 * AC).
-    /// Генерируем AC и cos(A) в виде простой дроби, затем вычисляем AB.
-    /// </remarks>
     [TaskId("1.5.1")]
     public class Task1 : ITask
     {
         public void GenerateData(TaskData td)
         {
             var rnd = RandomProvider.Random;
-            // cos(A) = (AB/2) / AC. Пусть AB/2 = k * p, AC = k * q, где p/q — простая дробь.
-            // Возьмем 0.2 <= cos(A) <= 0.8, 100 * cos(A) - целое, делится на 5
-            double cosA = rnd.Next(4, 17) / 20.0;
-            //double[] cosValues = { 0.25, 0.3, 0.4, 0.5, 0.6, 0.8 };
-            //double cosA = cosValues[rnd.Next(cosValues.Length)];
 
-            // AC = side, AB = 2 * cosA * side. Чтобы AB было целым, side должно быть кратно знаменателю cosA.
-            // cosA = 0.25 = 1/4 => side кратно 4
-            // cosA = 0.3 = 3/10 => side кратно 10
-            // cosA = 0.4 = 2/5 => side кратно 5
-            // cosA = 0.5 = 1/2 => side кратно 2
-            // cosA = 0.6 = 3/5 => side кратно 5
-            // cosA = 0.8 = 4/5 => side кратно 5
-            int denominator = cosA switch
-            {
-                0.2 => 5,
-                0.25 => 4,
-                0.3 => 10,
-                0.35 => 20,
-                0.4 => 5,
-                0.45 => 20,
-                0.5 => 2,
-                0.55 => 20,
-                0.6 => 5,
-                0.65 => 20,
-                0.7 => 10,
-                0.75 => 4,
-                0.8 => 5,
-                _ => 20
+            // Берем готовые пифагоровы тройки для красивого косинуса.
+            // (половина основания, высота, боковая сторона)
+            (int halfBase, int h, int side)[] triples = {
+                (3, 4, 5),
+                (6, 8, 10),
+                (4, 3, 5),
+                (8, 6, 10),
             };
 
-            int multiplier = rnd.Next(2, 10); // 2..9
-            int side = denominator * multiplier; // AC = BC
-            int baseAB = (int)(2 * cosA * side);
+            var (halfBase, h, side) = triples[rnd.Next(triples.Length)];
 
-            td.InputData = new[] { side.ToString(), baseAB.ToString() };
-            // Ответ: cosA в виде десятичной дроби
-            td.Answer = new[] { cosA.ToString("0.##") };
+            // Умножаем на случайный множитель, чтобы числа были разнообразнее
+            int mult = rnd.Next(1, 5);
+            int a = halfBase * mult;
+            int b = side * mult;
+
+            // Вход: AC = BC = b, AB = 2 * a
+            td.InputData = new[] { b.ToString(), (2 * a).ToString() };
+
+            // Ответ: cosA = (AB/2) / AC = a / b. 
+            // Переводим в десятичную дробь через InvariantCulture (с точкой)
+            td.Answer = new[] { ((double)a / b).ToString("0.0##", System.Globalization.CultureInfo.InvariantCulture) };
         }
     }
-
     /// <summary>
     /// Задача 5.2: В прямоугольном треугольнике ABC (∠C = 90°) дан катет BC и cos(B).
-    /// Найти гипотенузу AB.
+    /// Найти гипотенузу AB. (113–116)
     /// </summary>
-    /// <remarks>
-    /// cos(B) = BC / AB => AB = BC / cos(B).
-    /// Генерируем cos(B) из простых дробей и BC кратно числителю.
-    /// </remarks>
     [TaskId("1.5.2")]
     public class Task2 : ITask
     {
         public void GenerateData(TaskData td)
         {
             var rnd = RandomProvider.Random;
-            // cos(B) = ?/5, ?/7
-            (int num, int den)[] cosValues = { (2, 5), (3, 5), (4, 5), (2, 7), (3, 7), (4, 7), (5, 7), (6, 7) };
-            var (num, den) = cosValues[rnd.Next(cosValues.Length)];
 
-            // BC должно быть кратно num, чтобы AB = BC / (num/den) = BC * den / num было целым.
-            int multiplier = rnd.Next(2, 10); // 2..9
-            int BC = num * multiplier;
-            int AB = den * multiplier; // AB = BC * den / num = num * mult * den / num = den * mult
+            // Пары (BC, AB) из пифагоровых троек, чтобы cos(B) = BC/AB был красивым.
+            // (катет BC, гипотенуза AB)
+            (int BC, int AB)[] pairs = {
+                (3, 5),   // cosB = 3/5 = 0.6
+                (6, 10),  // cosB = 6/10 = 0.6
+                (4, 5),   // cosB = 4/5 = 0.8
+                (8, 10),  // cosB = 8/10 = 0.8
+                (5, 13),  // cosB = 5/13 (не точная дробь, но допустима, если выводить как 5/13)
+            };
 
+            var (BC, AB) = pairs[rnd.Next(pairs.Length)];
+
+            // Умножаем на множитель, чтобы BC не всегда был маленьким
+            int mult = rnd.Next(2, 6);
+            BC *= mult;
+            AB *= mult;
+
+            // Сокращаем дробь BC/AB для красивого вывода
+            int gcd = GCD(BC, AB);
+            int num = BC / gcd;
+            int den = AB / gcd;
+
+            // Вход: BC и строка с дробью cosB (например, "3/5")
             td.InputData = new[] { BC.ToString(), $"{num}/{den}" };
+
+            // Ответ: AB
             td.Answer = new[] { AB.ToString() };
         }
-    }
 
+        private int GCD(int a, int b)
+        {
+            while (b != 0) { int t = b; b = a % b; a = t; }
+            return a;
+        }
+    }
     /// <summary>
     /// Задача 5.3: В прямоугольном треугольнике ABC (∠C = 90°) даны гипотенуза AB и катет AC.
     /// Найти синус угла A.
@@ -166,7 +164,7 @@ public static class Type5
                 // 9. Формируем ответ — десятичную дробь.
                 // sin = BC / AB = (multiplier * sinNum) / (sinDen * multiplier) = sinNum / sinDen.
                 // То есть sin всегда = sinNum / 10 = 0.sinNum
-                string answer = (sinNum / 10.0).ToString("0.0");
+                string answer = (sinNum / 10.0).ToString("0.0", CultureInfo.InvariantCulture);
 
                 // 10. Проверка: убедимся, что AC² = outside² * inside
                 if (outside * outside * inside != AC_squared) continue;
@@ -214,22 +212,16 @@ public static class Type5
             (int a, int b, int c)[] triples = {
             (3, 4, 5),    // cos = 4/5 = 0.8 или 3/5 = 0.6
             (6, 8, 10),   // cos = 8/10 = 0.8 или 6/10 = 0.6
-            (5, 12, 13),  // cos = 12/13 — НЕ точная! Пропускаем?
-            (8, 15, 17),  // cos = 15/17 — НЕ точная!
             (9, 12, 15),  // cos = 12/15 = 0.8 или 9/15 = 0.6
             (12, 16, 20), // cos = 16/20 = 0.8 или 12/20 = 0.6
             (15, 20, 25), // cos = 20/25 = 0.8 или 15/25 = 0.6
             (7, 24, 25),  // cos = 24/25 = 0.96 или 7/25 = 0.28
-            (10, 24, 26), // cos = 24/26 = 12/13 — НЕ точная!
-            (20, 21, 29), // cos = 21/29 — НЕ точная!
             (18, 24, 30), // cos = 24/30 = 0.8 или 18/30 = 0.6
-            (16, 30, 34), // cos = 30/34 = 15/17 — НЕ точная!
             (21, 28, 35), // cos = 28/35 = 0.8 или 21/35 = 0.6
             (24, 32, 40), // cos = 32/40 = 0.8 или 24/40 = 0.6
             (30, 40, 50)  // cos = 40/50 = 0.8 или 30/50 = 0.6
         };
 
-            // Фильтруем только те тройки, где cos даёт ТОЧНУЮ десятичную дробь.
             // То есть после сокращения знаменатель имеет только множители 2 и 5.
             var validTriples = new List<(int a, int b, int c)>();
             foreach (var (a, b, c) in triples)
@@ -254,7 +246,7 @@ public static class Type5
                 (AC, BC) = (BC, AC);
             }
 
-            string answer = ((double)AC / AB).ToString("0.0#");
+            string answer = ((double)AC / AB).ToString("0.0##", CultureInfo.InvariantCulture);
 
             td.InputData = new[] { AB.ToString(), BC.ToString() };
             td.Answer = new[] { answer };
@@ -317,7 +309,7 @@ public static class Type5
                 string bcString = outside == 1 ? $"√{inside}" : $"{outside}√{inside}";
 
                 // 8. Ответ — точная десятичная дробь.
-                string answer = ((double)cosNum / cosDen).ToString("0.0#");
+                string answer = ((double)cosNum / cosDen).ToString("0.0##", CultureInfo.InvariantCulture);
 
                 td.InputData = new[] { AB.ToString(), bcString };
                 td.Answer = new[] { answer };
@@ -410,8 +402,8 @@ public static class Type5
             int sinANum = swap ? b : a;
             int sinBNum = swap ? a : b;
 
-            string sinAString = ((double)sinANum / c).ToString("0.0#");
-            string sinBString = ((double)sinBNum / c).ToString("0.0#");
+            string sinAString = ((double)sinANum / c).ToString("0.0#", CultureInfo.InvariantCulture);
+            string sinBString = ((double)sinBNum / c).ToString("0.0#", CultureInfo.InvariantCulture);
 
             td.InputData = new[] { sinAString };
             td.Answer = new[] { sinBString };
@@ -436,7 +428,7 @@ public static class Type5
             if (!IsNiceDecimal(numB, denB)) return;
 
             string sinAString = $"{numA}/{denA}";
-            string sinBString = ((double)numB / denB).ToString("0.0#");
+            string sinBString = ((double)numB / denB).ToString("0.0#", CultureInfo.InvariantCulture);
 
             td.InputData = new[] { sinAString };
             td.Answer = new[] { sinBString };
@@ -489,7 +481,7 @@ public static class Type5
                 sinAString = $"{outside}√{inside}/{den}";
 
             // Ответ — точная десятичная дробь.
-            string sinBString = ((double)numB / denB).ToString("0.0#");
+            string sinBString = ((double)numB / denB).ToString("0.0#", CultureInfo.InvariantCulture);
 
             td.InputData = new[] { sinAString };
             td.Answer = new[] { sinBString };
@@ -694,7 +686,7 @@ public static class Type5
             int CH = AC * sinNum / sinDen;
 
             // Формируем строку для cos(A) — десятичная дробь.
-            string cosString = ((double)cosNum / cosDen).ToString("0.0#");
+            string cosString = ((double)cosNum / cosDen).ToString("0.0#", CultureInfo.InvariantCulture);
 
             td.InputData = new[] { CH.ToString(), cosString };
             td.Answer = new[] { AC.ToString() };
@@ -736,14 +728,10 @@ public static class Type5
             // чтобы AC = CH / sin(A) был целым.
             // А cos(A) может содержать корень (входное данное).
             (string cosString, int sinNum, int sinDen)[] pairs = {
-            ("1/2", 1, 2),       // cos = 0.5, sin = 1/2  → AC чётное
-            ("√3/2", 1, 2),      // cos = √3/2 ≈ 0.87, sin = 1/2 → AC чётное
-            ("3/4", 3, 4),       // cos = 0.75, sin = 3/4 → AC кратно 4
-            ("√7/4", 3, 4),      // cos = √7/4 ≈ 0.66, sin = 3/4 → AC кратно 4
-            ("1/4", 1, 4),       // cos = 0.25, sin = 1/4 → AC кратно 4
-            ("√15/4", 1, 4),     // cos = √15/4 ≈ 0.97, sin = 1/4 → AC кратно 4
-            ("1/5", 1, 5),       // cos = 0.2, sin = 1/5 → AC кратно 5
-            ("2√6/5", 1, 5),     // cos = 2√6/5 ≈ 0.98, sin = 1/5 → AC кратно 5
+            ("√3/2", 1, 2),   // cos=√3/2, sin=1/2  
+            ("√7/4", 3, 4),   // cos=√7/4, sin=3/4  
+            ("√15/4", 1, 4),  // cos=√15/4, sin=1/4 
+            ("2√6/5", 1, 5),  // cos=2√6/5, sin=1/5 
         };
 
             var (cosString, sinNum, sinDen) = pairs[rnd.Next(pairs.Length)];
@@ -847,7 +835,7 @@ public static class Type5
             if (AB * sinNum % sinDen != 0) return;
 
             // Ответ — десятичная дробь (точная).
-            string answer = ((double)sinNum / sinDen).ToString("0.0#");
+            string answer = ((double)sinNum / sinDen).ToString("0.0##", CultureInfo.InvariantCulture);
 
             // Дополнительная проверка, что ответ точный (не округляется).
             if (!IsNiceDecimal(sinNum, sinDen)) return;
@@ -895,7 +883,7 @@ public static class Type5
             string ahString = ahOutside == 1 ? $"√{m}" : $"{ahOutside}√{m}";
 
             // Ответ — десятичная дробь.
-            string answer = ((double)sinNum / sinDen).ToString("0.0#");
+            string answer = ((double)sinNum / sinDen).ToString("0.0#", CultureInfo.InvariantCulture);
 
             td.InputData = new[] { abString, ahString };
             td.Answer = new[] { answer };
@@ -936,169 +924,101 @@ public static class Type5
     [TaskId("1.5.9")]
     public class Task9 : ITask
     {
+        // Дроби с конечной десятичной записью (знаменатель после сокращения — только 2 и 5).
+        private static readonly (int num, int den)[] CosValuesAll = {
+        (1, 2), (1, 4), (3, 4),
+        (1, 5), (2, 5), (3, 5), (4, 5),
+        (1, 10), (3, 10), (7, 10), (9, 10),
+        (1, 8), (3, 8), (5, 8), (7, 8),
+        (7, 20), (9, 20), (11, 20), (13, 20), (17, 20), (19, 20),
+        (1, 25), (2, 25), (3, 25), (4, 25), (6, 25), (7, 25), (8, 25),
+        (9, 25), (11, 25), (12, 25), (13, 25), (14, 25), (16, 25),
+        (17, 25), (18, 25), (19, 25), (21, 25), (22, 25), (23, 25), (24, 25),
+    };
+
+        // Для корневого типа — более узкий набор, чтобы BH был «красивым».
+        private static readonly (int num, int den)[] CosValuesRoot = {
+        (1, 2), (1, 4), (3, 4),
+        (1, 5), (2, 5), (3, 5), (4, 5),
+        (3, 10), (7, 10), (9, 10),
+    };
+
+        private static readonly int[] mValues = { 2, 3, 5, 6, 7, 10, 11, 13 };
+
         public void GenerateData(TaskData td)
         {
             var rnd = RandomProvider.Random;
 
-            // Случайно выбираем тип:
-            // 0 — целые входные данные,
-            // 1 — корень во входных данных (сокращается, ответ точный).
-            int type = rnd.Next(2);
-
-            if (type == 0)
+            if (rnd.Next(2) == 0)
                 GenerateIntegerInput(td, rnd);
             else
                 GenerateRootInput(td, rnd);
         }
 
         /// <summary>
-        /// Тип 1: входные данные — целые числа.
-        /// Ответ — десятичная дробь.
+        /// Входные данные — целые: AB и BH. cos(A) = BH / AB.
         /// </summary>
         private void GenerateIntegerInput(TaskData td, Random rnd)
         {
-            // Пары (cosNum, cosDen) — дроби, дающие ТОЧНУЮ десятичную запись.
-            // Знаменатель после сокращения имеет только множители 2 и 5.
-            (int num, int den)[] cosValues = {
-            (1, 2),    // 0.5
-            (1, 4),    // 0.25
-            (3, 4),    // 0.75
-            (1, 5),    // 0.2
-            (2, 5),    // 0.4
-            (3, 5),    // 0.6
-            (4, 5),    // 0.8
-            (1, 10),   // 0.1
-            (3, 10),   // 0.3
-            (7, 10),   // 0.7
-            (9, 10),   // 0.9
-            (1, 8),    // 0.125
-            (3, 8),    // 0.375
-            (5, 8),    // 0.625
-            (7, 8),    // 0.875
-            (7, 20),   // 0.35
-            (9, 20),   // 0.45
-            (11, 20),  // 0.55
-            (13, 20),  // 0.65
-            (17, 20),  // 0.85
-            (19, 20),  // 0.95
-            (1, 25),   // 0.04
-            (2, 25),   // 0.08
-            (3, 25),   // 0.12
-            (4, 25),   // 0.16
-            (6, 25),   // 0.24
-            (7, 25),   // 0.28
-            (8, 25),   // 0.32
-            (9, 25),   // 0.36
-            (11, 25),  // 0.44
-            (12, 25),  // 0.48
-            (13, 25),  // 0.52
-            (14, 25),  // 0.56
-            (16, 25),  // 0.64
-            (17, 25),  // 0.68
-            (18, 25),  // 0.72
-            (19, 25),  // 0.76
-            (21, 25),  // 0.84
-            (22, 25),  // 0.88
-            (23, 25),  // 0.92
-            (24, 25),  // 0.96
-        };
+            var (cosNum, cosDen) = CosValuesAll[rnd.Next(CosValuesAll.Length)];
 
-            var (cosNum, cosDen) = cosValues[rnd.Next(cosValues.Length)];
-
-            // AB должно быть кратно cosDen, чтобы BH = AB · cos было целым.
-            int multiplier = rnd.Next(1, 6); // 1..5
+            // AB кратно cosDen ⇒ BH = AB·cosNum/cosDen целое.
+            int multiplier = rnd.Next(1, 6);       // 1..5
             int AB = cosDen * multiplier;
-            int BH = AB * cosNum / cosDen;
-
-            // Проверка: BH целое.
-            if (AB * cosNum % cosDen != 0) return;
-
-            // Ответ — десятичная дробь (точная).
-            string answer = ((double)cosNum / cosDen).ToString("0.0#");
-
-            // Дополнительная проверка, что ответ точный.
-            if (!IsNiceDecimal(cosNum, cosDen)) return;
+            int BH = cosNum * multiplier;          // = AB·cosNum/cosDen, гарантированно целое
 
             td.InputData = new[] { AB.ToString(), BH.ToString() };
-            td.Answer = new[] { answer };
+            td.Answer = new[] { ExactDecimal(cosNum, cosDen) };
         }
 
         /// <summary>
-        /// Тип 2: вход содержит корень (AB и BH имеют одинаковый корень),
-        /// но ответ — точная десятичная дробь.
+        /// Входные данные содержат корень: AB = k√m, BH = (k·cos)√m.
+        /// Корни сокращаются: cos(A) = BH / AB.
         /// </summary>
         private void GenerateRootInput(TaskData td, Random rnd)
         {
-            // Если AB = k·√m и BH = k·√m·cos, то cos = BH/AB — корни сокращаются.
-            // Например: AB = 5√2, BH = 3√2 → cos = 3/5 = 0.6 ✅
-            (int num, int den)[] cosValues = {
-            (1, 2),    // 0.5
-            (1, 4),    // 0.25
-            (3, 4),    // 0.75
-            (1, 5),    // 0.2
-            (2, 5),    // 0.4
-            (3, 5),    // 0.6
-            (4, 5),    // 0.8
-            (3, 10),   // 0.3
-            (7, 10),   // 0.7
-            (9, 10),   // 0.9
-        };
+            var (cosNum, cosDen) = CosValuesRoot[rnd.Next(CosValuesRoot.Length)];
 
-            var (cosNum, cosDen) = cosValues[rnd.Next(cosValues.Length)];
+            int multiplier = rnd.Next(1, 4);       // 1..3
+            int k = cosDen * multiplier;           // коэффициент при √m в AB
 
-            // Множитель для корня.
-            int multiplier = rnd.Next(1, 4); // 1..3
-            int k = cosDen * multiplier;
-
-            // Выбираем m — число под корнем (не полный квадрат).
-            int[] mValues = { 2, 3, 5, 6, 7, 10, 11, 13 };
             int m = mValues[rnd.Next(mValues.Length)];
 
-            // AB = k·√m
-            string abString = $"{k}√{m}";
+            // AB = k√m
+            string abString = FormatRoot(k, m);
 
-            // BH = AB · cos = k·√m · cosNum/cosDen = (k·cosNum/cosDen)·√m = multiplier·cosNum·√m
+            // BH = k·√m · cosNum/cosDen = multiplier·cosNum·√m
             int bhOutside = multiplier * cosNum;
-            string bhString = bhOutside == 1 ? $"√{m}" : $"{bhOutside}√{m}";
-
-            // Ответ — десятичная дробь.
-            string answer = ((double)cosNum / cosDen).ToString("0.0#");
+            string bhString = FormatRoot(bhOutside, m);
 
             td.InputData = new[] { abString, bhString };
-            td.Answer = new[] { answer };
+            td.Answer = new[] { ExactDecimal(cosNum, cosDen) };
         }
 
         /// <summary>
-        /// Проверяет, даёт ли дробь num/den ТОЧНУЮ десятичную запись.
+        /// Точная десятичная запись дроби (без округления).
+        /// Работает для дробей, у которых знаменатель после сокращения — только 2 и 5.
         /// </summary>
-        private bool IsNiceDecimal(int num, int den)
+        private static string ExactDecimal(int num, int den)
         {
-            int gcd = GCD(num, den);
-            den /= gcd;
-            while (den % 2 == 0) den /= 2;
-            while (den % 5 == 0) den /= 5;
-            return den == 1;
+            return ((decimal)num / den).ToString(CultureInfo.InvariantCulture);
         }
 
-        private int GCD(int a, int b)
+        /// <summary>
+        /// Формат корня: "√m" при коэффициенте 1, иначе "k√m".
+        /// </summary>
+        private static string FormatRoot(int outside, int inside)
         {
-            while (b != 0)
-            {
-                int temp = b;
-                b = a % b;
-                a = temp;
-            }
-            return a;
+            return outside == 1 ? $"√{inside}" : $"{outside}√{inside}";
         }
     }
 
     /// <summary>
-    /// Задача 5.10: В равнобедренном треугольнике ABC (AC = BC) дано основание AB и высота AH.
-    /// Найти синус угла ACB.
+    /// Задача 5.10: В равнобедренном треугольнике ABC (AB = BC) дано основание AC
+    /// и высота CH, опущенная на боковую сторону AB. Найти sin(∠ACB).
     /// </summary>
     /// <remarks>
-    /// sin(C) = 2 · sin(A) · cos(A).
-    /// sin(A) = AH/AB, cos(A) = sqrt(1 − sin²(A)).
+    /// sin(∠ACB) = CH / AC  (из прямоугольного △ACH с гипотенузой AC).
     /// Ответ — ТОЧНАЯ десятичная дробь (без округления и без корней).
     /// Входные данные могут быть целыми, дробями или корнями.
     /// </remarks>
@@ -1109,12 +1029,7 @@ public static class Type5
         {
             var rnd = RandomProvider.Random;
 
-            // Случайно выбираем тип:
-            // 0 — целые входные данные,
-            // 1 — дробь во входных данных,
-            // 2 — корень во входных данных (сокращается).
             int type = rnd.Next(3);
-
             switch (type)
             {
                 case 0: GenerateIntegerInput(td, rnd); break;
@@ -1124,132 +1039,101 @@ public static class Type5
         }
 
         /// <summary>
-        /// Тип 1: входные данные — целые числа.
-        /// sin(A) = AH/AB, cos(A) = sqrt(1 − sin²(A)).
-        /// Ответ: sin(C) = 2·sin(A)·cos(A) = 0.96.
+        /// Тип 0: AC и CH — целые числа.
         /// </summary>
         private void GenerateIntegerInput(TaskData td, Random rnd)
         {
-            // Пары (sinNum, sinDen, cosNum, cosDen) из пифагоровых троек.
-            // sin(A) = sinNum/sinDen, cos(A) = cosNum/cosDen.
-            // sin(C) = 2 · sinNum · cosNum / (sinDen · cosDen).
-            (int sinNum, int sinDen, int cosNum, int cosDen, int sinCNum, int sinCDen)[] pairs = {
-            (3, 5, 4, 5, 24, 25),   // sin A = 0.6, cos A = 0.8, sin C = 0.96
-            (4, 5, 3, 5, 24, 25),   // sin A = 0.8, cos A = 0.6, sin C = 0.96
-            (6, 10, 8, 10, 96, 100), // sin A = 0.6, cos A = 0.8, sin C = 0.96
-            (8, 10, 6, 10, 96, 100), // sin A = 0.8, cos A = 0.6, sin C = 0.96
+            // sin α = sinNum/sinDen — точная десятичная дробь.
+            // AC кратно sinDen, CH = AC · sinNum/sinDen — целое.
+            (int num, int den)[] sinValues = {
+            (1, 2), (1, 4), (3, 4), (1, 5), (2, 5), (3, 5), (4, 5),
+            (1, 10), (3, 10), (7, 10), (9, 10),
+            (1, 8), (3, 8), (5, 8), (7, 8),
+            (7, 20), (9, 20), (11, 20), (13, 20), (17, 20), (19, 20),
+            (1, 25), (2, 25), (3, 25), (4, 25), (6, 25), (7, 25),
+            (8, 25), (9, 25), (11, 25), (12, 25), (13, 25), (14, 25),
+            (16, 25), (17, 25), (18, 25), (19, 25), (21, 25), (22, 25),
+            (23, 25), (24, 25),
         };
 
-            var (sinNum, sinDen, cosNum, cosDen, sinCNum, sinCDen) = pairs[rnd.Next(pairs.Length)];
+            var (sinNum, sinDen) = sinValues[rnd.Next(sinValues.Length)];
 
-            // Проверяем, что sin(C) — точная десятичная дробь.
-            if (!IsNiceDecimal(sinCNum, sinCDen)) return;
+            int multiplier = rnd.Next(1, 6);
+            int AC = sinDen * multiplier;
+            int CH = AC * sinNum / sinDen;
 
-            // AB должно быть кратно sinDen, чтобы AH = AB · sin(A) было целым.
-            int multiplier = rnd.Next(1, 6); // 1..5
-            int AB = sinDen * multiplier;
-            int AH = AB * sinNum / sinDen;
+            string answer = ((decimal)sinNum / sinDen).ToString(CultureInfo.InvariantCulture);
 
-            // Проверка: AH целое.
-            if (AB * sinNum % sinDen != 0) return;
-
-            // Ответ — десятичная дробь.
-            string answer = ((double)sinCNum / sinCDen).ToString("0.0#");
-
-            td.InputData = new[] { AB.ToString(), AH.ToString() };
+            td.InputData = new[] { AC.ToString(), CH.ToString() };
             td.Answer = new[] { answer };
         }
 
         /// <summary>
-        /// Тип 2: входные данные — обыкновенная дробь (sin A).
+        /// Тип 1: AC — дробь, CH — целое (или наоборот), отношение = sin α.
         /// </summary>
         private void GenerateFractionInput(TaskData td, Random rnd)
         {
-            // Пары (sin A как строка, sinNum, sinDen, cosNum, cosDen, sinCNum, sinCDen).
-            (string sinAStr, int sinNum, int sinDen, int cosNum, int cosDen, int sinCNum, int sinCDen)[] pairs = {
-            ("3/5", 3, 5, 4, 5, 24, 25),   // sin A = 3/5 → sin C = 0.96
-            ("4/5", 4, 5, 3, 5, 24, 25),   // sin A = 4/5 → sin C = 0.96
-            ("6/10", 6, 10, 8, 10, 96, 100), // sin A = 6/10 → sin C = 0.96
-            ("8/10", 8, 10, 6, 10, 96, 100), // sin A = 8/10 → sin C = 0.96
+            (int num, int den)[] sinValues = {
+            (1, 2), (1, 4), (3, 4), (1, 5), (2, 5), (3, 5), (4, 5),
+            (1, 10), (3, 10), (7, 10), (9, 10),
+            (7, 20), (9, 20), (11, 20), (13, 20), (17, 20), (19, 20),
         };
 
-            var (sinAStr, sinNum, sinDen, cosNum, cosDen, sinCNum, sinCDen) = pairs[rnd.Next(pairs.Length)];
+            var (sinNum, sinDen) = sinValues[rnd.Next(sinValues.Length)];
 
-            if (!IsNiceDecimal(sinCNum, sinCDen)) return;
+            // Делаем AC и CH дробными с общим множителем 1/2:
+            // AC = sinDen/2 · k, CH = sinNum/2 · k  ⇒ CH/AC = sinNum/sinDen.
+            // Хотя бы один из них будет дробным (для нечётных sinNum/sinDen).
+            int k = rnd.Next(1, 6); // 1..5
 
-            // AB должно быть кратно sinDen.
-            int multiplier = rnd.Next(1, 6);
-            int AB = sinDen * multiplier;
-            int AH = AB * sinNum / sinDen;
+            // AC = sinDen·k / 2, CH = sinNum·k / 2
+            string acStr = FractionString(sinDen * k, 2);
+            string chStr = FractionString(sinNum * k, 2);
 
-            if (AB * sinNum % sinDen != 0) return;
+            string answer = ((decimal)sinNum / sinDen).ToString(CultureInfo.InvariantCulture);
 
-            string answer = ((double)sinCNum / sinCDen).ToString("0.0#");
-
-            td.InputData = new[] { AB.ToString(), sinAStr };
+            td.InputData = new[] { acStr, chStr };
             td.Answer = new[] { answer };
         }
 
         /// <summary>
-        /// Тип 3: вход содержит корень (AB и AH имеют одинаковый корень),
-        /// но ответ — точная десятичная дробь.
+        /// Тип 2: AC = k√m, CH = k√m·sin α — корни сокращаются.
         /// </summary>
         private void GenerateRootInput(TaskData td, Random rnd)
         {
-            // Если AB = k·√m и AH = k·√m·sin(A), то sin(A) = AH/AB — корни сокращаются.
-            // Например: AB = 5√2, AH = 3√2 → sin A = 3/5 → sin C = 0.96 ✅
-            (int sinNum, int sinDen, int cosNum, int cosDen, int sinCNum, int sinCDen)[] pairs = {
-            (3, 5, 4, 5, 24, 25),   // sin A = 3/5 → sin C = 0.96
-            (4, 5, 3, 5, 24, 25),   // sin A = 4/5 → sin C = 0.96
+            (int num, int den)[] sinValues = {
+            (1, 2), (1, 4), (3, 4), (1, 5), (2, 5), (3, 5), (4, 5),
+            (3, 10), (7, 10), (9, 10),
         };
 
-            var (sinNum, sinDen, cosNum, cosDen, sinCNum, sinCDen) = pairs[rnd.Next(pairs.Length)];
+            var (sinNum, sinDen) = sinValues[rnd.Next(sinValues.Length)];
 
-            if (!IsNiceDecimal(sinCNum, sinCDen)) return;
-
-            // Множитель для корня.
-            int multiplier = rnd.Next(1, 4);
+            int multiplier = rnd.Next(1, 4); // 1..3
             int k = sinDen * multiplier;
 
-            // Выбираем m — число под корнем (не полный квадрат).
             int[] mValues = { 2, 3, 5, 6, 7, 10, 11, 13 };
             int m = mValues[rnd.Next(mValues.Length)];
 
-            // AB = k·√m
-            string abString = $"{k}√{m}";
+            // AC = k·√m
+            string acStr = $"{k}√{m}";
 
-            // AH = AB · sin(A) = k·√m · sinNum/sinDen = multiplier·sinNum·√m
-            int ahOutside = multiplier * sinNum;
-            string ahString = ahOutside == 1 ? $"√{m}" : $"{ahOutside}√{m}";
+            // CH = AC · sin = k·√m · sinNum/sinDen = multiplier·sinNum·√m
+            int chOutside = multiplier * sinNum;
+            string chStr = chOutside == 1 ? $"√{m}" : $"{chOutside}√{m}";
 
-            // Ответ — десятичная дробь.
-            string answer = ((double)sinCNum / sinCDen).ToString("0.0#");
+            string answer = ((decimal)sinNum / sinDen).ToString(CultureInfo.InvariantCulture);
 
-            td.InputData = new[] { abString, ahString };
+            td.InputData = new[] { acStr, chStr };
             td.Answer = new[] { answer };
         }
 
         /// <summary>
-        /// Проверяет, даёт ли дробь num/den ТОЧНУЮ десятичную запись.
+        /// Формирует строку "num/den" или целое, если den | num.
         /// </summary>
-        private bool IsNiceDecimal(int num, int den)
+        private static string FractionString(int num, int den)
         {
-            int gcd = GCD(num, den);
-            den /= gcd;
-            while (den % 2 == 0) den /= 2;
-            while (den % 5 == 0) den /= 5;
-            return den == 1;
-        }
-
-        private int GCD(int a, int b)
-        {
-            while (b != 0)
-            {
-                int temp = b;
-                b = a % b;
-                a = temp;
-            }
-            return a;
+            if (num % den == 0) return (num / den).ToString();
+            return $"{num}/{den}";
         }
     }
 }

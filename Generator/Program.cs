@@ -213,7 +213,7 @@ internal static class Program
                 }
                 break;
         }
-        
+
 
         // 2. Генерируем.
         List<GeneratedVariant> variants = VariantGenerator.Generate(request);

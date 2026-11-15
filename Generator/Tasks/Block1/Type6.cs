@@ -117,7 +117,7 @@ public static class Type6
             var (k, n) = values[rnd.Next(values.Length)];
             int angle = k * 180 / n;
 
-            td.InputData = new[] { k.ToString(), n.ToString() };
+            td.InputData = new[] { $"{k}/{n}"};
             td.Answer = new[] { angle.ToString() };
         }
     }
@@ -232,25 +232,22 @@ public static class Type6
     }
 
     /// <summary>
-    /// Задача 6.11: Дан угол ACB и дуга AB (не содержащая D и E).
-    /// Найти угол DAE.
+    /// Задача 6.11: ∠ACB и дуга AB (не содержащая D и E).
+    /// C — внешняя точка, CB и CA — секущие (B,D и A,E на окружности).
+    /// ∠DAE = дугаAB/2 − ∠ACB. Требуется дугаAB > 2·∠ACB, дугаAB чётная.
+    /// (№191–194)
     /// </summary>
-    /// <remarks>
-    /// ∠DAE = ∠ADB - ∠ACB = дуга AB / 2 - ∠ACB
-    /// </remarks>
     [TaskId("1.6.11")]
     public class Task11 : ITask
     {
         public void GenerateData(TaskData td)
         {
             var rnd = RandomProvider.Random;
-            // ∠ACB от 30 до 80
-            int ACB = rnd.Next(30, 80);
-            // Дуга AB от 100 до 200, четная
-            int arcAB = rnd.Next(50, 100) * 2;
-
-            td.InputData = new[] { ACB.ToString(), arcAB.ToString() };
-            td.Answer = new[] { (arcAB / 2 - ACB).ToString() };
+            int acb = rnd.Next(20, 70);
+            int minArc = 2 * acb + 2;
+            int arcAB = rnd.Next(minArc / 2, 90) * 2;  // 90 → arcAB/2 < 90, значит DAE < 90
+            td.InputData = new[] { acb.ToString(), arcAB.ToString() };
+            td.Answer = new[] { (arcAB / 2 - acb).ToString() };
         }
     }
 }

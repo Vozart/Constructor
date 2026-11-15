@@ -25,11 +25,10 @@ public static class Type7
         public void GenerateData(TaskData td)
         {
             var rnd = RandomProvider.Random;
-            int a = rnd.Next(5, 20);
-            int b = rnd.Next(5, 20);
-            int c = rnd.Next(5, a + b - 4); // противолежащая
-            int d = a + b - c; // ищем
-
+            int a = rnd.Next(5, 20);            // AB
+            int b = rnd.Next(5, 20);            // BC
+            int c = rnd.Next(Math.Max(5, a - b + 1), 20);  // AD, чтобы d > 0
+            int d = b + c - a;                  // CD
             td.InputData = new[] { a.ToString(), b.ToString(), c.ToString() };
             td.Answer = new[] { d.ToString() };
         }

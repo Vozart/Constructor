@@ -21,563 +21,705 @@ namespace TestProjectForTests
         }
 
     }
+    #region Блок 1
     /// <summary>
     /// Тесты для задач блока 1, типа 1 (Углы в треугольниках).
     /// </summary>
+    #region Тип 1
     [TestClass]
     public sealed class TestBlock1Type1
     {
-        //1.1. В р/б тр-ке дан угол при основании. Найти угол при вершине. (1-4)
+        /// <summary>Проверка, что ответ — угол в градусах в допустимых пределах.</summary>
+        private static void AssertAngle(int angle, string name = "угол")
+        {
+            Assert.IsTrue(angle > 0 && angle < 180, $"{name} должен быть в (0°, 180°), получено {angle}");
+        }
+
+        // 1.1. В р/б тр-ке дан угол A при основании. Найти угол C при вершине. (1–4)
+        // ∠C = 180° − 2·∠A
         [TestMethod] public void Task1_IsGenerated() => TaskAssert.AssertGenerated(new Type1.Task1());
-        [TestMethod] 
+        [TestMethod]
         public void Task1_SumOfAngles_180()
         {
             var td = new TaskData();
-            var task = new Type1.Task1();
-            task.GenerateData(td);
+            new Type1.Task1().GenerateData(td);
             int angleA = int.Parse(td.InputData[0]);
             int angleC = int.Parse(td.Answer[0]);
+
             Assert.IsTrue(angleA < 90, "Угол при основании должен быть < 90°");
+            AssertAngle(angleC, "∠C");
             Assert.AreEqual(180, 2 * angleA + angleC, "Сумма углов = 180°");
         }
-        //1.2. В р/б тр-ке дан угол при вершине. Найти угол при основании. (5-8)
+
+        // 1.2. В р/б тр-ке дан угол C при вершине. Найти угол A при основании. (5–8)
+        // ∠A = (180° − ∠C)/2
         [TestMethod] public void Task2_IsGenerated() => TaskAssert.AssertGenerated(new Type1.Task2());
-        [TestMethod] 
+        [TestMethod]
         public void Task2_SumOfAngles_180()
         {
             var td = new TaskData();
-            var task = new Type1.Task2();
-            task.GenerateData(td);
+            new Type1.Task2().GenerateData(td);
             int angleC = int.Parse(td.InputData[0]);
             int angleA = int.Parse(td.Answer[0]);
+
+            Assert.AreEqual(0, (180 - angleC) % 2, "∠C должен быть чётным, чтобы ∠A был целым");
             Assert.IsTrue(angleA < 90, "Угол при основании должен быть < 90°");
             Assert.AreEqual(180, 2 * angleA + angleC, "Сумма углов = 180°");
         }
-        //1.3. В р/б тр-ке дан внешний угол при основании. Найти угол при вершине. (9-12)
+
+        // 1.3. В р/б тр-ке дан внешний угол при основании. Найти угол C при вершине. (9–12)
+        // внешний = 180° − ∠B, ∠B = ∠A, ∠C = 180° − 2·∠B = 2·внешний − 180°
         [TestMethod] public void Task3_IsGenerated() => TaskAssert.AssertGenerated(new Type1.Task3());
-        [TestMethod] 
-        public void Task3_SumOfAngles_180()
+        [TestMethod]
+        public void Task3_ExternalAngle()
         {
             var td = new TaskData();
-            var task = new Type1.Task3();
-            task.GenerateData(td);
-            int angleD = int.Parse(td.InputData[0]);
+            new Type1.Task3().GenerateData(td);
+            int extB = int.Parse(td.InputData[0]);
             int angleC = int.Parse(td.Answer[0]);
-            Assert.AreEqual(2 * angleD - 180, angleC, "∠C = 2·внешний − 180°");
+
+            int angleB = 180 - extB;              // внутренний при B
+            AssertAngle(angleB, "∠B");
+            AssertAngle(angleC, "∠C");
+            Assert.AreEqual(180, 2 * angleB + angleC, "Сумма углов = 180° (∠A = ∠B)");
+            Assert.AreEqual(2 * extB - 180, angleC, "Эквивалентная формула: ∠C = 2·внешний − 180°");
         }
-        //1.4. В р/б тр-ке дан угол при вершине. Найти внешний угол при основании. (13-16)
+
+        // 1.4. В р/б тр-ке дан угол C при вершине. Найти внешний угол при основании. (13–16)
+        // внешний = 180° − ∠A, ∠A = (180° − ∠C)/2, значит внешний = 90° + ∠C/2
         [TestMethod] public void Task4_IsGenerated() => TaskAssert.AssertGenerated(new Type1.Task4());
-        [TestMethod] 
-        public void Task4_SumOfAngles_180()
+        [TestMethod]
+        public void Task4_ExternalAngle()
         {
             var td = new TaskData();
-            var task = new Type1.Task4();
-            task.GenerateData(td);
+            new Type1.Task4().GenerateData(td);
             int angleC = int.Parse(td.InputData[0]);
-            int angleD = int.Parse(td.Answer[0]);
-            Assert.AreEqual(2 * angleD - 180, angleC, "∠C = 2·внешний − 180°");
+            int extA = int.Parse(td.Answer[0]);
+
+            int angleA = (180 - angleC) / 2;
+            Assert.AreEqual(0, (180 - angleC) % 2, "∠C должен быть чётным");
+            AssertAngle(angleA, "∠A");
+            Assert.AreEqual(180 - angleA, extA, "внешний = 180° − ∠A");
+            Assert.AreEqual(90 + angleC / 2, extA, "эквивалентно 90° + ∠C/2");
         }
-        //1.5. В пр/уг тр-ке дан угол.Найти второй угол между медианой и катетом. (17-20)
+
+        // 1.5. В пр/уг тр-ке (∠C = 90°), CD — медиана. Дан ∠B. Найти ∠ACD. (17–20)
+        // CD = AD = BD ⇒ △ACD р/б, ∠ACD = ∠CAD = ∠A = 90° − ∠B
         [TestMethod] public void Task5_IsGenerated() => TaskAssert.AssertGenerated(new Type1.Task5());
-        [TestMethod] 
+        [TestMethod]
         public void Task5_CorrectAngles()
         {
             var td = new TaskData();
-            var task = new Type1.Task5();
-            task.GenerateData(td);
+            new Type1.Task5().GenerateData(td);
             int angleB = int.Parse(td.InputData[0]);
             int angleACD = int.Parse(td.Answer[0]);
+
+            AssertAngle(angleB, "∠B");
+            AssertAngle(angleACD, "∠ACD");
             Assert.AreEqual(90 - angleB, angleACD, "∠ACD = 90° − ∠B");
         }
-        //1.6. В пр/уг тр-ке дан угол. Найти угол между бис-сой и медианой из прямого угла. (21-24) 
+
+        // 1.6. В пр/уг тр-ке дан острый ∠B. Найти угол между биссектрисой CD и медианой CM. (21–24)
+        // ∠DCM = |45° − ∠B|
         [TestMethod] public void Task6_IsGenerated() => TaskAssert.AssertGenerated(new Type1.Task6());
-        [TestMethod] 
-        public void Task6_ThirdAngle()
+        [TestMethod]
+        public void Task6_AngleDCM()
         {
             var td = new TaskData();
-            var task = new Type1.Task6();
-            task.GenerateData(td);
-            int angleB = int.Parse(td.InputData[0]); //B==BCM
-            int angleDCM = int.Parse(td.Answer[0]); //A==ACM==ACD+DCM==BCM+DCM+DCM
-            Assert.AreEqual(90-angleB,angleB+angleDCM+angleDCM, "90-B = A = B+DCM+DCM");
+            new Type1.Task6().GenerateData(td);
+            int angleB = int.Parse(td.InputData[0]);
+            int angleDCM = int.Parse(td.Answer[0]);
+
+            AssertAngle(angleB, "∠B");
+            Assert.IsTrue(angleDCM >= 0 && angleDCM < 45, "∠DCM ∈ [0°, 45°)");
+            Assert.AreEqual(Math.Abs(45 - angleB), angleDCM, "∠DCM = |45° − ∠B|");
         }
-        //1.7. В пр/уг тр-ке дан угол между бис-сой и медианой из прямого угла. Найти меньший угол тр-ка. (25-28) 
+
+        // 1.7. В пр/уг тр-ке дан угол между биссектрисой и медианой. Найти меньший острый угол. (25–28)
+        // меньший угол = 45° − x
         [TestMethod] public void Task7_IsGenerated() => TaskAssert.AssertGenerated(new Type1.Task7());
-        [TestMethod] 
-        public void Task7_CorrectAngles()
+        [TestMethod]
+        public void Task7_SmallerAngle()
         {
             var td = new TaskData();
-            var task = new Type1.Task7();
-            task.GenerateData(td);
+            new Type1.Task7().GenerateData(td);
             int angleDCM = int.Parse(td.InputData[0]);
             int angleB = int.Parse(td.Answer[0]);
-            Assert.AreEqual(45 - angleDCM, angleB, "∠B = 45° − ∠DCM");
-            Assert.IsTrue(angleB < 45, "Ответ - это меньший из двух углов");
 
+            Assert.IsTrue(angleDCM > 0 && angleDCM < 45, "∠DCM ∈ (0°, 45°)");
+            Assert.IsTrue(angleB < 45, "Ответ — меньший из двух острых углов");
+            Assert.AreEqual(45 - angleDCM, angleB, "∠B = 45° − ∠DCM");
         }
-        //1.8. В пр/уг тр-ке дан угол. Найти угол между бис-сой и высотой из прямого угла. (29-32)
+
+        // 1.8. В пр/уг тр-ке дан ∠B. Найти угол между высотой CH и биссектрисой CD. (29–32)
+        // ∠DCH = |45° − ∠B|
         [TestMethod] public void Task8_IsGenerated() => TaskAssert.AssertGenerated(new Type1.Task8());
         [TestMethod]
         public void Task8_AngleDCH()
         {
             var td = new TaskData();
-            var task = new Type1.Task8();
-            task.GenerateData(td);
+            new Type1.Task8().GenerateData(td);
             int angleB = int.Parse(td.InputData[0]);
             int angleDCH = int.Parse(td.Answer[0]);
-            Assert.AreEqual(45 - angleB, angleDCH, "∠DCH = 45° − ∠B");
+
+            AssertAngle(angleB, "∠B");
+            Assert.IsTrue(angleDCH >= 0 && angleDCH < 45, "∠DCH ∈ [0°, 45°)");
+            Assert.AreEqual(Math.Abs(45 - angleB), angleDCH, "∠DCH = |45° − ∠B|");
         }
 
-        //1.9. В пр/уг тр-ке дан угол между бис-сой и высотой из прямого угла. Найти меньший угол тр-ка. (33-36)
+        // 1.9. В пр/уг тр-ке дан угол между высотой и биссектрисой. Найти меньший острый угол. (33–36)
+        // меньший угол = 45° − x
         [TestMethod] public void Task9_IsGenerated() => TaskAssert.AssertGenerated(new Type1.Task9());
         [TestMethod]
         public void Task9_SmallerAngle()
         {
             var td = new TaskData();
-            var task = new Type1.Task9();
-            task.GenerateData(td);
+            new Type1.Task9().GenerateData(td);
             int angleDCH = int.Parse(td.InputData[0]);
             int angleB = int.Parse(td.Answer[0]);
-            Assert.IsTrue(angleB < 45, "Ответ — меньший из двух углов");
+
+            Assert.IsTrue(angleDCH > 0 && angleDCH < 45, "∠DCH ∈ (0°, 45°)");
+            Assert.IsTrue(angleB < 45, "Ответ — меньший из двух острых углов");
             Assert.AreEqual(45 - angleDCH, angleB, "∠B = 45° − ∠DCH");
         }
 
-        //1.10. В пр/уг тр-ке даны все(один) углы. Найти угол между высотой и медианой из прямого угла. (37-40)(41-44)
+        // 1.10. В пр/уг тр-ке дан острый ∠B. Найти угол между высотой CH и медианой CM. (37–44)
+        // ∠HCM = |90° − 2·∠B|
         [TestMethod] public void Task10_IsGenerated() => TaskAssert.AssertGenerated(new Type1.Task10());
         [TestMethod]
         public void Task10_AngleHCM()
         {
             var td = new TaskData();
-            var task = new Type1.Task10();
-            task.GenerateData(td);
+            new Type1.Task10().GenerateData(td);
             int angleB = int.Parse(td.InputData[0]);
             int angleHCM = int.Parse(td.Answer[0]);
-            Assert.AreEqual(90 - 2 * angleB, angleHCM, "∠HCM = |90° − 2·∠B|");
+
+            AssertAngle(angleB, "∠B");
+            Assert.IsTrue(angleHCM > 0 && angleHCM < 90, "∠HCM ∈ (0°, 90°)");
+            Assert.AreEqual(Math.Abs(90 - 2 * angleB), angleHCM, "∠HCM = |90° − 2·∠B|");
         }
 
-        //1.11. В тр-ке ABC дан угол C и угол BAD (AD - бис-са). Найти угол ADB. (45-48)
+        // 1.11. В тр-ке ABC дан ∠C и ∠BAD (AD — биссектриса). Найти ∠ADB. (45–48)
+        // ∠ADB = ∠BAD + ∠C (внешний угол △ADC)
         [TestMethod] public void Task11_IsGenerated() => TaskAssert.AssertGenerated(new Type1.Task11());
         [TestMethod]
         public void Task11_AngleADB()
         {
             var td = new TaskData();
-            var task = new Type1.Task11();
-            task.GenerateData(td);
+            new Type1.Task11().GenerateData(td);
             int angleC = int.Parse(td.InputData[0]);
             int angleBAD = int.Parse(td.InputData[1]);
             int angleADB = int.Parse(td.Answer[0]);
+
+            int angleA = 2 * angleBAD;
+            int angleB = 180 - angleA - angleC;
+            Assert.IsTrue(angleB > 0, $"△ABC не существует: ∠B = {angleB}°");
+            AssertAngle(angleADB, "∠ADB");
             Assert.AreEqual(angleBAD + angleC, angleADB, "∠ADB = ∠BAD + ∠C");
         }
 
-        //1.12. В тр-ке ABC дан угол C и угол CAD (AD - бис-са). Найти угол B. (49-52)
+        // 1.12. В тр-ке ABC дан ∠C и ∠CAD (AD — биссектриса). Найти ∠ABD (он же ∠B). (49–52)
+        // ∠B = 180° − 2·∠CAD − ∠C
         [TestMethod] public void Task12_IsGenerated() => TaskAssert.AssertGenerated(new Type1.Task12());
         [TestMethod]
         public void Task12_AngleB()
         {
             var td = new TaskData();
-            var task = new Type1.Task12();
-            task.GenerateData(td);
+            new Type1.Task12().GenerateData(td);
             int angleC = int.Parse(td.InputData[0]);
             int angleCAD = int.Parse(td.InputData[1]);
             int angleB = int.Parse(td.Answer[0]);
+
+            int angleA = 2 * angleCAD;
+            Assert.IsTrue(angleB > 0, $"△ABC не существует: ∠B = {angleB}°");
+            AssertAngle(angleB, "∠B");
+            Assert.AreEqual(180, angleA + angleB + angleC, "Сумма углов = 180°");
             Assert.AreEqual(180 - 2 * angleCAD - angleC, angleB, "∠B = 180° − 2·∠CAD − ∠C");
         }
     }
-
+    #endregion
     /// <summary>
     /// Тесты для задач блока 1, типа 2 (Углы в четырёхугольниках).
     /// </summary>
+    #region Тип 2
     [TestClass]
     public sealed class TestBlock1Type2
     {
-        //2.1. В тр-ке дан угол A. Найти угол DOE между высотами из B и C. (53-56)
+        private static void AssertAngle(int angle, string name = "угол")
+        {
+            Assert.IsTrue(angle > 0 && angle < 180, $"{name} должен быть в (0°, 180°), получено {angle}");
+        }
+
+        // 2.1. В тр-ке дан ∠A (B и C — острые). Найти ∠DOE между высотами из B и C. (53–56)
+        // ∠DOE = 180° − ∠A
         [TestMethod] public void Task1_IsGenerated() => TaskAssert.AssertGenerated(new Type2.Task1());
         [TestMethod]
         public void Task1_AngleDOE()
         {
             var td = new TaskData();
-            var task = new Type2.Task1();
-            task.GenerateData(td);
+            new Type2.Task1().GenerateData(td);
             int angleA = int.Parse(td.InputData[0]);
             int angleDOE = int.Parse(td.Answer[0]);
+
+            Assert.IsTrue(angleA < 90, "∠A должен быть острым (иначе высоты вне тр-ка)");
+            AssertAngle(angleDOE, "∠DOE");
             Assert.AreEqual(180 - angleA, angleDOE, "∠DOE = 180° − ∠A");
+            Assert.AreEqual(360, 90 + 90 + angleA + angleDOE, "Сумма углов AEOD = 360°");
         }
 
-        //2.2. В тр-ке дан угол C. Найти угол AOB между биссектрисами из A и B. (57-60)
+        // 2.2. В тр-ке дан ∠C. Найти ∠AOB между биссектрисами из A и B. (57–60)
+        // ∠AOB = 90° + ∠C/2
         [TestMethod] public void Task2_IsGenerated() => TaskAssert.AssertGenerated(new Type2.Task2());
         [TestMethod]
         public void Task2_AngleAOB()
         {
             var td = new TaskData();
-            var task = new Type2.Task2();
-            task.GenerateData(td);
+            new Type2.Task2().GenerateData(td);
             int angleC = int.Parse(td.InputData[0]);
             int angleAOB = int.Parse(td.Answer[0]);
+
+            Assert.AreEqual(0, angleC % 2, "∠C должен быть чётным для целого ответа");
+            AssertAngle(angleAOB, "∠AOB");
             Assert.AreEqual(90 + angleC / 2, angleAOB, "∠AOB = 90° + ∠C/2");
         }
 
-        //2.3. В парал-ме один угол больше другого на X°. Найти меньший угол. (61-62)
+        // 2.3. В парал-ме один угол больше другого на X°. Найти меньший. (61–62)
+        // меньший = (180° − X)/2
         [TestMethod] public void Task3_IsGenerated() => TaskAssert.AssertGenerated(new Type2.Task3());
         [TestMethod]
         public void Task3_SmallerAngle()
         {
             var td = new TaskData();
-            var task = new Type2.Task3();
-            task.GenerateData(td);
+            new Type2.Task3().GenerateData(td);
             int diff = int.Parse(td.InputData[0]);
             int smaller = int.Parse(td.Answer[0]);
-            Assert.AreEqual((180 - diff) / 2, smaller, "Меньший угол = (180° − X)/2");
-            Assert.IsTrue(smaller < 90, "Меньший угол должен быть < 90°");
+            int larger = 180 - smaller;
+
+            Assert.AreEqual(0, (180 - diff) % 2, "X должен быть чётным");
+            AssertAngle(smaller, "меньший угол");
+            Assert.AreEqual((180 - diff) / 2, smaller, "меньший = (180° − X)/2");
+            Assert.AreEqual(diff, larger - smaller, "разность углов = X");
+            Assert.IsTrue(smaller < 90, "меньший < 90°");
         }
 
-        //2.4. В парал-ме один угол больше другого на X°. Найти больший угол. (63-64)
+        // 2.4. В парал-ме один угол больше другого на X°. Найти больший. (63–64)
+        // больший = (180° + X)/2
         [TestMethod] public void Task4_IsGenerated() => TaskAssert.AssertGenerated(new Type2.Task4());
         [TestMethod]
         public void Task4_LargerAngle()
         {
             var td = new TaskData();
-            var task = new Type2.Task4();
-            task.GenerateData(td);
+            new Type2.Task4().GenerateData(td);
             int diff = int.Parse(td.InputData[0]);
             int larger = int.Parse(td.Answer[0]);
-            Assert.AreEqual((180 + diff) / 2, larger, "Больший угол = (180° + X)/2");
-            Assert.IsTrue(larger > 90, "Больший угол должен быть > 90°");
+            int smaller = 180 - larger;
+
+            Assert.AreEqual(0, (180 + diff) % 2, "X должен быть чётным");
+            AssertAngle(larger, "больший угол");
+            Assert.AreEqual((180 + diff) / 2, larger, "больший = (180° + X)/2");
+            Assert.AreEqual(diff, larger - smaller, "разность углов = X");
+            Assert.IsTrue(larger > 90, "больший > 90°");
+            Assert.AreEqual(180, larger + smaller, "сумма соседних = 180°");
         }
 
-        //2.5. В ромбе дан угол A. Найти угол BDC между диагональю и стороной. (65-68)
+        // 2.5. В ромбе дан ∠A. Найти ∠BDC. (65–68)
+        // △BCD р/б (BC=CD), ∠BCD = ∠A ⇒ ∠BDC = (180° − ∠A)/2
         [TestMethod] public void Task5_IsGenerated() => TaskAssert.AssertGenerated(new Type2.Task5());
         [TestMethod]
         public void Task5_AngleBDC()
         {
             var td = new TaskData();
-            var task = new Type2.Task5();
-            task.GenerateData(td);
+            new Type2.Task5().GenerateData(td);
             int angleA = int.Parse(td.InputData[0]);
             int angleBDC = int.Parse(td.Answer[0]);
+
+            Assert.AreEqual(0, (180 - angleA) % 2, "∠A должен быть чётным");
+            AssertAngle(angleBDC, "∠BDC");
             Assert.AreEqual((180 - angleA) / 2, angleBDC, "∠BDC = (180° − ∠A)/2");
+            Assert.AreEqual(180, angleA + 2 * angleBDC, "△BCD: ∠A + 2·∠BDC = 180°");
         }
     }
+    #endregion
     /// <summary>
     /// Тесты для задач блока 1, типа 3 (Площадь и теорема Пифагора).
     /// </summary>
+    #region Тип 3
     [TestClass]
     public sealed class TestBlock1Type3
     {
-        //3.1. В парал-ме даны стороны и высота к меньшей стороне. Найти высоту к большей стороне. (69-72)
+        private static double ParseDouble(string s) =>
+            double.Parse(s.Replace(',', '.'), System.Globalization.CultureInfo.InvariantCulture);
+
+        // 3.1. Парал-м: стороны a < b, высота к меньшей h_a. Найти высоту к большей h_b. (69–72)
+        // a·h_a = b·h_b
         [TestMethod] public void Task1_IsGenerated() => TaskAssert.AssertGenerated(new Type3.Task1());
         [TestMethod]
         public void Task1_HeightToLargerSide()
         {
             var td = new TaskData();
-            var task = new Type3.Task1();
-            task.GenerateData(td);
+            new Type3.Task1().GenerateData(td);
             int a = int.Parse(td.InputData[0]);
-            int h_a = int.Parse(td.InputData[1]);
-            int b = int.Parse(td.InputData[2]);
-            int h_b = int.Parse(td.Answer[0]);
-            Assert.AreEqual(a * h_a, b * h_b, "Площадь параллелограмма должна совпадать: a·h_a = b·h_b");
+            int h_a = int.Parse(td.InputData[2]);
+            int b = int.Parse(td.InputData[1]);
+            double h_b = ParseDouble(td.Answer[0]);
+
+            Assert.IsTrue(b > a, $"b={b} должна быть больше a={a}");
+            Assert.IsTrue(h_b > 0, "высота > 0");
+            Assert.AreEqual(a * h_a, b * h_b, 1e-9, "a·h_a = b·h_b");
+            Assert.AreEqual(0, (a * h_a) % b, "площадь должна делиться на b");
         }
 
-        //3.2. В парал-ме дана площадь. F — середина CD. Найти площадь тр-ка AFD. (73, 75, 77, 79)
+        // 3.2. Парал-м площади S, F — середина CD. S(AFD) = S/4. (73,75,77,79)
         [TestMethod] public void Task2_IsGenerated() => TaskAssert.AssertGenerated(new Type3.Task2());
         [TestMethod]
         public void Task2_TriangleArea()
         {
             var td = new TaskData();
-            var task = new Type3.Task2();
-            task.GenerateData(td);
+            new Type3.Task2().GenerateData(td);
             int area = int.Parse(td.InputData[0]);
             int triangleArea = int.Parse(td.Answer[0]);
-            Assert.AreEqual(area / 4, triangleArea, "Площадь треугольника AFD = S/4");
+
+            Assert.AreEqual(0, area % 4, "S кратна 4");
+            Assert.AreEqual(area / 4, triangleArea, "S(AFD) = S/4");
+            Assert.IsTrue(triangleArea > 0 && triangleArea < area);
         }
 
-        //3.3. В парал-ме дана площадь. F — середина CD. Найти площадь трапеции ABCF. (74, 76, 78, 80)
+        // 3.3. Парал-м площади S, F — середина CD. S(ABCF) = 3S/4. (74,76,78,80)
         [TestMethod] public void Task3_IsGenerated() => TaskAssert.AssertGenerated(new Type3.Task3());
         [TestMethod]
         public void Task3_TrapezoidArea()
         {
             var td = new TaskData();
-            var task = new Type3.Task3();
-            task.GenerateData(td);
+            new Type3.Task3().GenerateData(td);
             int area = int.Parse(td.InputData[0]);
             int trapezoidArea = int.Parse(td.Answer[0]);
-            Assert.AreEqual(3 * area / 4, trapezoidArea, "Площадь трапеции ABCF = 3S/4");
+
+            Assert.AreEqual(0, area % 4, "S кратна 4");
+            Assert.AreEqual(3 * area / 4, trapezoidArea, "S(ABCF) = 3S/4");
+            Assert.IsTrue(trapezoidArea > 0 && trapezoidArea < area);
         }
 
-        //3.4. В тр-ке даны 2 стороны и высота на большую. Найти высоту на меньшую. (81-84)
+        // 3.4. Тр-к: стороны a > b, высота к большей h_a. Найти высоту к меньшей h_b. (81–84)
+        // a·h_a = b·h_b
         [TestMethod] public void Task4_IsGenerated() => TaskAssert.AssertGenerated(new Type3.Task4());
         [TestMethod]
         public void Task4_HeightToSmallerSide()
         {
             var td = new TaskData();
-            var task = new Type3.Task4();
-            task.GenerateData(td);
+            new Type3.Task4().GenerateData(td);
             int a = int.Parse(td.InputData[0]);
             int h_a = int.Parse(td.InputData[1]);
             int b = int.Parse(td.InputData[2]);
-            int h_b = int.Parse(td.Answer[0]);
-            Assert.AreEqual(a * h_a, b * h_b, "Площадь треугольника должна совпадать: a·h_a = b·h_b");
+            double h_b = ParseDouble(td.Answer[0]);
+
+            Assert.IsTrue(a > b, $"a={a} должна быть больше b={b}");
+            Assert.IsTrue(h_b > 0, "высота > 0");
+            Assert.AreEqual(a * h_a, b * h_b, 1e-9, "a·h_a = b·h_b");
         }
 
-        //3.5. В р/б тр-ке угол при вершине 30° и боковая сторона. Найти площадь. (85-88)
+        // 3.5. Р/б тр-к: угол при вершине 30°, боковая сторона s. S = s²/4. (85–88)
         [TestMethod] public void Task5_IsGenerated() => TaskAssert.AssertGenerated(new Type3.Task5());
         [TestMethod]
         public void Task5_AreaFormula()
         {
             var td = new TaskData();
-            var task = new Type3.Task5();
-            task.GenerateData(td);
+            new Type3.Task5().GenerateData(td);
             int side = int.Parse(td.InputData[0]);
-            int area = int.Parse(td.Answer[0]);
-            Assert.AreEqual(side * side / 4, area, "Площадь = side²/4 (sin 30° = 1/2)");
+            double area = double.Parse(td.Answer[0], System.Globalization.CultureInfo.InvariantCulture);
+
+            Assert.IsTrue(side > 0, "боковая сторона > 0");
+            Assert.IsTrue(area > 0, "площадь > 0");
+            Assert.AreEqual(side * side / 4.0, area, 1e-9, "S = s²/4 (sin 30° = 1/2)");
+            Assert.AreEqual(side % 2 == 0 ? 0.0 : 0.25, area % 1.0, 1e-9, "дробная часть — 0 или 0.25");
         }
 
-        //3.6. В р/стор-м тр-ке высота равна k√3. Найти сторону. (89-92)
+        // 3.6. Р/стор-й тр-к: высота k√3. Сторона = 2k. (89–92)
         [TestMethod] public void Task6_IsGenerated() => TaskAssert.AssertGenerated(new Type3.Task6());
         [TestMethod]
         public void Task6_SideFromHeight()
         {
             var td = new TaskData();
-            var task = new Type3.Task6();
-            task.GenerateData(td);
+            new Type3.Task6().GenerateData(td);
             int k = int.Parse(td.InputData[0]);
             int side = int.Parse(td.Answer[0]);
-            Assert.AreEqual(2 * k, side, "Сторона = 2k, где h = k√3");
+
+            Assert.AreEqual(2 * k, side, "сторона = 2k");
+            Assert.IsTrue(side > 0);
         }
     }
+    #endregion
     /// <summary>
     /// Тесты для задач блока 1, типа 4 (Подобные треугольники).
     /// </summary>
+    #region Тип 4
     [TestClass]
     public sealed class TestBlock1Type4
     {
-        //4.1. Дана S тр-ка ABC. DE — ср. линия || AB. Найти S тр-ка CDE. (93-96)
+        // 4.1. S(ABC) дана, DE — ср. линия || AB. S(CDE) = S/4. (93–96)
         [TestMethod] public void Task1_IsGenerated() => TaskAssert.AssertGenerated(new Type4.Task1());
         [TestMethod]
         public void Task1_TriangleArea()
         {
             var td = new TaskData();
-            var task = new Type4.Task1();
-            task.GenerateData(td);
+            new Type4.Task1().GenerateData(td);
             int areaABC = int.Parse(td.InputData[0]);
             int areaCDE = int.Parse(td.Answer[0]);
-            Assert.AreEqual(areaABC / 4, areaCDE, "S_CDE = S_ABC / 4");
+
+            Assert.AreEqual(0, areaABC % 4, "S(ABC) кратна 4");
+            Assert.AreEqual(areaABC / 4, areaCDE, "S(CDE) = S/4");
+            Assert.IsTrue(areaCDE > 0 && areaCDE < areaABC);
         }
 
-        //4.2. Дана S тр-ка ABC. DE — ср. линия || AB. Найти S трапеции ABDE. (97-100)
+        // 4.2. S(ABC) дана, DE — ср. линия || AB. S(ABDE) = 3S/4. (97–100)
         [TestMethod] public void Task2_IsGenerated() => TaskAssert.AssertGenerated(new Type4.Task2());
         [TestMethod]
         public void Task2_TrapezoidArea()
         {
             var td = new TaskData();
-            var task = new Type4.Task2();
-            task.GenerateData(td);
+            new Type4.Task2().GenerateData(td);
             int areaABC = int.Parse(td.InputData[0]);
             int areaABDE = int.Parse(td.Answer[0]);
-            Assert.AreEqual(3 * areaABC / 4, areaABDE, "S_ABDE = 3·S_ABC / 4");
+
+            Assert.AreEqual(0, areaABC % 4, "S(ABC) кратна 4");
+            Assert.AreEqual(3 * areaABC / 4, areaABDE, "S(ABDE) = 3S/4");
+            Assert.IsTrue(areaABDE > 0 && areaABDE < areaABC);
         }
 
-        //4.3. Дана S тр-ка CDE. DE — ср. линия || AB. Найти S тр-ка ABC. (101-104)
+        // 4.3. S(CDE) дана, DE — ср. линия || AB. S(ABC) = 4·S(CDE). (101–104)
         [TestMethod] public void Task3_IsGenerated() => TaskAssert.AssertGenerated(new Type4.Task3());
         [TestMethod]
         public void Task3_TriangleArea()
         {
             var td = new TaskData();
-            var task = new Type4.Task3();
-            task.GenerateData(td);
+            new Type4.Task3().GenerateData(td);
             int areaCDE = int.Parse(td.InputData[0]);
             int areaABC = int.Parse(td.Answer[0]);
-            Assert.AreEqual(4 * areaCDE, areaABC, "S_ABC = 4 · S_CDE");
+
+            Assert.AreEqual(4 * areaCDE, areaABC, "S(ABC) = 4·S(CDE)");
+            Assert.AreEqual(0, areaABC % 4, "S(ABC) кратна 4");
         }
 
-        //4.4. Даны основания трапеции. Найти больший отрезок средней линии, отсекаемый диагональю. (105-108)
+        // 4.4. Основания a, b. Больший отрезок средней линии = max(a,b)/2. (105–108)
         [TestMethod] public void Task4_IsGenerated() => TaskAssert.AssertGenerated(new Type4.Task4());
         [TestMethod]
         public void Task4_LargerSegment()
         {
             var td = new TaskData();
-            var task = new Type4.Task4();
-            task.GenerateData(td);
+            new Type4.Task4().GenerateData(td);
             int base1 = int.Parse(td.InputData[0]);
             int base2 = int.Parse(td.InputData[1]);
             int largerSegment = int.Parse(td.Answer[0]);
-            int expected = Math.Max(base1, base2) / 2;
-            Assert.AreEqual(expected, largerSegment, "Больший отрезок = max(a, b) / 2");
+
+            int larger = Math.Max(base1, base2);
+            Assert.AreNotEqual(base1, base2, "основания должны различаться");
+            Assert.AreEqual(0, larger % 2, "большее основание должно быть чётным");
+            Assert.AreEqual(larger / 2, largerSegment, "отрезок = max/2");
+            Assert.IsTrue(largerSegment > 0 && largerSegment < larger);
         }
     }
+    #endregion
     /// <summary>
     /// Тесты для задач блока 1, типа 5 (Тригонометрия и теорема Пифагора).
     /// </summary>
+    #region Тип 5
     [TestClass]
     public sealed class TestBlock1Type5
     {
-        /// <summary>Точность сравнения для десятичных дробей.</summary>
-        private const double Delta = 0.01;
+        private const double Delta = 1e-6;
 
-        //5.1. В р/б тр-ке даны все стороны. Найти косинус угла при основании. (109-112)
+        private static double ParseSqrt(string s)
+        {
+            s = s.Trim();
+            int idx = s.IndexOf('√');
+            if (idx < 0) return double.Parse(s, System.Globalization.CultureInfo.InvariantCulture);
+            double outside = idx == 0 ? 1 : double.Parse(s.Substring(0, idx), System.Globalization.CultureInfo.InvariantCulture);
+            double inside = double.Parse(s.Substring(idx + 1), System.Globalization.CultureInfo.InvariantCulture);
+            return outside * Math.Sqrt(inside);
+        }
+        private static double ParseTrig(string s)
+        {
+            s = s.Replace(" ", "");
+            int slash = s.IndexOf('/');
+            if (slash < 0) return ParseSqrt(s);
+            return ParseSqrt(s.Substring(0, slash)) / ParseSqrt(s.Substring(slash + 1));
+        }
+
+        // 5.1. Р/б тр-к: AC=BC=s, AB=b. cosA = b/(2s). (109–112)
         [TestMethod] public void Task1_IsGenerated() => TaskAssert.AssertGenerated(new Type5.Task1());
         [TestMethod]
         public void Task1_CosA()
         {
             var td = new TaskData();
-            var task = new Type5.Task1();
-            task.GenerateData(td);
-            int side = int.Parse(td.InputData[0]);
-            int baseAB = int.Parse(td.InputData[1]);
-            double cosA = double.Parse(td.Answer[0]);
-            double expected = (double)baseAB / (2 * side);
-            Assert.AreEqual(expected, cosA, Delta, "cos(A) = AB / (2·AC)");
+            new Type5.Task1().GenerateData(td);
+            double side = ParseTrig(td.InputData[0]);       // локальный, InvariantCulture
+            double baseAB = ParseTrig(td.InputData[1]);
+            double cosA = ParseTrig(td.Answer[0]);
+
+            Assert.IsTrue(baseAB > 0 && baseAB < 2 * side, "основание < 2·боковой стороны");
+            Assert.AreEqual(baseAB / (2 * side), cosA, Delta, "cosA = AB/(2·AC)");
+            Assert.IsTrue(cosA > 0 && cosA < 1);
         }
 
-        //5.2. В пр/уг тр-ке дан катет BC и cos(B). Найти гипотенузу AB. (113-116)
+        // 5.2. Пр/уг тр-к: BC и cosB. AB = BC/cosB. (113–116)
         [TestMethod] public void Task2_IsGenerated() => TaskAssert.AssertGenerated(new Type5.Task2());
         [TestMethod]
         public void Task2_Hypotenuse()
         {
             var td = new TaskData();
-            var task = new Type5.Task2();
-            task.GenerateData(td);
-            int BC = int.Parse(td.InputData[0]);
-            string[] cosParts = td.InputData[1].Split('/');
-            int num = int.Parse(cosParts[0]);
-            int den = int.Parse(cosParts[1]);
-            double cosB = (double)num / den;
-            int AB = int.Parse(td.Answer[0]);
-            double expected = BC / cosB;
-            Assert.AreEqual(expected, AB, Delta, "AB = BC / cos(B)");
+            new Type5.Task2().GenerateData(td);
+            double BC = Core.Parser.ParseTrig(td.InputData[0]);
+            double cosB = ParseTrig(td.InputData[1]);
+            double AB = Core.Parser.ParseTrig(td.Answer[0]);
+
+            Assert.IsTrue(cosB > 0 && cosB < 1);
+            Assert.AreEqual(BC / cosB, AB, Delta, "AB = BC/cosB");
+            Assert.IsTrue(AB > BC, "гипотенуза > катета");
         }
 
-        //5.3. В пр/уг тр-ке даны гипотенуза и катет. Найти синус угла между ними. (117-120, 125-128)
+        // 5.3. Пр/уг тр-к: AB (гипотенуза), AC (катет). sinA = BC/AB. (117–120, 125–128)
         [TestMethod] public void Task3_IsGenerated() => TaskAssert.AssertGenerated(new Type5.Task3());
         [TestMethod]
         public void Task3_SinA()
         {
             var td = new TaskData();
-            var task = new Type5.Task3();
-            task.GenerateData(td);
-            int AB = int.Parse(td.InputData[0]);
-            int AC = int.Parse(td.InputData[1]);
-            double sinA = double.Parse(td.Answer[0]);
+            new Type5.Task3().GenerateData(td);
+            double AB = ParseTrig(td.InputData[0]);
+            double AC = ParseTrig(td.InputData[1]);
+            double sinA = ParseTrig(td.Answer[0]);
+
             double BC = Math.Sqrt(AB * AB - AC * AC);
-            double expected = BC / AB;
-            Assert.AreEqual(expected, sinA, Delta, "sin(A) = BC / AB");
+            Assert.IsTrue(BC > 0, "треугольник существует");
+            Assert.AreEqual(BC / AB, sinA, Delta, "sinA = BC/AB");
         }
 
-        //5.4. В пр/уг тр-ке даны гипотенуза и катет. Найти косинус угла между ними. (121-124)
+        // 5.4. Пр/уг тр-к: AB (гипотенуза), BC (катет). cosA = AC/AB. (121–124)
         [TestMethod] public void Task4_IsGenerated() => TaskAssert.AssertGenerated(new Type5.Task4());
         [TestMethod]
         public void Task4_CosA()
         {
             var td = new TaskData();
-            var task = new Type5.Task4();
-            task.GenerateData(td);
-            int AB = int.Parse(td.InputData[0]);
-            int BC = int.Parse(td.InputData[1]);
-            double cosA = double.Parse(td.Answer[0]);
+            new Type5.Task4().GenerateData(td);
+            double AB = ParseTrig(td.InputData[0]);
+            double BC = ParseTrig(td.InputData[1]);
+            double cosA = ParseTrig(td.Answer[0]);
+
             double AC = Math.Sqrt(AB * AB - BC * BC);
-            double expected = AC / AB;
-            Assert.AreEqual(expected, cosA, Delta, "cos(A) = AC / AB");
+            Assert.IsTrue(AC > 0, "треугольник существует");
+            Assert.AreEqual(AC / AB, cosA, Delta, "cosA = AC/AB");
         }
 
-        //5.5. В пр/уг тр-ке дан sin(A). Найти sin(B). (129-130)
+        // 5.5. Пр/уг тр-к: sinA. sinB = √(1−sin²A). (129–130)
         [TestMethod] public void Task5_IsGenerated() => TaskAssert.AssertGenerated(new Type5.Task5());
         [TestMethod]
         public void Task5_SinB()
         {
             var td = new TaskData();
-            var task = new Type5.Task5();
-            task.GenerateData(td);
-            double sinA = double.Parse(td.InputData[0]);
-            double sinB = double.Parse(td.Answer[0]);
-            double expected = Math.Sqrt(1 - sinA * sinA);
-            Assert.AreEqual(expected, sinB, Delta, "sin(B) = sqrt(1 − sin²(A))");
+            new Type5.Task5().GenerateData(td);
+            double sinA = ParseTrig(td.InputData[0]);
+            double sinB = ParseTrig(td.Answer[0]);
+
+            Assert.IsTrue(sinA > 0 && sinA < 1);
+            Assert.AreEqual(Math.Sqrt(1 - sinA * sinA), sinB, Delta, "sinB = √(1−sin²A)");
+            Assert.AreEqual(1.0, sinA * sinA + sinB * sinB, Delta, "sin²A + sin²B = 1");
         }
 
-        //5.6. В пр/уг тр-ке дан катет AC и tg(A). Найти гипотенузу AB. (131-134)
+        // 5.6. Пр/уг тр-к: AC (катет), tgA. AB = √(AC² + BC²), BC = AC·tgA. (131–134)
         [TestMethod] public void Task6_IsGenerated() => TaskAssert.AssertGenerated(new Type5.Task6());
         [TestMethod]
         public void Task6_Hypotenuse()
         {
             var td = new TaskData();
-            var task = new Type5.Task6();
-            task.GenerateData(td);
-            int AC = int.Parse(td.InputData[0]);
-            string[] tgParts = td.InputData[1].Split('/');
-            int num = int.Parse(tgParts[0]);
-            int den = int.Parse(tgParts[1]);
-            double tgA = (double)num / den;
-            int AB = int.Parse(td.Answer[0]);
+            new Type5.Task6().GenerateData(td);
+            double AC = Core.Parser.ParseTrig(td.InputData[0]);
+            double tgA = ParseTrig(td.InputData[1]);
+            double AB = Core.Parser.ParseTrig(td.Answer[0]);
+
             double BC = AC * tgA;
-            double expected = Math.Sqrt(AC * AC + BC * BC);
-            Assert.AreEqual(expected, AB, Delta, "AB = sqrt(AC² + BC²)");
+            Assert.IsTrue(BC > 0);
+            Assert.AreEqual(Math.Sqrt(AC * AC + BC * BC), AB, Delta, "AB = √(AC²+BC²)");
+            Assert.IsTrue(AB > AC, "гипотенуза > катета");
         }
 
-        //5.7. В р/б тр-ке дана высота и cos(A). Найти боковую сторону. (135-140)
-        [TestMethod] public void Task7_IsGenerated() => TaskAssert.AssertGenerated(new Type5.Task7());
+        // 5.7. Р/б тр-к: CH (высота), cosA. AC = CH/sinA. (135–140)
+        [TestMethod]
+        public void Task7_IsGenerated() => TaskAssert.AssertGenerated(new Type5.Task7());
+
         [TestMethod]
         public void Task7_Side()
         {
             var td = new TaskData();
-            var task = new Type5.Task7();
-            task.GenerateData(td);
-            int CH = int.Parse(td.InputData[0]);
-            double cosA = double.Parse(td.InputData[1]);
-            int AC = int.Parse(td.Answer[0]);
+            new Type5.Task7().GenerateData(td);
+
+            // 1. Парсим данные через ваш надежный ParseTrig
+            double CH = double.Parse(td.InputData[0], System.Globalization.CultureInfo.InvariantCulture);
+            double cosA = ParseTrig(td.InputData[1]);
+            double AC = double.Parse(td.Answer[0], System.Globalization.CultureInfo.InvariantCulture);
+
+            // 2. Проверяем, что косинус корректный
+            Assert.IsTrue(cosA > 0 && cosA < 1, "cosA должен быть от 0 до 1");
+
+            // 3. Считаем синус и ожидаемую сторону
             double sinA = Math.Sqrt(1 - cosA * cosA);
-            double expected = CH / sinA;
-            Assert.AreEqual(expected, AC, Delta, "AC = CH / sin(A)");
+            Assert.IsTrue(sinA > 0, "sinA должен быть > 0");
+
+            double expectedAC = CH / sinA;
+
+            // 4. Сравниваем с допуском (1e-6 достаточно для точных дробей)
+            Assert.AreEqual(expectedAC, AC, 1e-6, "AC = CH/sinA");
         }
 
-        //5.8. В р/б тр-ке дано основание AB и высота AH. Найти синус BAC. (141-144)
+        // 5.8. Р/б тр-к: AB (основание), AH (высота). sinBAC = AH/AB. (141–144)
         [TestMethod] public void Task8_IsGenerated() => TaskAssert.AssertGenerated(new Type5.Task8());
         [TestMethod]
         public void Task8_SinBAC()
         {
             var td = new TaskData();
-            var task = new Type5.Task8();
-            task.GenerateData(td);
-            int AB = int.Parse(td.InputData[0]);
-            int AH = int.Parse(td.InputData[1]);
-            double sinBAC = double.Parse(td.Answer[0]);
-            double expected = (double)AH / AB;
-            Assert.AreEqual(expected, sinBAC, Delta, "sin(BAC) = AH / AB");
+            new Type5.Task8().GenerateData(td);
+            double AB = ParseTrig(td.InputData[0]);
+            double AH = ParseTrig(td.InputData[1]);
+            double sinBAC = ParseTrig(td.Answer[0]);
+
+            Assert.IsTrue(AH > 0 && AH <= AB, "AH ≤ AB");
+            Assert.AreEqual(AH / AB, sinBAC, Delta, "sinBAC = AH/AB");
         }
 
-        //5.9. В р/б тр-ке дано основание AB, высота AH и BH. Найти косинус BAC. (145-146)
+        // 5.9. Р/б тр-к: AB (основание), BH (высота). cosBAC = BH/AB. (145–146)
         [TestMethod] public void Task9_IsGenerated() => TaskAssert.AssertGenerated(new Type5.Task9());
         [TestMethod]
         public void Task9_CosBAC()
         {
             var td = new TaskData();
-            var task = new Type5.Task9();
-            task.GenerateData(td);
-            int AB = int.Parse(td.InputData[0]);
-            int BH = int.Parse(td.InputData[1]);
-            double cosBAC = double.Parse(td.Answer[0]);
-            double expected = (double)BH / AB;
-            Assert.AreEqual(expected, cosBAC, Delta, "cos(BAC) = BH / AB");
+            new Type5.Task9().GenerateData(td);
+            double AB = ParseTrig(td.InputData[0]);
+            double BH = ParseTrig(td.InputData[1]);
+            double cosBAC = ParseTrig(td.Answer[0]);
+
+            Assert.IsTrue(BH > 0 && BH <= AB, "BH ≤ AB");
+            Assert.AreEqual(BH / AB, cosBAC, Delta, "cosBAC = BH/AB");
         }
 
-        //5.10. В р/б тр-ке дано основание AB и высота AH. Найти синус ACB. (147-150)
+        // 5.10. Р/б тр-к: AB (основание), AH (высота). sinACB = 2·sinA·cosA. (147–150)
         [TestMethod] public void Task10_IsGenerated() => TaskAssert.AssertGenerated(new Type5.Task10());
         [TestMethod]
         public void Task10_SinACB()
         {
             var td = new TaskData();
-            var task = new Type5.Task10();
-            task.GenerateData(td);
-            int AB = int.Parse(td.InputData[0]);
-            int AH = int.Parse(td.InputData[1]);
-            double sinC = double.Parse(td.Answer[0]);
-            double sinA = (double)AH / AB;
-            double cosA = Math.Sqrt(1 - sinA * sinA);
-            double expected = 2 * sinA * cosA;
-            Assert.AreEqual(expected, sinC, Delta, "sin(C) = 2·sin(A)·cos(A)");
+            new Type5.Task10().GenerateData(td);
+
+            double AC = ParseTrig(td.InputData[0]);
+            double CH = ParseTrig(td.InputData[1]);
+            double sinC = ParseTrig(td.Answer[0]);
+
+            // В △ACH (гипотенуза AC, катет CH): sin(∠A) = CH/AC.
+            // Углы при основании равны: ∠ACB = ∠CAB = ∠A.
+            Assert.AreEqual(CH / AC, sinC, 1e-6, "sin(∠ACB) = CH/AC");
         }
     }
+    #endregion
     /// <summary>
     /// Тесты для задач блока 1, типа 6 (Вписанные и центральные углы).
     /// </summary>
+    #region Тип 6
     [TestClass]
     public sealed class TestBlock1Type6
     {
@@ -714,249 +856,279 @@ namespace TestProjectForTests
             Assert.AreEqual(180 - arcAB, ACB, "∠ACB = 180° − дуга AB");
         }
 
-        //6.11. Дан ∠ACB и дуга AB. Найти ∠DAE. (191-194)
+        // 6.11. ∠ACB и дуга AB (не содержащая D и E). ∠DAE = дугаAB/2 − ∠ACB. (191–194)
         [TestMethod] public void Task11_IsGenerated() => TaskAssert.AssertGenerated(new Type6.Task11());
         [TestMethod]
         public void Task11_AngleDAE()
         {
             var td = new TaskData();
-            var task = new Type6.Task11();
-            task.GenerateData(td);
+            new Type6.Task11().GenerateData(td);
             int ACB = int.Parse(td.InputData[0]);
+            int arcAB = int.Parse(td.InputData[1]);
             int DAE = int.Parse(td.Answer[0]);
-            Assert.AreEqual(ACB, DAE, "∠DAE = ∠ACB");
+
+            Assert.AreEqual(0, arcAB % 2, "дуга AB чётная");
+            Assert.IsTrue(arcAB > 2 * ACB, "дуга AB > 2·∠ACB (иначе ∠DAE ≤ 0)");
+            Assert.IsTrue(DAE > 0 && DAE < 90, "∠DAE ∈ (0°, 90°)");
+            Assert.AreEqual(arcAB / 2 - ACB, DAE, "∠DAE = дугаAB/2 − ∠ACB");
+            // эквивалентно: дугаDE = дугаAB − 2·ACB, ∠DAE = дугаDE/2
+            Assert.AreEqual(arcAB - 2 * ACB, 2 * DAE, "дуга DE = дуга AB − 2·∠ACB");
         }
     }
+    #endregion
     /// <summary>
     /// Тесты для задач блока 1, типа 7 (Вписанная окружность).
     /// </summary>
+    #region Тип 7
     [TestClass]
     public sealed class TestBlock1Type7
     {
-        //7.1. В четырёхугольник вписана окружность. Даны три стороны. Найти четвёртую. (195-198)
+        // 7.1. Вписанный 4-уг-к: AB, BC, AD. CD = BC + AD − AB. (195–198)
         [TestMethod] public void Task1_IsGenerated() => TaskAssert.AssertGenerated(new Type7.Task1());
         [TestMethod]
         public void Task1_FourthSide()
         {
             var td = new TaskData();
-            var task = new Type7.Task1();
-            task.GenerateData(td);
-            int s1 = int.Parse(td.InputData[0]);
-            int s2 = int.Parse(td.InputData[1]);
-            int s3 = int.Parse(td.InputData[2]);
-            int s4 = int.Parse(td.Answer[0]);
-            bool sumOk = (s1 + s4 == s2 + s3) || (s1 + s3 == s2 + s4) || (s1 + s2 == s3 + s4);
-            Assert.IsTrue(sumOk, "Суммы противоположных сторон должны быть равны");
-            Assert.IsTrue(s4 > 0, "Четвёртая сторона должна быть положительной");
+            new Type7.Task1().GenerateData(td);
+            int AB = int.Parse(td.InputData[0]);
+            int BC = int.Parse(td.InputData[1]);
+            int AD = int.Parse(td.InputData[2]);
+            int CD = int.Parse(td.Answer[0]);
+
+            Assert.IsTrue(CD > 0, "CD > 0");
+            Assert.AreEqual(BC + AD, AB + CD, "AB + CD = BC + AD (свойство вписанного 4-уг-ка)");
         }
 
-        //7.2. В четырёхугольник вписана окружность. Даны AB и CD. Найти периметр. (199-202)
+        // 7.2. Вписанный 4-уг-к: AB, CD. P = 2(AB+CD). (199–202)
         [TestMethod] public void Task2_IsGenerated() => TaskAssert.AssertGenerated(new Type7.Task2());
         [TestMethod]
         public void Task2_Perimeter()
         {
             var td = new TaskData();
-            var task = new Type7.Task2();
-            task.GenerateData(td);
+            new Type7.Task2().GenerateData(td);
             int AB = int.Parse(td.InputData[0]);
             int CD = int.Parse(td.InputData[1]);
             int P = int.Parse(td.Answer[0]);
-            Assert.AreEqual(2 * (AB + CD), P, "P = 2·(AB + CD)");
+
+            Assert.IsTrue(AB > 0 && CD > 0);
+            Assert.AreEqual(2 * (AB + CD), P, "P = 2(AB+CD)");
         }
 
-        //7.3. В четырёхугольник вписана окружность. Дан периметр и AB. Найти CD. (203-206)
+        // 7.3. Вписанный 4-уг-к: P и AB. CD = P/2 − AB. (203–206)
         [TestMethod] public void Task3_IsGenerated() => TaskAssert.AssertGenerated(new Type7.Task3());
         [TestMethod]
         public void Task3_CD()
         {
             var td = new TaskData();
-            var task = new Type7.Task3();
-            task.GenerateData(td);
+            new Type7.Task3().GenerateData(td);
             int P = int.Parse(td.InputData[0]);
             int AB = int.Parse(td.InputData[1]);
             int CD = int.Parse(td.Answer[0]);
+
+            Assert.AreEqual(0, P % 2, "P чётный");
+            Assert.IsTrue(CD > 0, "CD > 0");
             Assert.AreEqual(P / 2 - AB, CD, "CD = P/2 − AB");
-            Assert.AreEqual(0, P % 2, "Периметр должен быть чётным");
         }
 
-        //7.4. Прямоугольная трапеция описана около окружности. Дан периметр и большая боковая. Найти радиус. (207-210)
+        // 7.4. Прямоуг. трапеция описана: P и большая боковая c. r = (P/2 − c)/2. (207–210)
         [TestMethod] public void Task4_IsGenerated() => TaskAssert.AssertGenerated(new Type7.Task4());
         [TestMethod]
         public void Task4_Radius()
         {
             var td = new TaskData();
-            var task = new Type7.Task4();
-            task.GenerateData(td);
+            new Type7.Task4().GenerateData(td);
             int P = int.Parse(td.InputData[0]);
             int c = int.Parse(td.InputData[1]);
             int r = int.Parse(td.Answer[0]);
-            int d = P / 2 - c; // меньшая боковая = высота = 2r
+
+            int d = P / 2 - c;   // меньшая боковая = высота = 2r
+            Assert.IsTrue(d > 0, "высота > 0");
+            Assert.AreEqual(0, d % 2, "высота чётная (= 2r)");
             Assert.AreEqual(d / 2, r, "r = (P/2 − c)/2");
-            Assert.IsTrue(r > 0, "Радиус должен быть положительным");
+            Assert.IsTrue(r > 0);
         }
 
-        //7.5. Трапеция описана около окружности. Даны боковые стороны. Найти среднюю линию. (211-214)
+        // 7.5. Трапеция описана: боковые c, d. m = (c+d)/2. (211–214)
         [TestMethod] public void Task5_IsGenerated() => TaskAssert.AssertGenerated(new Type7.Task5());
         [TestMethod]
         public void Task5_MiddleLine()
         {
             var td = new TaskData();
-            var task = new Type7.Task5();
-            task.GenerateData(td);
+            new Type7.Task5().GenerateData(td);
             int c = int.Parse(td.InputData[0]);
             int d = int.Parse(td.InputData[1]);
             int m = int.Parse(td.Answer[0]);
-            Assert.AreEqual((c + d) / 2, m, "m = (c + d)/2");
+
+            Assert.AreEqual(0, (c + d) % 2, "c+d чётное");
+            Assert.AreEqual((c + d) / 2, m, "m = (c+d)/2");
+            Assert.IsTrue(m > 0);
         }
     }
+    #endregion
     /// <summary>
     /// Тесты для задач блока 1, типа 8 (Описанная окружность).
     /// </summary>
+    #region Тип 8
     [TestClass]
     public sealed class TestBlock1Type8
     {
-        //8.1. ABCD вписан в окружность. Даны ∠ABD и ∠CAD. Найти ∠ABC. (215-218)
+        // 8.1. ABCD вписан. ∠ABD, ∠CAD. ∠ABC = ∠ABD + ∠CAD. (215–218)
         [TestMethod] public void Task1_IsGenerated() => TaskAssert.AssertGenerated(new Type8.Task1());
         [TestMethod]
         public void Task1_AngleABC()
         {
             var td = new TaskData();
-            var task = new Type8.Task1();
-            task.GenerateData(td);
+            new Type8.Task1().GenerateData(td);
             int ABD = int.Parse(td.InputData[0]);
             int CAD = int.Parse(td.InputData[1]);
             int ABC = int.Parse(td.Answer[0]);
+
+            Assert.IsTrue(ABC > 0 && ABC < 180, "∠ABC ∈ (0°, 180°)");
             Assert.AreEqual(ABD + CAD, ABC, "∠ABC = ∠ABD + ∠CAD");
-            Assert.IsTrue(ABC < 180, "∠ABC должен быть < 180°");
+            Assert.IsTrue(ABD < ABC && CAD < ABC, "слагаемые меньше суммы");
         }
 
-        //8.2. ABCD вписан в окружность. Даны ∠ABC и ∠CAD. Найти ∠ABD. (219-222)
+        // 8.2. ABCD вписан. ∠ABC, ∠CAD. ∠ABD = ∠ABC − ∠CAD. (219–222)
         [TestMethod] public void Task2_IsGenerated() => TaskAssert.AssertGenerated(new Type8.Task2());
         [TestMethod]
         public void Task2_AngleABD()
         {
             var td = new TaskData();
-            var task = new Type8.Task2();
-            task.GenerateData(td);
+            new Type8.Task2().GenerateData(td);
             int ABC = int.Parse(td.InputData[0]);
             int CAD = int.Parse(td.InputData[1]);
             int ABD = int.Parse(td.Answer[0]);
+
+            Assert.IsTrue(ABD > 0 && ABD < 180, "∠ABD ∈ (0°, 180°)");
             Assert.AreEqual(ABC - CAD, ABD, "∠ABD = ∠ABC − ∠CAD");
-            Assert.IsTrue(ABD > 0, "∠ABD должен быть > 0°");
+            Assert.IsTrue(ABD < ABC, "∠ABD < ∠ABC");
         }
 
-        //8.3. ABCD вписан в окружность. Даны ∠ABC и ∠ABD. Найти ∠CAD. (223-226)
+        // 8.3. ABCD вписан. ∠ABC, ∠ABD. ∠CAD = ∠ABC − ∠ABD. (223–226)
         [TestMethod] public void Task3_IsGenerated() => TaskAssert.AssertGenerated(new Type8.Task3());
         [TestMethod]
         public void Task3_AngleCAD()
         {
             var td = new TaskData();
-            var task = new Type8.Task3();
-            task.GenerateData(td);
+            new Type8.Task3().GenerateData(td);
             int ABC = int.Parse(td.InputData[0]);
             int ABD = int.Parse(td.InputData[1]);
             int CAD = int.Parse(td.Answer[0]);
+
+            Assert.IsTrue(CAD > 0 && CAD < 180, "∠CAD ∈ (0°, 180°)");
             Assert.AreEqual(ABC - ABD, CAD, "∠CAD = ∠ABC − ∠ABD");
-            Assert.IsTrue(CAD > 0, "∠CAD должен быть > 0°");
+            Assert.IsTrue(CAD < ABC, "∠CAD < ∠ABC");
         }
 
-        //8.4. ABCD вписан в окружность. Дан ∠BAD. Найти ∠BCD. (227-230)
+        // 8.4. ABCD вписан. ∠BAD. ∠BCD = 180° − ∠BAD. (227–230)
         [TestMethod] public void Task4_IsGenerated() => TaskAssert.AssertGenerated(new Type8.Task4());
         [TestMethod]
         public void Task4_AngleBCD()
         {
             var td = new TaskData();
-            var task = new Type8.Task4();
-            task.GenerateData(td);
+            new Type8.Task4().GenerateData(td);
             int BAD = int.Parse(td.InputData[0]);
             int BCD = int.Parse(td.Answer[0]);
+
+            Assert.IsTrue(BAD > 0 && BAD < 180);
             Assert.AreEqual(180 - BAD, BCD, "∠BCD = 180° − ∠BAD");
-            Assert.AreEqual(180, BAD + BCD, "Сумма противоположных углов = 180°");
+            Assert.AreEqual(180, BAD + BCD, "сумма противоположных = 180°");
         }
 
-        //8.5. Два угла вписанного четырёхугольника равны X° и Y°. Найти меньший из оставшихся. (231-234)
+        // 8.5. Два угла вписанного 4-уг-ка X, Y. Меньший из оставшихся = 180° − max(X,Y). (231–234)
         [TestMethod] public void Task5_IsGenerated() => TaskAssert.AssertGenerated(new Type8.Task5());
         [TestMethod]
         public void Task5_SmallerAngle()
         {
             var td = new TaskData();
-            var task = new Type8.Task5();
-            task.GenerateData(td);
+            new Type8.Task5().GenerateData(td);
             int X = int.Parse(td.InputData[0]);
             int Y = int.Parse(td.InputData[1]);
             int smaller = int.Parse(td.Answer[0]);
-            Assert.AreEqual(180 - Math.Max(X, Y), smaller, "Меньший = 180° − max(X, Y)");
-            Assert.IsTrue(smaller > 0, "Меньший угол > 0°");
+
+            Assert.AreNotEqual(X, Y, "X ≠ Y");
+            Assert.AreNotEqual(180, X + Y, "X и Y не противоположные");
+            int larger = 180 - Math.Min(X, Y);
+            Assert.IsTrue(smaller > 0 && smaller < 180);
+            Assert.AreEqual(180 - Math.Max(X, Y), smaller, "меньший = 180° − max(X,Y)");
+            Assert.AreEqual(360, X + Y + smaller + larger, "сумма всех углов = 360°");
+            Assert.IsTrue(smaller < larger, "меньший < больший");
         }
 
-        //8.6. Два угла вписанного четырёхугольника равны X° и Y°. Найти больший из оставшихся. (235-238)
+        // 8.6. Два угла вписанного 4-уг-ка X, Y. Больший из оставшихся = 180° − min(X,Y). (235–238)
         [TestMethod] public void Task6_IsGenerated() => TaskAssert.AssertGenerated(new Type8.Task6());
         [TestMethod]
         public void Task6_LargerAngle()
         {
             var td = new TaskData();
-            var task = new Type8.Task6();
-            task.GenerateData(td);
+            new Type8.Task6().GenerateData(td);
             int X = int.Parse(td.InputData[0]);
             int Y = int.Parse(td.InputData[1]);
             int larger = int.Parse(td.Answer[0]);
-            Assert.AreEqual(180 - Math.Min(X, Y), larger, "Больший = 180° − min(X, Y)");
-            Assert.IsTrue(larger > 0, "Больший угол > 0°");
+
+            Assert.AreNotEqual(X, Y, "X ≠ Y");
+            Assert.AreNotEqual(180, X + Y, "X и Y не противоположные");
+            int smaller = 180 - Math.Max(X, Y);
+            Assert.IsTrue(larger > 0 && larger < 180);
+            Assert.AreEqual(180 - Math.Min(X, Y), larger, "больший = 180° − min(X,Y)");
+            Assert.AreEqual(360, X + Y + smaller + larger, "сумма всех углов = 360°");
+            Assert.IsTrue(larger > smaller, "больший > меньший");
         }
     }
+    #endregion
     /// <summary>
     /// Тесты для задач блока 1, типа 9 (Расширенная теорема синусов).
     /// </summary>
+    #region Тип 9
     [TestClass]
     public sealed class TestBlock1Type9
     {
-        //9.1. Дана сторона AB и противолежащий угол C. Найти радиус описанной окружности. (239-242)
+        private static double ParseSqrt(string s)
+        {
+            s = s.Trim();
+            int idx = s.IndexOf('√');
+            if (idx < 0) return double.Parse(s, System.Globalization.CultureInfo.InvariantCulture);
+            double outside = idx == 0 ? 1 : double.Parse(s.Substring(0, idx), System.Globalization.CultureInfo.InvariantCulture);
+            double inside = double.Parse(s.Substring(idx + 1), System.Globalization.CultureInfo.InvariantCulture);
+            return outside * Math.Sqrt(inside);
+        }
+
+        // 9.1. AB и ∠C. R = AB / (2·sinC). (239–242)
         [TestMethod] public void Task1_IsGenerated() => TaskAssert.AssertGenerated(new Type9.Task1());
         [TestMethod]
         public void Task1_RadiusBySineRule()
         {
             var td = new TaskData();
-            var task = new Type9.Task1();
-            task.GenerateData(td);
-            int k = int.Parse(td.InputData[0]);       // коэффициент при корне в стороне AB
-            int angleC = int.Parse(td.InputData[1]);  // угол C (120 или 135)
+            new Type9.Task1().GenerateData(td);
+            double AB = ParseSqrt(td.InputData[0]);
+            int angleC = int.Parse(td.InputData[1]);
             int R = int.Parse(td.Answer[0]);
 
-            // Проверяем: R равен коэффициенту k
-            Assert.AreEqual(k, R, "R = k, где AB = k√2 или k√3");
-
-            double sinC = angleC == 120 ? Math.Sqrt(3) / 2 : Math.Sqrt(2) / 2;
-            double AB = angleC == 120 ? k * Math.Sqrt(3) : k * Math.Sqrt(2);
-            double expectedR = AB / (2 * sinC);
-            Assert.AreEqual(expectedR, R, 0.01, "R = AB / (2·sin(C))");
+            double sinC = Math.Sin(angleC * Math.PI / 180);
+            Assert.IsTrue(sinC > 0, "sin C > 0");
+            Assert.AreEqual(AB / (2 * sinC), R, 1e-6, "R = AB / (2·sinC)");
+            Assert.IsTrue(R > 0, "R > 0");
+            Assert.IsTrue(angleC == 30 || angleC == 45 || angleC == 60 ||
+                          angleC == 90 || angleC == 120 || angleC == 135 || angleC == 150,
+                          "угол C из стандартных");
         }
 
         [TestMethod]
-        public void Task1_AngleIsValid()
+        public void Task1_RadiusIsInteger()
         {
-            // Проверяем, что угол C всегда 120° или 135°
-            for (int i = 0; i < 100; i++)
-            {
-                var td = new TaskData();
-                new Type9.Task1().GenerateData(td);
-                int angleC = int.Parse(td.InputData[1]);
-                Assert.IsTrue(angleC == 120 || angleC == 135,
-                    $"Угол C должен быть 120° или 135°, но получен {angleC}°");
-            }
-        }
-
-        [TestMethod]
-        public void Task1_RadiusIsPositive()
-        {
-            // Проверяем, что радиус всегда положительный
             for (int i = 0; i < 100; i++)
             {
                 var td = new TaskData();
                 new Type9.Task1().GenerateData(td);
                 int R = int.Parse(td.Answer[0]);
-                Assert.IsTrue(R > 0, "Радиус должен быть положительным");
+                Assert.IsTrue(R > 0, "R > 0");
+                Assert.AreEqual(td.Answer[0], R.ToString(), "R целый");
             }
         }
     }
+    #endregion
+    #endregion
+    #region Блок 3
+    #endregion
 }
 

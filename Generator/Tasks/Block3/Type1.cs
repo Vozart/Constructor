@@ -103,7 +103,7 @@ namespace Generator.Tasks.Block3
         /// a - целая сторона (глубина), b - сторона, которую резали, c - неотрезанная часть третьей стороны, 
         /// d - отрезанная часть третьей стороны, e - неотрезанная часть стороны b.
         /// </summary>
-        [TaskId("3.1.4")] 
+        [TaskId("3.1.4")]
         public class Task4 : ITask
         {
             public void GenerateData(TaskData td)
@@ -254,7 +254,7 @@ namespace Generator.Tasks.Block3
         /// a - целая сторона (глубина), b - сторона, которую резали, c - неотрезанная часть третьей стороны, 
         /// d - отрезанная часть третьей стороны, e - неотрезанная часть стороны b.
         /// </summary>
-        [TaskId("3.1.8")] 
+        [TaskId("3.1.8")]
         public class Task8 : ITask
         {
             public void GenerateData(TaskData td)

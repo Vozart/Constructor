@@ -14,36 +14,47 @@ public static class Type3
     /// Задача 3.1: В параллелограмме даны стороны и высота, опущенная на меньшую сторону.
     /// Найти высоту, опущенную на большую сторону.
     /// </summary>
-    /// <remarks>
-    /// S = a * h_a = b * h_b, откуда h_b = (a * h_a) / b.
-    /// Подбираем числа так, чтобы произведение делилось нацело на большую сторону.
-    /// </remarks>
     [TaskId("1.3.1")]
     public class Task1 : ITask
     {
         public void GenerateData(TaskData td)
         {
             var rnd = RandomProvider.Random;
-            // Меньшая сторона a от 5 до 30
-            int a = rnd.Next(5, 31);
-            // Высота к меньшей стороне h_a от 3 до 20
-            int h_a = rnd.Next(3, 21);
-            // Большая сторона b: подбираем так, чтобы (a * h_a) делилось на b без периодичности.
-            // Ищем делители числа (a * h_a), которые больше max(a, h_a).
-            int area = a * h_a;
-            int b = 0;
-            // Перебираем возможные делители от a+1 до area
-            var divisors = new List<int>();
-            for (int i = Math.Max(a, h_a) + 1; i <= area; i++)
-            {
-                var x = 10.0 * area / i;
-                if (Math.Abs(x - Math.Round(x)) < 1e-9)
-                    divisors.Add(i);
-            }
-            b = divisors[rnd.Next(divisors.Count)];
 
+            int a, h_a, b, h_b;
+
+            // Перегенерируем, пока не найдём корректную пару (a, b, h_a, h_b)
+            // с b > a и h_b >= 2.
+            while (true)
+            {
+                a = rnd.Next(10, 21);   // меньшая сторона 10..20
+                h_a = rnd.Next(3, 11);  // высота к ней 3..10
+
+                int area = a * h_a;
+
+                // Кандидаты в b: делители area, строго больше a и не больше area/2
+                // (чтобы h_b = area/b было >= 2).
+                var divisors = new List<int>();
+                for (int i = a + 1; i <= area / 2; i++)
+                {
+                    if (area % i == 0)
+                        divisors.Add(i);
+                }
+
+                if (divisors.Count == 0)
+                    continue; // нет подходящего b — пробуем другие a, h_a
+
+                b = divisors[rnd.Next(divisors.Count)];
+                h_b = area / b;
+
+                // Страховка: h_b >= 2 и b > a
+                if (b > a && h_b >= 2)
+                    break;
+            }
+
+            // Порядок полей — как ожидает тест: [a, h_a, b]
             td.InputData = new[] { a.ToString(), h_a.ToString(), b.ToString() };
-            td.Answer = new[] { ((double)area / b).ToString("##.##") };
+            td.Answer = new[] { h_b.ToString() };
         }
     }
 
@@ -106,31 +117,24 @@ public static class Type3
         {
             var rnd = RandomProvider.Random;
             // Большая сторона a от 10 до 30
-            int a = rnd.Next(10, 31);
-            // Высота к большей стороне h_a от 3 до a-6
-            int h_a = rnd.Next(3, a - 5);
-            // Меньшая сторона b: подбираем так, чтобы (a * h_a) делилось на b нацело.
-            int area = a * h_a;
-            var divisors = new List<int>();
-            for (int i = h_a + 1; i < a; i++) // b должна быть меньше a и больше h_a.
+            int a, h_a, b;
+            int area;
+            do
             {
-                var x = 10.0 * area / i;
-                if (Math.Abs(x - Math.Round(x)) < 1e-9)
-                    divisors.Add(i);
-            }
-            int b;
-            if (divisors.Count > 0)
-            {
+                a = rnd.Next(10, 31);            // большая сторона
+                h_a = rnd.Next(3, a - 5);        // высота к большей
+                area = a * h_a;
+
+                var divisors = new List<int>();
+                for (int i = h_a + 1; i < a; i++)   // b ∈ (h_a, a) — меньше a и больше h_a
+                    if (area % i == 0) divisors.Add(i);
+
+                if (divisors.Count == 0) { b = 0; continue; }  // retry
                 b = divisors[rnd.Next(divisors.Count)];
-            }
-            else
-            {
-                // если делителей нет, берем b = h_a (как крайний случай с пр/уг тр-ком)
-                b = h_a;
-            }
+            } while (b == 0);
 
             td.InputData = new[] { a.ToString(), h_a.ToString(), b.ToString() };
-            td.Answer = new[] { ((double)area / b).ToString("##.##") };
+            td.Answer = new[] { (area / b).ToString() };   // целое, т.к. b | area
         }
     }
 
@@ -152,7 +156,8 @@ public static class Type3
             int side = rnd.Next(6, 31);
 
             td.InputData = new[] { side.ToString() };
-            td.Answer = new[] { (side * side / 4.0).ToString("###.##") };
+            td.Answer = new[] {    (side * side / 4.0).ToString(System.Globalization.CultureInfo.InvariantCulture)
+};
         }
     }
 
@@ -174,7 +179,7 @@ public static class Type3
 
             // Входные данные: коэффициент k (высота = k√3)
             // В условии задачи обычно пишут "высота равна 45√3", поэтому передаем k.
-            td.InputData = new[] { k.ToString() };
+            td.InputData = new[] { $"{k.ToString()}√3" };
             td.Answer = new[] { (2 * k).ToString() };
         }
     }
