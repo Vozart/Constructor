@@ -13,14 +13,106 @@ namespace Converter
     public enum LineType { Median, Bisector, Height }
     static void Main(string[] args)
     {
-        /*TriangleHelperTester();
+        TriangleHelperTester();
         TriangleWithSomeoneElseHelperTester();
-        TriangleTypesAllBonuses();*/
+        TriangleTypesAllBonuses();
         TestIntersections();
         RBWithWneshTester();
-        Process.Start(new ProcessStartInfo("ski_intersections_test.pdf") { UseShellExecute = true });
-        Process.Start(new ProcessStartInfo("ski_rb_external_angles.pdf") { UseShellExecute = true });
+        TestMidlines();
+        string[] filesToOpen = new[]
+        {
+            "ski_triangles.pdf",
+            "ski_triangles_wse.pdf",
+            "ski_triangles_all.pdf",
+            "ski_intersections_test.pdf",
+            "ski_rb_external_angles.pdf",
+            "ski_midlines_test.pdf"
+        };
+        foreach (var file in filesToOpen) Process.Start(new ProcessStartInfo(file) { UseShellExecute = true });
     }
+    public static void TestMidlines()
+{
+    const float pageWidth = 595;
+    const float pageHeight = 842;
+    const float margin = 50;
+    const float gap = 50;
+    float areaLeft = margin;
+    float areaTop = margin;
+    float areaRight = pageWidth - margin;
+    float areaBottom = pageHeight - margin;
+    // Сетка 2 столбца, 2 строки
+    float cellW = (areaRight - areaLeft - gap) / 2f;
+    float cellH = (areaBottom - areaTop - gap) / 2f;
+    float col1Left = areaLeft;
+    float col1Right = col1Left + cellW;
+    float col2Left = col1Right + gap;
+    float col2Right = areaRight;
+    float row1Top = areaTop;
+    float row1Bottom = row1Top + cellH;
+    float row2Top = row1Bottom + gap;
+    float row2Bottom = areaBottom;
+    using (var document = SKDocument.CreatePdf("ski_midlines_test.pdf"))
+    {
+        // СТРАНИЦА 1: Равносторонний и Прямоугольный
+        using (var canvas = document.BeginPage(pageWidth, pageHeight))
+        {
+            canvas.Clear(SKColors.White);
+            using (var helper = new TriangleHelper())
+            {
+                // === 1. Равносторонний ===
+                SKPoint[] pts1 = helper.Ravnostoronny(canvas, col1Left, row1Top, col1Right, row1Bottom);
+                if (pts1 != null)
+                {
+                    // Средняя линия параллельна AB
+                    helper.DrawMidline(canvas, pts1, 2, "D1", "E1");
+                    // Средняя линия параллельна BC
+                    helper.DrawMidline(canvas, pts1, 0, "D2", "E2");
+                    // Средняя линия параллельна AC
+                    helper.DrawMidline(canvas, pts1, 1, "D3", "E3");
+                }
+                // === 2. Прямоугольный ===
+                SKPoint[] pts2 = helper.Pryamougolny(canvas, col2Left, row1Top, col2Right, row1Bottom);
+                if (pts2 != null)
+                {
+                    // В Pryamougolny: A=верх-лево, B=низ-право, C=низ-лево (прямой угол в C)
+                    // Параллельна гипотенузе AB (индекс 2)
+                    helper.DrawMidline(canvas, pts2, 2, "D1", "E1");
+                    // Параллельна катету BC (индекс 0)
+                    helper.DrawMidline(canvas, pts2, 0, "D2", "E2");
+                    // Параллельна катету AC (индекс 1)
+                    helper.DrawMidline(canvas, pts2, 1, "D3", "E3");
+                }
+            }
+            document.EndPage();
+        }
+        // СТРАНИЦА 2: Остроугольный и Тупоугольный
+        using (var canvas = document.BeginPage(pageWidth, pageHeight))
+        {
+            canvas.Clear(SKColors.White);
+            using (var helper = new TriangleHelper())
+            {
+                // === 3. Остроугольный ===
+                SKPoint[] pts3 = helper.Ostrougolny(canvas, col1Left, row2Top, col1Right, row2Bottom);
+                if (pts3 != null)
+                {
+                    helper.DrawMidline(canvas, pts3, 2, "D1", "E1");
+                    helper.DrawMidline(canvas, pts3, 0, "D2", "E2");
+                    helper.DrawMidline(canvas, pts3, 1, "D3", "E3");
+                }
+                // === 4. Тупоугольный ===
+                SKPoint[] pts4 = helper.Tupougolny(canvas, col2Left, row2Top, col2Right, row2Bottom);
+                if (pts4 != null)
+                {
+                    helper.DrawMidline(canvas, pts4, 2, "D1", "E1");
+                    helper.DrawMidline(canvas, pts4, 0, "D2", "E2");
+                    helper.DrawMidline(canvas, pts4, 1, "D3", "E3");
+                }
+            }
+            document.EndPage();
+        }
+        document.Close();
+    }
+}
     public static void TestIntersections()
     {
         const float pageWidth = 595;
@@ -126,27 +218,22 @@ namespace Converter
         // размер страницы A4 в пунктах
         const float pageWidth = 595;
         const float pageHeight = 842;
-
         // отступы от краёв страницы и промежуток между ячейками
         const float margin = 50;
         const float gap = 50;
-
         // границы полезной площади
         float areaLeft = margin;
         float areaTop = margin;
         float areaRight = pageWidth - margin;
         float areaBottom = pageHeight - margin;
-
         // ширина и высота одной ячейки (2 столбца, 2 строки)
         float cellW = (areaRight - areaLeft - gap) / 2f;
         float cellH = (areaBottom - areaTop - gap) / 2f;
-
         // левые и правые границы столбцов
         float col1Left = areaLeft;
         float col1Right = col1Left + cellW;
         float col2Left = col1Right + gap;
         float col2Right = areaRight;
-
         // верхние и нижние границы строк
         float row1Top = areaTop;
         float row1Bottom = row1Top + cellH;
@@ -158,33 +245,33 @@ namespace Converter
             using (var canvas = document.BeginPage(pageWidth, pageHeight))
             {
                 canvas.Clear(SKColors.White);
-
                 using (var helper = new TriangleHelper())
                 {
-                    // 1. Стандартная квадратная область
-                    helper.RavnobedrennyWithExternalAngle(canvas,
-                        col1Left, row1Top, col1Right, row1Bottom);
-
-                    // 2. Широкая область (маленькая высота, большая ширина)
-                    // Треугольник будет казаться более "приплюснутым"
+                    // === 1. Стандартная квадратная область ===
+                    // Левый столбец (без угла)
+                    helper.RavnobedrennyWithExternalAngle(canvas,col1Left, row1Top, col1Right, row1Bottom, drawExternalAngle: false);
+                    // Правый столбец (с углом)
+                    helper.RavnobedrennyWithExternalAngle(canvas,col2Left, row1Top, col2Right, row1Bottom, drawExternalAngle: true);
+                    // === 2. Широкая область (маленькая высота) ===
                     float wideH = cellH / 2f;
-                    helper.RavnobedrennyWithExternalAngle(canvas,
-                        col2Left, row1Top, col2Right, row1Top + wideH);
-
-                    // 3. Узкая и высокая область (вытянутый треугольник)
-                    // Проверим, не наезжает ли буква D на другие элементы
+                    // Левый столбец (без угла)
+                    helper.RavnobedrennyWithExternalAngle(canvas,col1Left, row1Bottom - wideH, col1Right, row1Bottom, drawExternalAngle: false);
+                    // Правый столбец (с углом)
+                    helper.RavnobedrennyWithExternalAngle(canvas,col2Left, row1Bottom - wideH, col2Right, row1Bottom, drawExternalAngle: true);
+                    // === 3. Узкая и высокая область ===
                     float narrowW = cellW / 2f;
-                    helper.RavnobedrennyWithExternalAngle(canvas,
-                        col1Left, row2Top, col1Left + narrowW, row2Bottom);
-
-                    // 4. Маленькая область (проверка минимальных размеров)
-                    // Берем правый нижний угол, но уменьшаем область в 2 раза
+                    // Левый столбец (без угла)
+                    helper.RavnobedrennyWithExternalAngle(canvas,col1Left, row2Top, col1Left + narrowW, row2Bottom, drawExternalAngle: false);
+                    // Правый столбец (с углом)
+                    helper.RavnobedrennyWithExternalAngle(canvas,col2Left, row2Top, col2Left + narrowW, row2Bottom, drawExternalAngle: true);
+                    // === 4. Маленькая область (проверка минимальных размеров) ===
                     float smallW = cellW / 2f;
                     float smallH = cellH / 2f;
-                    helper.RavnobedrennyWithExternalAngle(canvas,
-                        col2Right - smallW, row2Bottom - smallH, col2Right, row2Bottom);
+                    // Левый столбец (без угла)
+                    helper.RavnobedrennyWithExternalAngle(canvas,col1Right - smallW, row2Bottom - smallH, col1Right, row2Bottom, drawExternalAngle: false);
+                    // Правый столбец (с углом)
+                    helper.RavnobedrennyWithExternalAngle(canvas,col2Right - smallW, row2Bottom - smallH, col2Right, row2Bottom, drawExternalAngle: true);
                 }
-
                 document.EndPage();
             }
             document.Close();
