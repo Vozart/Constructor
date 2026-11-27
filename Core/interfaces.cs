@@ -14,13 +14,9 @@ public interface ITask
     void GenerateData(TaskData td);
 }
 
-public interface ITaskGenerator
+public interface ITasksGenerator
 {
-    string Id { get; }          // "1.1"
-    string Block { get; }       // "1"
-    string Statement { get; }   // текст условия
-    void GenerateData(TaskData td);
-}
+    TaskData[] GenerateData((string, int)[] tcs);
 
 public interface IPDFMaker
 {

@@ -241,3 +241,33 @@ internal static class Program
         Console.ReadKey();
     }
 }
+
+public class INPUTYOURNAMEFORGENERATOR : ITasksGenerator
+{
+    public TaskData[] GenerateData((string, int)[] tcs)
+    {
+        var request = new GenerationRequest();
+
+        List<TaskRequest> tasks = new List<TaskRequest>();
+
+        foreach (var task in tcs)
+            tasks.Add(new TaskRequest() { TaskId = task.Item1, Count = task.Item2});
+
+        request.Variants.Add(new VariantRequest
+        {
+            VariantNumber = tcs.Length,
+            Tasks = tasks
+        });
+
+        List<GeneratedVariant> variants = VariantGenerator.Generate(request);
+
+        List<TaskData> tds = new();
+
+        foreach (var variant in variants)
+        {
+            tds.AddRange(variant.Tasks);
+        }
+
+        return tds.ToArray();
+    }
+}
