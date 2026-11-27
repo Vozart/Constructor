@@ -358,9 +358,11 @@ namespace TestProjectForTests1
         {
             var td = new TaskData();
             new Type3.Task1().GenerateData(td);
-            int a = int.Parse(td.InputData[0]);
-            int h_a = int.Parse(td.InputData[2]);
-            int b = int.Parse(td.InputData[1]);
+
+            int a = int.Parse(td.InputData[0]); // a
+            int h_a = int.Parse(td.InputData[1]); // h_a  ← было InputData[2]
+            int b = int.Parse(td.InputData[2]); // b    ← было InputData[1]
+
             double h_b = ParseDouble(td.Answer[0]);
 
             Assert.IsTrue(b > a, $"b={b} должна быть больше a={a}");
@@ -440,7 +442,10 @@ namespace TestProjectForTests1
         {
             var td = new TaskData();
             new Type3.Task6().GenerateData(td);
-            int k = int.Parse(td.InputData[0]);
+
+            string raw = td.InputData[0];
+            int k = int.Parse(raw.Substring(0, raw.IndexOf('√')));
+
             int side = int.Parse(td.Answer[0]);
 
             Assert.AreEqual(2 * k, side, "сторона = 2k");
@@ -781,11 +786,14 @@ namespace TestProjectForTests1
         public void Task5_AngleFromArc()
         {
             var td = new TaskData();
-            var task = new Type6.Task5();
-            task.GenerateData(td);
-            int k = int.Parse(td.InputData[0]);
-            int n = int.Parse(td.InputData[1]);
+            new Type6.Task5().GenerateData(td);
+
+            // InputData[0] = "7/60"
+            string[] parts = td.InputData[0].Split('/');
+            int k = int.Parse(parts[0]);
+            int n = int.Parse(parts[1]);
             int angle = int.Parse(td.Answer[0]);
+
             Assert.AreEqual(k * 180 / n, angle, "Угол = (k/n)·180°");
         }
 
