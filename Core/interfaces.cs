@@ -17,7 +17,9 @@ public interface ITask
 public interface ITasksGenerator
 {
     TaskData[] GenerateData((string, int)[] tcs);
+    TaskData[] GenerateData(string[] taskIds);
 
+}
 public interface IPDFMaker
 {
     byte[] GeneratePDF(TaskData[] tds);

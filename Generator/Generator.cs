@@ -176,4 +176,36 @@ public static class TaskRegistry
         factory().GenerateData(td);
         return td;
     }
+
+
+    public class AutoGenerator : ITasksGenerator
+    {
+        public TaskData[] GenerateData(string[] taskIds)
+            => GenerateData(taskIds.Select(id => (id, 1)).ToArray());
+
+        public TaskData[] GenerateData((string, int)[] taskSpecs)
+        {
+            if (taskSpecs is null || taskSpecs.Length == 0)
+                return Array.Empty<TaskData>();
+
+            var request = new GenerationRequest
+            {
+                Variants =
+            {
+                new VariantRequest
+                {
+                    VariantNumber = 1,
+                    Tasks = taskSpecs
+                        .Select(t => new TaskRequest { TaskId = t.Item1, Count = t.Item2 })
+                        .ToList()
+                }
+            }
+            };
+
+            return VariantGenerator.Generate(request)
+                .Single()
+                .Tasks
+                .ToArray();
+        }
+    }
 }
