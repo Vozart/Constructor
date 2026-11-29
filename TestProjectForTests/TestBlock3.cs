@@ -134,9 +134,15 @@ namespace TestProjectForTests3
         {
             var td = new TaskData();
             new Type1.Task4().GenerateData(td);
-            TaskAssert.AssertInputCount(td, 5, "3.1.4");
-            TaskAssert.AssertNoPlaceholders(td, "3.1.4");
-            TaskAssert.AssertValidAnswer(td.Answer[0]);
+            var shape = OrthogonalPrism.FromInputData(td.InputData);
+            CollectionAssert.AreEqual(td.InputData, shape.ToInputData());
+            Assert.IsTrue(shape.Sections.Count is 2 or 3);
+            if (shape.Sections.Count == 3)
+            {
+                Assert.AreEqual(shape.Sections[0].Height, shape.Sections[2].Height);
+                Assert.AreNotEqual(shape.Sections[0].Height, shape.Sections[1].Height);
+            }
+            Assert.AreEqual(shape.SurfaceArea.ToString(CultureInfo.InvariantCulture), td.Answer[0]);
         }
 
         [TestMethod]
@@ -181,9 +187,49 @@ namespace TestProjectForTests3
         {
             var td = new TaskData();
             new Type1.Task8().GenerateData(td);
-            TaskAssert.AssertInputCount(td, 5, "3.1.8");
-            TaskAssert.AssertNoPlaceholders(td, "3.1.8");
-            TaskAssert.AssertValidAnswer(td.Answer[0]);
+            var shape = OrthogonalPrism.FromInputData(td.InputData);
+            CollectionAssert.AreEqual(td.InputData, shape.ToInputData());
+            Assert.IsTrue(shape.Sections.Count is 2 or 3);
+            Assert.AreEqual(shape.Volume.ToString(CultureInfo.InvariantCulture), td.Answer[0]);
+        }
+
+        [TestMethod]
+        public void PolyhedronTaskVariants_HaveThreeShapesAndDistinctOrientations()
+        {
+            var figures = PolyhedronTaskVariants.ForTask("3.1.8");
+            CollectionAssert.AreEqual(
+                figures.Select(figure => string.Join(",", figure.ToInputData())).ToArray(),
+                PolyhedronTaskVariants.ForTask("3.1.4").Select(figure => string.Join(",", figure.ToInputData())).ToArray());
+            Assert.AreEqual(figures.Count, figures.Select(figure => string.Join(",", figure.ToInputData())).Distinct().Count());
+            Assert.IsTrue(figures.Any(figure => figure.Sections.Count == 3 && figure.Sections[1].Height > figure.Sections[0].Height));
+            Assert.IsTrue(figures.Any(figure => figure.Sections.Count == 3 && figure.Sections[1].Height < figure.Sections[0].Height));
+            var steps = figures.Where(figure => figure.Sections.Count == 2).ToArray();
+            Assert.IsTrue(steps.Any(step => step.Width > step.Sections.Max(section => section.Height)));
+            Assert.IsTrue(steps.Any(step => step.Width < step.Sections.Max(section => section.Height)));
+        }
+
+        [TestMethod]
+        public void OrthogonalPrism_KnownDimensions()
+        {
+            var box = new OrthogonalPrism(3, (4, 5));
+            Assert.AreEqual(94L, box.SurfaceArea);
+            Assert.AreEqual(60L, box.Volume);
+
+            var step = new OrthogonalPrism(2, (2, 3), (3, 5));
+            Assert.AreEqual(82L, step.SurfaceArea);
+            Assert.AreEqual(42L, step.Volume);
+
+            var notch = new OrthogonalPrism(2, (1, 4), (3, 2), (1, 4));
+            Assert.AreEqual(72L, notch.SurfaceArea);
+            Assert.AreEqual(28L, notch.Volume);
+
+            var tee = new OrthogonalPrism(2, (2, 2), (2, 5), (1, 2));
+            Assert.AreEqual(72L, tee.SurfaceArea);
+            Assert.AreEqual(32L, tee.Volume);
+
+            var legacy = OrthogonalPrism.FromInputData(["2", "5", "1", "3", "1"]);
+            Assert.AreEqual(52L, legacy.SurfaceArea);
+            Assert.AreEqual(16L, legacy.Volume);
         }
 
         [TestMethod]
@@ -210,7 +256,7 @@ namespace TestProjectForTests3
             new Type1.Task10().GenerateData(td);
             TaskAssert.AssertInputCount(td, 1, "3.1.10");
             TaskAssert.AssertValidAnswer(td.Answer[0]);
-            double v = double.Parse(td.InputData[0].Replace(".", ","));
+            double v = double.Parse(td.InputData[0].Replace(',', '.'), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture);
             int expected = (int)(v * 8);
             Assert.AreEqual(expected.ToString(), td.Answer[0],
                 $"3.1.10: для V={v} ожидался объём куба {expected}.");

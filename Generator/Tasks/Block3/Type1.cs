@@ -90,73 +90,19 @@ namespace Generator.Tasks.Block3
             }
         }
 
-        /// <summary>
-        /// Задача 3.1.4  (вариант 19): Найти площадь поверхности многогранника, изображённого на рисунке.
-        /// Используется унифицированная формула:
-        /// a - целая сторона (глубина), b - сторона, которую резали, c - неотрезанная часть третьей стороны, 
-        /// d - отрезанная часть третьей стороны, e - неотрезанная часть стороны b.
-        /// </summary>
         [TaskId("3.1.4")]
         public class Task4 : ITask
         {
-            public void GenerateData(TaskData td)
-            {
-                var rnd = RandomProvider.Random;
+            public void GenerateData(TaskData td) => GeneratePolyhedron(td, findArea: true);
+        }
 
-                // Варианты конфигураций: (a, b, c, d, e)
-                // 1. Классическая "ступенька" (Г-образная): 
-                //    нет сквозного выреза, просто срезан угол. 
-                //    d = 0, e = b (отрезана только часть третьей стороны).
-                //    Пример из PDF (задача 19, рис. 1): низ 5, высота 3, верхняя часть 1x3.
-                //    a = 2, b = 5, c = 3, d = 0, e = 5, S = 2*(2*5 + 2*3 + 5*3) = 62.
-
-                // 2. "П-образная" деталь (как на рис. 1 из задачи 19 в самом начале тренажера):
-                //    Есть центральный вырез. a = 2 (глубина), b = 5 (общая ширина), 
-                //    c = 1 (левая стойка), d = 3 (вырез), e = 1 (правая стойка).
-
-                // 3. Сложный вырез сбоку (как на рис. 2 или 4):
-
-                // Сгенерируем несколько красивых наборов
-                (int a, int b, int c, int d, int e)[] variants = {
-                    // 1. Ступеньки
-                    (2, 5, 3, 0, 5),   // Простая ступенька
-                    (3, 4, 2, 0, 4),   // Поменьше
-                    (4, 5, 2, 0, 5),   // Вытянутая
-                    
-                    // 2. П-образные (вырез сверху)
-                    (2, 5, 1, 3, 1),   // Классическая П
-                    (3, 6, 2, 2, 2),   // Симметричная
-                    (2, 7, 1, 5, 1),   // Широкая
-                    (1, 4, 1, 2, 1),   // Маленькая
-                    (3, 5, 1, 3, 1),   // Средняя
-                    
-                    // 3. Сложные (с боковым вырезом)
-                    (4, 5, 1, 2, 3),   // Вырез сбоку
-                    (5, 6, 2, 3, 2),   // Большая с вырезом
-                    (3, 4, 2, 2, 1),   // Асимметричная
-                    
-                    // 4. Без выреза (просто прямоугольный параллелепипед, но по формуле)
-                    (3, 4, 5, 0, 4),   // d=0, e=b -> S = 2(ab + a(c) + b(c)) = обычный пар-д
-                };
-
-                var (a, b, c, d, e) = variants[rnd.Next(variants.Length)];
-
-                // Вычисляем площадь по универсальной формуле
-                // S = 2 * (a*b + a*(c+d) + b*(c+d) - d*(b-e))
-                int s = 2 * (a * b + a * (c + d) + b * (c + d) - d * (b - e));
-
-                // Передаем данные в строгом порядке: a, b, c, d, e
-                // (все как строки, чтобы генератор просто подставил их в условие)
-                td.InputData = new[] {
-                    a.ToString(),
-                    b.ToString(),
-                    c.ToString(),
-                    d.ToString(),
-                    e.ToString()
-                };
-
-                td.Answer = new[] { s.ToString() };
-            }
+        private static void GeneratePolyhedron(TaskData td, bool findArea)
+        {
+            var variants = PolyhedronTaskVariants.ForTask(findArea ? "3.1.4" : "3.1.8");
+            var shape = variants[RandomProvider.Random.Next(variants.Count)];
+            td.InputData = shape.ToInputData();
+            long answer = findArea ? shape.SurfaceArea : shape.Volume;
+            td.Answer = new[] { answer.ToString(CultureInfo.InvariantCulture) };
         }
 
         /// <summary>
@@ -218,33 +164,12 @@ namespace Generator.Tasks.Block3
             }
         }
 
-        /// <summary>
-        /// Задача 3.1.4 / 3.1.8 (вариант 19): Найти площадь поверхности многогранника, изображённого на рисунке.
-        /// Используется унифицированная формула:
-        /// a - целая сторона (глубина), b - сторона, которую резали, c - неотрезанная часть третьей стороны, 
-        /// d - отрезанная часть третьей стороны, e - неотрезанная часть стороны b.
-        /// </summary>
         [TaskId("3.1.8")]
         public class Task8 : ITask
         {
-            public void GenerateData(TaskData td)
-            {
-                var rnd = RandomProvider.Random;
-                // (a, b, c, d, e) — те же конфигурации
-                (int a, int b, int c, int d, int e)[] variants = {
-            (2, 5, 3, 0, 5), (3, 4, 2, 0, 4), (4, 5, 2, 0, 5),
-            (2, 5, 1, 3, 1), (3, 6, 2, 2, 2), (2, 7, 1, 5, 1),
-            (1, 4, 1, 2, 1), (3, 5, 1, 3, 1),
-            (4, 5, 1, 2, 3), (5, 6, 2, 3, 2), (3, 4, 2, 2, 1),
-            (3, 4, 5, 0, 4),
-        };
-                var (a, b, c, d, e) = variants[rnd.Next(variants.Length)];
-                // Объём: V = a * b * (c + d) - a * d * (b - e)
-                int v = a * b * (c + d) - a * d * (b - e);
-                td.InputData = new[] { a.ToString(), b.ToString(), c.ToString(), d.ToString(), e.ToString() };
-                td.Answer = new[] { v.ToString() };
-            }
+            public void GenerateData(TaskData td) => GeneratePolyhedron(td, findArea: false);
         }
+
         /// <summary>
         /// Задача 3.1.9: Найти объём многогранника с вершинами в указанных точках.
         /// </summary>

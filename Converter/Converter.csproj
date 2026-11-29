@@ -9,6 +9,7 @@
 
   <ItemGroup>
     <PackageReference Include="SkiaSharp" Version="2.88.6" />
+    <ProjectReference Include="..\Core\Core.csproj" />
   </ItemGroup>
 
 </Project>

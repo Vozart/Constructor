@@ -5,11 +5,15 @@ using System.Text;
 using System.Threading.Tasks;
 using SkiaSharp;
 using System.Diagnostics;
+using System.Text.Json;
+using Core;
 
 namespace Converter
 {
     internal class Program
     {
+        private const string PolyhedronExamplesPdf = "ski_polyhedra.pdf";
+
         public enum LineType { Median, Bisector, Height }
         static void Main(string[] args)
         {
@@ -22,7 +26,8 @@ namespace Converter
             //FourAngleTester();
             //AnglesMarkersTester();
             //AnglesBetweenLinesTester();
-            BoxDiagonalsTester();
+            //BoxDiagonalsTester();
+            PolyhedronTester();
 
             string[] filesToOpen = new[]
             {
@@ -35,7 +40,8 @@ namespace Converter
         //"ski_four_angles_test.pdf",
         //    "ski_angles_markers.pdf",
         //    "ski_angles_between_lines.pdf",
-            "ski_box_diagonals.pdf"
+            //"ski_box_diagonals.pdf",
+            PolyhedronExamplesPdf
     };
             foreach (var file in filesToOpen) Process.Start(new ProcessStartInfo(file) { UseShellExecute = true });
         }
@@ -1011,6 +1017,76 @@ namespace Converter
                 document.Close();
             }
         }
+        public static void PolyhedronTester()
+        {
+            (string Id, string Title)[] tasks =
+            [
+                ("3.1.4", "Площадь поверхности"),
+                ("3.1.8", "Объём"),
+            ];
+
+            const float pageWidth = 842;
+            const float pageHeight = 595;
+            const float margin = 34;
+            const float gridTop = 72;
+            const float gap = 24;
+            const int columns = 2;
+            const int rows = 2;
+            const int perPage = columns * rows;
+            const float cellWidth = (pageWidth - 2 * margin - gap) / columns;
+            const float cellHeight = (pageHeight - gridTop - margin - gap) / rows;
+
+            using var document = SKDocument.CreatePdf(PolyhedronExamplesPdf);
+            using var headingFont = new SKFont { Size = 21 };
+            using var captionFont = new SKFont { Size = 12 };
+            using var textPaint = new SKPaint { Color = SKColors.Black, IsAntialias = true };
+
+            foreach (var (id, title) in tasks)
+            {
+                var examples = PolyhedronTaskVariants.ForTask(id);
+                for (int start = 0; start < examples.Count; start += perPage)
+                {
+                    var canvas = document.BeginPage(pageWidth, pageHeight);
+                    canvas.Clear(SKColors.White);
+                    canvas.DrawText($"{id}  {title}", margin, 48, headingFont, textPaint);
+
+                    int count = Math.Min(perPage, examples.Count - start);
+                    for (int cell = 0; cell < count; cell++)
+                    {
+                        int index = start + cell;
+                        float left = margin + (cell % columns) * (cellWidth + gap);
+                        float top = gridTop + (cell / columns) * (cellHeight + gap);
+                        canvas.DrawText($"{index + 1}. {DescribePolyhedron(examples[index])}", left, top + 14, captionFont, textPaint);
+
+                        var task = new TaskData { ID = id, InputData = examples[index].ToInputData() };
+                        var area = new SKRect(left, top + 20, left + cellWidth, top + cellHeight);
+                        PolyhedronIllustration.Draw(canvas, area, task);
+                    }
+
+                    document.EndPage();
+                }
+            }
+
+            document.Close();
+        }
+
+        private static string DescribePolyhedron(OrthogonalPrism shape)
+        {
+            var left = shape.Sections[0];
+            var right = shape.Sections[^1];
+            if (shape.Sections.Count == 2)
+            {
+                string orientation = shape.Width < Math.Max(left.Height, right.Height) ? "стоя" : "на боку";
+                string step = left.Height < right.Height ? "слева" : "справа";
+                return $"Г — {orientation}, ступенька {step}";
+            }
+
+            string wide = left.Width > right.Width ? "слева" : "справа";
+            return shape.Sections[1].Height > left.Height
+                ? $"Т — широкий выступ {wide}"
+                : $"П — широкая стойка {wide}";
+        }
+
         public static void BoxDiagonalsTester()
         {
             const float pageWidth = 595;

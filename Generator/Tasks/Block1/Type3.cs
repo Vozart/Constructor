@@ -52,8 +52,8 @@ public static class Type3
                     break;
             }
 
-            // Порядок полей — как ожидает тест: [a, h_a, b]
-            td.InputData = new[] { a.ToString(), h_a.ToString(), b.ToString() };
+            // Порядок полей — как ожидает тест: [a, b, h_a]
+            td.InputData = new[] { a.ToString(), b.ToString(), h_a.ToString() };
             td.Answer = new[] { h_b.ToString() };
         }
     }
@@ -133,7 +133,7 @@ public static class Type3
                 b = divisors[rnd.Next(divisors.Count)];
             } while (b == 0);
 
-            td.InputData = new[] { a.ToString(), h_a.ToString(), b.ToString() };
+            td.InputData = new[] { a.ToString(), b.ToString(), h_a.ToString() };
             td.Answer = new[] { (area / b).ToString() };   // целое, т.к. b | area
         }
     }

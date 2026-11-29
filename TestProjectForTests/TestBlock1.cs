@@ -360,8 +360,8 @@ namespace TestProjectForTests1
             new Type3.Task1().GenerateData(td);
 
             int a = int.Parse(td.InputData[0]); // a
-            int h_a = int.Parse(td.InputData[1]); // h_a  ← было InputData[2]
-            int b = int.Parse(td.InputData[2]); // b    ← было InputData[1]
+            int h_a = int.Parse(td.InputData[2]); // h_a  ← было InputData[2]
+            int b = int.Parse(td.InputData[1]); // b    ← было InputData[1]
 
             double h_b = ParseDouble(td.Answer[0]);
 
@@ -410,8 +410,8 @@ namespace TestProjectForTests1
             var td = new TaskData();
             new Type3.Task4().GenerateData(td);
             int a = int.Parse(td.InputData[0]);
-            int h_a = int.Parse(td.InputData[1]);
-            int b = int.Parse(td.InputData[2]);
+            int h_a = int.Parse(td.InputData[2]);
+            int b = int.Parse(td.InputData[1]);
             double h_b = ParseDouble(td.Answer[0]);
 
             Assert.IsTrue(a > b, $"a={a} должна быть больше b={b}");
