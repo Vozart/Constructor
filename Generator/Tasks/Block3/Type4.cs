@@ -13,7 +13,7 @@ namespace Generator.Tasks.Block3
     /// </summary>
     public class Type4
     {
-        static (int, int, int)[] Triples = [
+        public static (int, int, int)[] Triples = [
             (3, 4, 5),
             (5, 12, 13),
             (6, 8, 10),
