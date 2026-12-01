@@ -74,7 +74,9 @@
 	</ItemGroup>
 
 	<ItemGroup>
+	  <ProjectReference Include="..\Converter\Converter.csproj" />
 	  <ProjectReference Include="..\Core\Core.csproj" />
+	  <ProjectReference Include="..\Generator\Generator.csproj" />
 	</ItemGroup>
 
 	<Target Name="RemoveUnwantedCultureFolders" AfterTargets="Publish">

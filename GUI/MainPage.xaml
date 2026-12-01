@@ -15,15 +15,16 @@
                     Padding="5,5"
                     Text="Сводка по варианту:"
                     FontAttributes="Bold"/>
-                <Border>
-                    <Label
-                        x:Name="s"
-                        Padding="5,5"/>
-                        <!-- Text="Сводка по варианту" -->
-                </Border>
+                <TableView Intent="Menu">
+                    <TableRoot>
+                        <TableSection>
+                            <TextCell Text="Вариант пуст!"/>
+                        </TableSection>
+                    </TableRoot>
+                </TableView>
             </VerticalStackLayout>
             <Button Grid.Row="1"
-                    Text="НАЖМИ МЕНЯ"
+                    Text="СОХРАНИТЬ"
                     Clicked="OnPrintButtonClicked"/>
 
         </Grid>

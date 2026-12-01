@@ -7,6 +7,9 @@ using GUI.Content;
 using CommunityToolkit.Maui.Alerts;
 using System.Text.Json;
 using Core;
+using System.Reflection;
+using Generator;
+using System.Collections.Concurrent;
 
 namespace GUI;
 
@@ -14,10 +17,16 @@ public partial class MainPage : ContentPage
 {
     private readonly List<Template> _tabs = new();
     private Button? _addButton;
+    private ITasksGenerator _generator;
+    private IPDFMaker _converter;
+private string[] _variantsId;
+    private int _index;
 
     public MainPage()
     {
         InitializeComponent();
+
+        _generator = new TaskRegistry.AutoGenerator();
 
         AddTemplate(new DefaultTemplate());
 
@@ -76,7 +85,7 @@ public partial class MainPage : ContentPage
                 await DisplayAlertAsync("Еррор", "Такой шаблон уже существует", "ОК");
                 return;
             }
-            
+
             var template = new Template() { name = result.Path };
 
             AddTemplate(template);
@@ -98,11 +107,14 @@ public partial class MainPage : ContentPage
 
     private void ShowTab(Template template)
     {
+        _index = _tabs.IndexOf(template);
+
         TabContentHost.Content = null;
         TabContentHost.Content = template;
 
         template.ScrollToBottomRequested -= OnTemplateScrollRequested;
         template.ScrollToBottomRequested += OnTemplateScrollRequested;
+        template.OnChanged -= UpdateTasks;
 
         foreach (Button btn in TabTemplates.Children.OfType<Button>()) btn.ClearValue(Button.BackgroundColorProperty);
 
@@ -150,7 +162,7 @@ public partial class MainPage : ContentPage
             return;
         }
 
-        using var stream = new MemoryStream(converter.GeneratePDF(GetTaskData()));
+        using var stream = new MemoryStream(converter.GeneratePDF(_generator.GenerateData(_variantsId)));
 
         try
         {
@@ -171,8 +183,21 @@ public partial class MainPage : ContentPage
         }
     }
 
-    private TaskData[] GetTaskData()
+    private void UpdateTasks(object? sender, EventArgs view)
     {
-        throw new NotImplementedException();
+        if (sender is not Template)
+        {
+            return;
+        }
+
+        var template = sender as Template;
+
+        _variantsId = template.GetVariantsId();
+
+        var counts = new ConcurrentDictionary<string, int>();
+        foreach (var i in _variantsId)
+            counts.AddOrUpdate(i, 1, (key, oldValue) => oldValue + 1);
+        
+        int count = counts.GetOrAdd("apple", 0) + 1;
     }
 }

@@ -3,6 +3,7 @@ namespace GUI.Content.Templates;
 public class Template : ContentView
 {
     public event EventHandler? ScrollToBottomRequested;
+    public event EventHandler? OnChanged;
     public string name { get; set; } = string.Empty;
     public VerticalStackLayout _stack = new()
     {
@@ -56,6 +57,8 @@ public class Template : ContentView
 
         AddElement(button);
     }
+
+    public string[] GetVariantsId() => _stack.Children.OfType<TemplateElement>().Select(x => x.GetTaskId()).ToArray();
 
     private void OnDeleteButtonClicke(object sender, EventArgs e)
     {
