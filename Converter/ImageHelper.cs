@@ -221,40 +221,40 @@ namespace Converter
         }
         #endregion
         #region Вспомогательные методы точки пересечения прямых внутри фигуры.
-/// <summary>
-/// Находит точку пересечения двух прямых, заданных отрезками.
-/// Рассчитан на то, что пересечение гарантированно лежит внутри фигуры.
-/// </summary>
-public SKPoint? GetLinesIntersection(SKPoint p1, SKPoint p2, SKPoint p3, SKPoint p4)
-{
-    float x1 = p1.X, y1 = p1.Y;
-    float x2 = p2.X, y2 = p2.Y;
-    float x3 = p3.X, y3 = p3.Y;
-    float x4 = p4.X, y4 = p4.Y;
-    // Знаменатель (определитель системы)
-    float denom = (y4 - y3) * (x2 - x1) - (x4 - x3) * (y2 - y1);
-    // Если знаменатель близок к нулю, прямые параллельны
-    if (Math.Abs(denom) < 0.0001f) return null;
-    // Находим параметр t для первой прямой (от p1 к p2)
-    float t = ((x4 - x3) * (y1 - y3) - (y4 - y3) * (x1 - x3)) / denom;
-    // Вычисляем координаты точки пересечения
-    float x = x1 + t * (x2 - x1);
-    float y = y1 + t * (y2 - y1);
-    return new SKPoint(x, y);
-}
-/// <summary>
-/// Рисует маркер в точке пересечения и подписывает её.
-/// </summary>
-public void DrawIntersectionPoint(SKCanvas canvas, SKPoint point, string label, float offsetX = 8f, float offsetY = -8f)
-{
-    // 1. Рисуем маркер
-    canvas.DrawCircle(point, 2.5f, _vertexPaint);
-    // 2. Рисуем подпись
-    float tx = point.X + offsetX;
-    float ty = point.Y + offsetY;
-    canvas.DrawText(label, tx, ty, _font, _textPaint);
-}
-#endregion
+        /// <summary>
+        /// Находит точку пересечения двух прямых, заданных отрезками.
+        /// Рассчитан на то, что пересечение гарантированно лежит внутри фигуры.
+        /// </summary>
+        public SKPoint? GetLinesIntersection(SKPoint p1, SKPoint p2, SKPoint p3, SKPoint p4)
+        {
+            float x1 = p1.X, y1 = p1.Y;
+            float x2 = p2.X, y2 = p2.Y;
+            float x3 = p3.X, y3 = p3.Y;
+            float x4 = p4.X, y4 = p4.Y;
+            // Знаменатель (определитель системы)
+            float denom = (y4 - y3) * (x2 - x1) - (x4 - x3) * (y2 - y1);
+            // Если знаменатель близок к нулю, прямые параллельны
+            if (Math.Abs(denom) < 0.0001f) return null;
+            // Находим параметр t для первой прямой (от p1 к p2)
+            float t = ((x4 - x3) * (y1 - y3) - (y4 - y3) * (x1 - x3)) / denom;
+            // Вычисляем координаты точки пересечения
+            float x = x1 + t * (x2 - x1);
+            float y = y1 + t * (y2 - y1);
+            return new SKPoint(x, y);
+        }
+        /// <summary>
+        /// Рисует маркер в точке пересечения и подписывает её.
+        /// </summary>
+        public void DrawIntersectionPoint(SKCanvas canvas, SKPoint point, string label, float offsetX = 8f, float offsetY = -8f)
+        {
+            // 1. Рисуем маркер
+            canvas.DrawCircle(point, 2.5f, _vertexPaint);
+            // 2. Рисуем подпись
+            float tx = point.X + offsetX;
+            float ty = point.Y + offsetY;
+            canvas.DrawText(label, tx, ty, _font, _textPaint);
+        }
+        #endregion
         public void Dispose()
         {
             _font?.Dispose();

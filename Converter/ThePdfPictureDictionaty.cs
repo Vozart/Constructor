@@ -1,0 +1,243 @@
+﻿using SkiaSharp;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using Core;
+using Core.Content;
+using Converter;
+
+namespace Converter.Pdf
+{
+    public class ThePdfPictureDictionaty
+    {
+        // Делегат рисунка задачи
+        public delegate void DrawAction(SKCanvas canvas, float left, float top, float right, float bottom);
+        // Словарь, который сопоставляет ID задачи с методом отрисовки
+        private readonly Dictionary<string, DrawAction> _dictionary;
+
+        public ThePdfPictureDictionaty()
+        {
+            _dictionary = new Dictionary<string, DrawAction>();
+
+            // ============================================================
+            // Блок 1. Планиметрия
+            // 1.1 Углы треугольников
+            _dictionary["1.1.1"] = DrawTask_x_y_z;         // пример, изменить позже
+            _dictionary["1.1.2"] = DrawTask_xx_y_z;        // пример, изменить позже
+            _dictionary["1.1.3"] = DrawTask_xxx_y_z;       // пример, изменить позже
+            _dictionary["1.1.4"] = DrawStub; // Внешний угол
+            _dictionary["1.1.5"] = DrawStub; // Медиана в прямоугольном
+            _dictionary["1.1.6"] = DrawStub; // Биссектриса и медиана
+            _dictionary["1.1.7"] = DrawStub; // Биссектриса и медиана
+            _dictionary["1.1.8"] = DrawStub; // Высота и биссектриса
+            _dictionary["1.1.9"] = DrawStub; // Высота и биссектриса
+            _dictionary["1.1.10"] = DrawStub; // Высота и медиана
+            _dictionary["1.1.11"] = DrawStub; // Биссектриса из вершины
+            _dictionary["1.1.12"] = DrawStub; // Биссектриса из вершины
+            // 1.2 "четырехугольники"
+            _dictionary["1.2.1"] = DrawStub; // Высоты в треугольнике
+            _dictionary["1.2.2"] = DrawStub; // Биссектрисы в треугольнике
+            _dictionary["1.2.3"] = DrawStub; // Параллелограмм (углы)
+            _dictionary["1.2.4"] = DrawStub; // Параллелограмм (углы)
+            _dictionary["1.2.5"] = DrawStub; // Ромб
+            // 1.3 Площадь и Теорема Пифагора
+            _dictionary["1.3.1"] = DrawStub; // Параллелограмм с высотами
+            _dictionary["1.3.2"] = DrawStub; // Параллелограмм с точкой F
+            _dictionary["1.3.3"] = DrawStub; // Параллелограмм с точкой F
+            _dictionary["1.3.4"] = DrawStub; // Треугольник с высотами
+            _dictionary["1.3.5"] = DrawStub; // Равнобедренный треугольник
+            _dictionary["1.3.6"] = DrawStub; // Равносторонний треугольник с высотой
+            // 1.4 Подобные треугольники
+            _dictionary["1.4.1"] = DrawStub; // Средняя линия
+            _dictionary["1.4.2"] = DrawStub; // Средняя линия
+            _dictionary["1.4.3"] = DrawStub; // Средняя линия
+            _dictionary["1.4.4"] = DrawStub; // Трапеция с диагональю и ср. линией
+            // 1.5 Синус, косинус, тангенс
+            _dictionary["1.5.1"] = DrawStub; // Равнобедренный
+            _dictionary["1.5.2"] = DrawStub; // Прямоугольный
+            _dictionary["1.5.3"] = DrawStub; // Прямоугольный
+            _dictionary["1.5.4"] = DrawStub; // Прямоугольный
+            _dictionary["1.5.5"] = DrawStub; // Прямоугольный
+            _dictionary["1.5.6"] = DrawStub; // Прямоугольный
+            _dictionary["1.5.7"] = DrawStub; // Равнобедренный с высотой
+            _dictionary["1.5.8"] = DrawStub; // Равнобедренный с высотой к боковой стороне
+            _dictionary["1.5.9"] = DrawStub; // Равнобедренный с высотой к боковой стороне
+            _dictionary["1.5.10"] = DrawStub; // Равнобедренный с высотой к боковой стороне
+            // 1.6 Вписанные и центральные углы
+            _dictionary["1.6.1"] = DrawStub; // Окружность, центральный и вписанный
+            _dictionary["1.6.2"] = DrawStub; // Окружность, центральный и вписанный
+            _dictionary["1.6.3"] = DrawStub; // Окружность, диаметры
+            _dictionary["1.6.4"] = DrawStub; // Окружность, диаметры
+            _dictionary["1.6.5"] = DrawStub; // Окружность, дуга
+            _dictionary["1.6.6"] = DrawStub; // Окружность, три точки
+            _dictionary["1.6.7"] = DrawStub; // Окружность, касательная
+            _dictionary["1.6.8"] = DrawStub; // Окружность, касательная
+            _dictionary["1.6.9"] = DrawStub; // Окружность, касательная и секущая
+            _dictionary["1.6.10"] = DrawStub; // Окружность, две касательные
+            _dictionary["1.6.11"] = DrawStub; // Окружность, вписанный угол
+            // 1.7 Вписанная окружность
+            _dictionary["1.7.1"] = DrawStub; // Четырехугольник с вписанной окружностью
+            _dictionary["1.7.2"] = DrawStub; // Четырехугольник с вписанной окружностью
+            _dictionary["1.7.3"] = DrawStub; // Четырехугольник с вписанной окружностью
+            _dictionary["1.7.4"] = DrawStub; // Прямоугольная трапеция с окружностью
+            _dictionary["1.7.5"] = DrawStub; // Трапеция с окружностью
+            // 1.8 Описанная окружность
+            _dictionary["1.8.1"] = DrawStub; // Четырехугольник в окружности
+            _dictionary["1.8.2"] = DrawStub; // Четырехугольник в окружности
+            _dictionary["1.8.3"] = DrawStub; // Четырехугольник в окружности
+            _dictionary["1.8.4"] = DrawStub; // Четырехугольник в окружности
+            _dictionary["1.8.5"] = DrawStub; // Четырехугольник в окружности
+            _dictionary["1.8.6"] = DrawStub; // Четырехугольник в окружности
+            // 1.9 Расширенная теорема синусов
+            _dictionary["1.9.1"] = DrawStub; // Треугольник с описанной окружностью
+
+
+            // ============================================================
+            // Блок 3. Стереометрия          
+            // 3.1 Параллелепипед
+            _dictionary["3.1.1"] = DrawStub;
+            _dictionary["3.1.2"] = DrawStub;
+            _dictionary["3.1.3"] = DrawStub;
+            _dictionary["3.1.4"] = DrawStub;
+            _dictionary["3.1.5"] = DrawStub;
+            _dictionary["3.1.6"] = DrawStub;
+            _dictionary["3.1.7"] = DrawStub;
+            _dictionary["3.1.8"] = DrawStub;
+            _dictionary["3.1.9"] = DrawStub;
+            _dictionary["3.1.10"] = DrawStub;
+            _dictionary["3.1.11"] = DrawStub;
+            _dictionary["3.1.12"] = DrawStub;
+            // 3.2 Призма
+            _dictionary["3.2.1"] = DrawStub;
+            _dictionary["3.2.2"] = DrawStub;
+            _dictionary["3.2.3"] = DrawStub;
+            _dictionary["3.2.4"] = DrawStub;
+            _dictionary["3.2.5"] = DrawStub;
+            _dictionary["3.2.6"] = DrawStub;
+            _dictionary["3.2.7"] = DrawStub;
+            _dictionary["3.2.8"] = DrawStub;
+            _dictionary["3.2.9"] = DrawStub;
+            _dictionary["3.2.10"] = DrawStub;
+            // 3.3 Пирамида
+            _dictionary["3.3.1"] = DrawStub;
+            _dictionary["3.3.2"] = DrawStub;
+            _dictionary["3.3.3"] = DrawStub;
+            _dictionary["3.3.4"] = DrawStub;
+            _dictionary["3.3.5"] = DrawStub;
+            _dictionary["3.3.6"] = DrawStub;
+            _dictionary["3.3.7"] = DrawStub;
+            _dictionary["3.3.8"] = DrawStub;
+            _dictionary["3.3.9"] = DrawStub;
+            _dictionary["3.3.10"] = DrawStub;
+            _dictionary["3.3.11"] = DrawStub;
+            _dictionary["3.3.12"] = DrawStub;
+            // 3.4 Конус
+            _dictionary["3.4.1"] = DrawStub;
+            _dictionary["3.4.2"] = DrawStub;
+            _dictionary["3.4.3"] = DrawStub;
+            _dictionary["3.4.4"] = DrawStub;
+            _dictionary["3.4.5"] = DrawStub;
+            _dictionary["3.4.6"] = DrawStub;
+            _dictionary["3.4.7"] = DrawStub;
+            _dictionary["3.4.8"] = DrawStub;
+            _dictionary["3.4.9"] = DrawStub;
+            _dictionary["3.4.10"] = DrawStub;
+            _dictionary["3.4.11"] = DrawStub;
+            _dictionary["3.4.12"] = DrawStub;
+            // 3.5 Цилиндр
+            _dictionary["3.5.1"] = DrawStub;
+            _dictionary["3.5.2"] = DrawStub;
+            _dictionary["3.5.3"] = DrawStub;
+            _dictionary["3.5.4"] = DrawStub;
+            _dictionary["3.5.5"] = DrawStub;
+            _dictionary["3.5.6"] = DrawStub;
+            _dictionary["3.5.7"] = DrawStub;
+            _dictionary["3.5.8"] = DrawStub;
+            // 3.6 Шар
+            _dictionary["3.6.1"] = DrawStub;
+            _dictionary["3.6.2"] = DrawStub;
+            _dictionary["3.6.3"] = DrawStub;
+            _dictionary["3.6.4"] = DrawStub;
+            // 3.7 Вписанный и описанный цилиндр
+            _dictionary["3.7.1"] = DrawStub;
+            _dictionary["3.7.2"] = DrawStub;
+            _dictionary["3.7.3"] = DrawStub;
+            _dictionary["3.7.4"] = DrawStub;
+            _dictionary["3.7.5"] = DrawStub;
+            _dictionary["3.7.6"] = DrawStub;
+            _dictionary["3.7.7"] = DrawStub;
+            _dictionary["3.7.8"] = DrawStub;
+            // 3.8 Вписанная и описанная сфера
+            _dictionary["3.8.1"] = DrawStub;
+            _dictionary["3.8.2"] = DrawStub;
+            _dictionary["3.8.3"] = DrawStub;
+            _dictionary["3.8.4"] = DrawStub;
+            _dictionary["3.8.5"] = DrawStub;
+            _dictionary["3.8.6"] = DrawStub;
+            _dictionary["3.8.7"] = DrawStub;
+            _dictionary["3.8.8"] = DrawStub;
+            _dictionary["3.8.9"] = DrawStub;
+            _dictionary["3.8.10"] = DrawStub;
+            _dictionary["3.8.11"] = DrawStub;
+        }
+        /// <summary>
+        /// Вызывает нужный метод рисования для указанного ID.
+        /// </summary>
+        public void DrawImage(SKCanvas canvas, string taskId, float left, float top, float right, float bottom)
+        {
+            // Ищем точное совпадение по ID в словаре
+            if (_dictionary.TryGetValue(taskId, out DrawAction drawAction)) drawAction(canvas, left, top, right, bottom); // Если нашли — рисуем специфичный для этой задачи рисунок
+            else DrawStub(canvas, left, top, right, bottom); // Если задачи нет в словаре — рисуем заглушку 
+        }
+        /// <summary>
+        /// Метод-заглушка для ещё не реализованных задач.
+        /// Нарисует серую рамку с крестом внутри
+        /// </summary>
+        private void DrawStub(SKCanvas canvas, float left, float top, float right, float bottom)
+        {
+            using var paint = new SKPaint { Color = SKColors.LightGray, Style = SKPaintStyle.Stroke, StrokeWidth = 1 };
+            canvas.DrawRect(left, top, right - left, bottom - top, paint);
+            canvas.DrawLine(left, top, right, bottom, paint);
+            canvas.DrawLine(right, top, left, bottom, paint);
+        }
+
+
+        // =========================================================
+        // Ниже будут все приватные методы отрисовки конкретных задач.
+        // Типа таких:
+        private void DrawTask_x_y_z(SKCanvas canvas, float left, float top, float right, float bottom)
+        {
+            // Пример реализации.
+            using var helper = new TriangleHelper();
+            SKPoint[]? pts = helper.Pryamougolny(canvas, left, top, right, bottom);
+            if (pts != null)
+            {
+                helper.DrawMedian(canvas, pts, "M");
+                helper.DrawBisector(canvas, pts, "D");
+            }
+        }   
+        private void DrawTask_xx_y_z(SKCanvas canvas, float left, float top, float right, float bottom)
+        {
+            using var helper = new FourAngleHelper();
+            SKPoint[]? pts = helper.Parallelogram(canvas, left, top, right, bottom);
+            if (pts != null)
+            {
+                // Высоты из вершины B (индекс 1) на стороны AD (3) и CD (2)
+                helper.Draw_two_heights_for_parallelogram(canvas, pts, vertexIndex: 1, sideStartIndex: 3);
+                helper.Draw_two_heights_for_parallelogram(canvas, pts, vertexIndex: 1, sideStartIndex: 2);
+            }
+        }   
+        private void DrawTask_xxx_y_z(SKCanvas canvas, float left, float top, float right, float bottom)
+        {
+            using var helper = new TriangleHelper();
+            SKPoint[]? pts = helper.Ostrougolny(canvas, left, top, right, bottom);
+            if (pts != null)
+            {
+                // Средняя линия параллельна стороне AB (индекс 2)
+                helper.DrawMidline(canvas, pts, parallelSideIndex: 2, "D", "E");
+            }
+        }        
+    }
+}
