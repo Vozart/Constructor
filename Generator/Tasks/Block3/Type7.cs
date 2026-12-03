@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Text;
 using Core.Content;
 using Core;
@@ -73,21 +74,19 @@ namespace Generator.Tasks.Block3
         {
             public void GenerateData(TaskData td)
             {
-                var rnd = RandomProvider.Random;
-                // Радиус описанной окружности = половина гипотенузы. 
-                // Для объёма цилиндра V = π * (c/2)^2 * h.
-                // Подбираем пифагоровы тройки для целого c.
-                (string a, string b, string h, string v)[] variants = {
-                    ("6", "8", "4", "100π"),
-                    ("8", "15", "4", "289π"),
-                    ("20", "21", "4", "841π"),
-                    ("9", "12", "4", "225π"),
-                    ("5", "12", "4", "169π")
-                };
+                // При h = k/π объём π*r²*h равен k*(a²+b²)/4.
+                (int a, int b, int heightNumerator)[] variants =
+                [
+                    (10, 9, 2),
+                    (1, 8, 6),
+                    (20, 21, 4),
+                    (7, 24, 8),
+                ];
 
-                var (ka, kb, kh, kv) = variants[rnd.Next(variants.Length)];
-                td.InputData = new[] { ka, kb, kh };
-                td.Answer = new[] { kv };
+                var (a, b, heightNumerator) = variants[RandomProvider.Random.Next(variants.Length)];
+                decimal volume = heightNumerator * (a * a + b * b) / 4m;
+                td.InputData = [a.ToString(), b.ToString(), $"{heightNumerator}/π"];
+                td.Answer = [volume.ToString(CultureInfo.InvariantCulture)];
             }
         }
 

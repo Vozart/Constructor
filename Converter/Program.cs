@@ -13,6 +13,7 @@ namespace Converter
     internal class Program
     {
         private const string PolyhedronExamplesPdf = "ski_polyhedra.pdf";
+        private const string CircleExamplesPdf = "ski_circles.pdf";
 
         public enum LineType { Median, Bisector, Height }
         static void Main(string[] args)
@@ -27,7 +28,10 @@ namespace Converter
             //AnglesMarkersTester();
             //AnglesBetweenLinesTester();
             //BoxDiagonalsTester();
-            PolyhedronTester();
+            //PolyhedronTester();
+            //CircleAnglesTester();
+            //CirclePolygonsTester();
+            CircleIllustrationsTester();
 
             string[] filesToOpen = new[]
             {
@@ -41,7 +45,10 @@ namespace Converter
         //    "ski_angles_markers.pdf",
         //    "ski_angles_between_lines.pdf",
             //"ski_box_diagonals.pdf",
-            PolyhedronExamplesPdf
+            //PolyhedronExamplesPdf,
+            //"ski_circle_angles.pdf",
+            //"ski_circle_polygons.pdf",
+            CircleExamplesPdf
     };
             foreach (var file in filesToOpen) Process.Start(new ProcessStartInfo(file) { UseShellExecute = true });
         }
@@ -1017,6 +1024,80 @@ namespace Converter
                 document.Close();
             }
         }
+        private static readonly (string Id, string[] Input)[] CircleAnglesExamples =
+        [
+            ("1.6.1", ["35"]),
+            ("1.6.2", ["60"]),
+            ("1.6.3", ["110"]),
+            ("1.6.4", ["35"]),
+            ("1.6.5", ["2/3"]),
+            ("1.6.6", ["110", "120"]),
+            ("1.6.7", ["35"]),
+            ("1.6.8", ["50"]),
+            ("1.6.9", ["40"]),
+            ("1.6.10", ["100"]),
+            ("1.6.11", ["54", "138"]),
+        ];
+
+        private static readonly (string Id, string[] Input)[] CirclePolygonsExamples =
+        [
+            ("1.7.1", ["12", "13", "11"]),
+            ("1.7.2", ["8", "15"]),
+            ("1.7.3", ["54", "12"]),
+            ("1.7.4", ["50", "15"]),
+            ("1.7.5", ["8", "13"]),
+            ("1.8.1", ["32", "47"]),
+            ("1.8.2", ["96", "40"]),
+            ("1.8.3", ["105", "46"]),
+            ("1.8.4", ["72"]),
+            ("1.8.5", ["84", "119"]),
+            ("1.8.6", ["105", "133"]),
+            ("1.9.1", ["12√3", "60"]),
+        ];
+
+        public static void CircleIllustrationsTester() =>
+            DrawCircleExamples(CircleExamplesPdf, [.. CircleAnglesExamples, .. CirclePolygonsExamples]);
+
+        public static void CircleAnglesTester() => DrawCircleExamples("ski_circle_angles.pdf", CircleAnglesExamples);
+
+        public static void CirclePolygonsTester() => DrawCircleExamples("ski_circle_polygons.pdf", CirclePolygonsExamples);
+
+        private static void DrawCircleExamples(string path, (string Id, string[] Input)[] examples)
+        {
+            const float pageWidth = 842;
+            const float pageHeight = 595;
+            const float margin = 28;
+            const float gap = 20;
+            const int columns = 2;
+            const int rows = 2;
+            const int perPage = columns * rows;
+            const float cellWidth = (pageWidth - 2 * margin - gap) / columns;
+            const float cellHeight = (pageHeight - 2 * margin - gap) / rows;
+
+            using var document = SKDocument.CreatePdf(path);
+            using var font = new SKFont { Size = 14 };
+            using var paint = new SKPaint { Color = SKColors.Black, IsAntialias = true };
+
+            for (int start = 0; start < examples.Length; start += perPage)
+            {
+                var canvas = document.BeginPage(pageWidth, pageHeight);
+                canvas.Clear(SKColors.White);
+                int count = Math.Min(perPage, examples.Length - start);
+                for (int cell = 0; cell < count; cell++)
+                {
+                    var (id, input) = examples[start + cell];
+                    float left = margin + cell % columns * (cellWidth + gap);
+                    float top = margin + cell / columns * (cellHeight + gap);
+                    canvas.DrawText(id, left, top + 14, font, paint);
+                    var area = new SKRect(left, top + 17, left + cellWidth, top + cellHeight);
+                    CircleIllustration.Draw(canvas, area, new TaskData { ID = id, InputData = input });
+                }
+                document.EndPage();
+            }
+
+            document.Close();
+        }
+
         public static void PolyhedronTester()
         {
             (string Id, string Title)[] tasks =

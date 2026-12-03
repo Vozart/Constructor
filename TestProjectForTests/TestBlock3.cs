@@ -1,11 +1,13 @@
 using Core;
 using Core.Content;
+using Generator;
 using Generator.Tasks.Block3;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Numerics;
 using System.Text.RegularExpressions;
 
 namespace TestProjectForTests3
@@ -53,6 +55,26 @@ namespace TestProjectForTests3
         {
             Assert.AreEqual(expectedCount, td.InputData.Length,
                 $"{taskName}: ожидалось {expectedCount} входных параметров, получено {td.InputData.Length}.");
+        }
+
+        public static IEnumerable<(double[] Input, double Answer)> GeneratePositiveNumericSamples(
+            string taskId, int inputCount)
+        {
+            for (int i = 0; i < 32; i++)
+            {
+                var task = TaskRegistry.Generate(taskId);
+                AssertInputCount(task, inputCount, taskId);
+                Assert.AreEqual(1, task.Answer.Length, $"{taskId}: ожидался один ответ.");
+                AssertValidAnswer(task.Answer[0]);
+
+                double[] input = task.InputData.Select(Parser.ParseSqrt).ToArray();
+                double answer = Parser.ParseSqrt(task.Answer[0]);
+                Assert.IsTrue(input.All(value => double.IsFinite(value) && value > 0),
+                    $"{taskId}: ожидались положительные конечные входные значения.");
+                Assert.IsTrue(double.IsFinite(answer) && answer > 0,
+                    $"{taskId}: ожидался положительный конечный ответ.");
+                yield return (input, answer);
+            }
         }
 
         /// <summary>
@@ -150,10 +172,29 @@ namespace TestProjectForTests3
         {
             var td = new TaskData();
             new Type1.Task5().GenerateData(td);
-            TaskAssert.AssertInputCount(td, 0, "3.1.5");
+            TaskAssert.AssertInputCount(td, 2, "3.1.5");
             TaskAssert.AssertValidAnswer(td.Answer[0]);
-            // В кубе для BC1 и A1B угол всегда 60°
-            Assert.AreEqual("60", td.Answer[0], "3.1.5: угол между BC1 и A1B в кубе всегда 60°.");
+            string condition = TaskInfo.GetInfo("3.1.5", td.InputData).Single();
+            StringAssert.Contains(condition, $"между прямыми {td.InputData[0]} и {td.InputData[1]}");
+            StringAssert.Contains(TaskInfo.GetInfo("3.1.5", []).Single(), "между прямыми BC₁ и A₁B");
+
+            Vector3 first = Direction(td.InputData[0]);
+            Vector3 second = Direction(td.InputData[1]);
+            double cosine = Math.Abs(Vector3.Dot(first, second)) / (first.Length() * second.Length());
+            int angle = (int)Math.Round(Math.Acos(cosine) * 180 / Math.PI);
+            Assert.AreEqual(angle, int.Parse(td.Answer[0], CultureInfo.InvariantCulture));
+
+            static Vector3 Direction(string line)
+            {
+                var names = Regex.Matches(line, "[A-D]₁?");
+                Assert.AreEqual(2, names.Count);
+                return Vertex(names[1].Value) - Vertex(names[0].Value);
+            }
+
+            static Vector3 Vertex(string name) => new(
+                name[0] is 'B' or 'C' ? 1 : 0,
+                name[0] is 'C' or 'D' ? 1 : 0,
+                name.Length == 2 ? 1 : 0);
         }
 
         [TestMethod]
@@ -237,16 +278,21 @@ namespace TestProjectForTests3
         {
             var td = new TaskData();
             new Type1.Task9().GenerateData(td);
-            TaskAssert.AssertInputCount(td, 3, "3.1.9");
+            TaskAssert.AssertInputCount(td, 4, "3.1.9");
             TaskAssert.AssertNoPlaceholders(td, "3.1.9");
             TaskAssert.AssertValidAnswer(td.Answer[0]);
-            // V = a*b*c/2
-            int a = int.Parse(td.InputData[0]);
-            int b = int.Parse(td.InputData[1]);
-            int c = int.Parse(td.InputData[2]);
-            int expectedV = a * b * c / 2;
-            Assert.AreEqual(expectedV.ToString(), td.Answer[0],
-                $"3.1.9: для {a}x{b}x{c} ожидался объём {expectedV}.");
+            StringAssert.Contains(TaskInfo.GetInfo("3.1.9", td.InputData).Single(), td.InputData[3]);
+            StringAssert.Contains(TaskInfo.GetInfo("3.1.9", ["8", "5", "4"]).Single(), "A, B, C, A₁, B₁, C₁");
+
+            int boxVolume = int.Parse(td.InputData[0]) * int.Parse(td.InputData[1]) * int.Parse(td.InputData[2]);
+            int divisor = td.InputData[3].Split(',').Length switch
+            {
+                6 => 2,
+                5 => 3,
+                4 => 6,
+                _ => throw new InvalidOperationException("Некорректный список вершин.")
+            };
+            Assert.AreEqual(boxVolume, divisor * int.Parse(td.Answer[0], CultureInfo.InvariantCulture));
         }
 
         [TestMethod]
@@ -285,9 +331,9 @@ namespace TestProjectForTests3
             TaskAssert.AssertValidAnswer(td.Answer[0]);
             int s = int.Parse(td.InputData[0]);
             int h = int.Parse(td.InputData[1]);
-            int expectedV = s * h / 2;
-            Assert.AreEqual(expectedV.ToString(), td.Answer[0],
-                $"3.1.12: для S={s}, h={h} ожидался объём {expectedV}.");
+            int volume = int.Parse(td.Answer[0], CultureInfo.InvariantCulture);
+            Assert.AreEqual(s * h, 3 * volume,
+                $"3.1.12: при S={s}, h={h} объём {volume} должен составлять треть объёма призмы.");
         }
     }
 
@@ -885,6 +931,45 @@ namespace TestProjectForTests3
     }
 
     [TestClass]
+    public sealed class TestBlock3Type6
+    {
+        [TestMethod]
+        public void Task1_SurfaceAreaIsFourTimesCentralSection()
+        {
+            foreach (var (input, answer) in TaskAssert.GeneratePositiveNumericSamples("3.6.1", 1))
+                Assert.AreEqual(4 * input[0], answer, "3.6.1: площадь сферы равна четырём площадям большого круга.");
+        }
+
+        [TestMethod]
+        public void Task2_CombinedSphereHasSumOfSurfaceAreas()
+        {
+            foreach (var (input, answer) in TaskAssert.GeneratePositiveNumericSamples("3.6.2", 2))
+                Assert.AreEqual(input[0] * input[0] + input[1] * input[1], answer * answer,
+                    "3.6.2: квадрат искомого радиуса равен сумме квадратов данных радиусов.");
+        }
+
+        [TestMethod]
+        public void Task3_SurfaceAreaRatioIsSquareOfRadiusRatio()
+        {
+            foreach (var (input, answer) in TaskAssert.GeneratePositiveNumericSamples("3.6.3", 1))
+            {
+                Assert.IsTrue(input[0] > 1, "3.6.3: первый радиус должен быть больше второго.");
+                Assert.AreEqual(input[0] * input[0], answer, "3.6.3: площади относятся как квадраты радиусов.");
+            }
+        }
+
+        [TestMethod]
+        public void Task4_VolumeRatioIsCubeOfRadiusRatio()
+        {
+            foreach (var (input, answer) in TaskAssert.GeneratePositiveNumericSamples("3.6.4", 1))
+            {
+                Assert.IsTrue(input[0] > 1, "3.6.4: первый радиус должен быть больше второго.");
+                Assert.AreEqual(input[0] * input[0] * input[0], answer, "3.6.4: объёмы относятся как кубы радиусов.");
+            }
+        }
+    }
+
+    [TestClass]
     public sealed class TestBlock3Type7
     {
         [TestMethod]
@@ -946,10 +1031,13 @@ namespace TestProjectForTests3
             TaskAssert.AssertInputCount(td, 3, "3.7.4");
             TaskAssert.AssertValidAnswer(td.Answer[0]);
 
-            // a, b - катеты, h - высота.
-            // V = π * (c/2)^2 * h
-            // В исправленном коде ответ содержит π, поэтому мы просто проверяем, что он с π
-            Assert.IsTrue(td.Answer[0].Contains("π"), "3.7.4: ответ должен содержать π.");
+            var height = Regex.Match(td.InputData[2], @"^(\d+)/π$");
+            Assert.IsTrue(height.Success, "Высота должна быть задана дробью со знаменателем π.");
+            int a = int.Parse(td.InputData[0], CultureInfo.InvariantCulture);
+            int b = int.Parse(td.InputData[1], CultureInfo.InvariantCulture);
+            int numerator = int.Parse(height.Groups[1].Value, CultureInfo.InvariantCulture);
+            decimal volume = decimal.Parse(td.Answer[0], CultureInfo.InvariantCulture);
+            Assert.AreEqual((decimal)(numerator * (a * a + b * b)), 4 * volume);
         }
 
         [TestMethod]
@@ -1006,6 +1094,106 @@ namespace TestProjectForTests3
             Assert.IsTrue(m.Success);
             int k = int.Parse(m.Groups[1].Value);
             Assert.AreEqual(k.ToString(), td.Answer[0]);
+        }
+    }
+
+    [TestClass]
+    public sealed class TestBlock1Type8
+    {
+        [TestMethod]
+        public void Task1_ValidData_And_Answer()
+        {
+            var task = new Type8.Task1();
+            for (int i = 0; i < 32; i++)
+            {
+                var td = new TaskData();
+                task.GenerateData(td);
+                TaskAssert.AssertInputCount(td, 1, "3.8.1");
+                TaskAssert.AssertValidAnswer(td.Answer[0]);
+
+                int edge = int.Parse(td.InputData[0], CultureInfo.InvariantCulture);
+                decimal volumeDividedByPi = decimal.Parse(td.Answer[0], CultureInfo.InvariantCulture);
+                Assert.AreEqual((decimal)(edge * edge * edge), 6 * volumeDividedByPi,
+                    $"3.8.1: при ребре {edge} значение V/π должно равняться a³/6.");
+            }
+        }
+
+        [TestMethod]
+        public void Task2_CubeEdgeEqualsSphereDiameter()
+        {
+            foreach (var (input, answer) in TaskAssert.GeneratePositiveNumericSamples("3.8.2", 1))
+                Assert.AreEqual(2 * input[0], Math.Cbrt(answer), 1e-9,
+                    "3.8.2: ребро описанного куба равно диаметру сферы.");
+        }
+
+        [TestMethod]
+        public void Task3_BoxEdgesEqualSphereDiameter()
+        {
+            foreach (var (input, answer) in TaskAssert.GeneratePositiveNumericSamples("3.8.3", 1))
+                Assert.AreEqual(2 * input[0], Math.Cbrt(answer), 1e-9,
+                    "3.8.3: каждое ребро описанного параллелепипеда равно диаметру сферы.");
+        }
+
+        [TestMethod]
+        public void Task4_CylinderSurfaceHasCorrectRatioToSphereSurface()
+        {
+            foreach (var (input, answer) in TaskAssert.GeneratePositiveNumericSamples("3.8.4", 1))
+                Assert.AreEqual(3 * input[0], 2 * answer,
+                    "3.8.4: полная поверхность цилиндра равна 3/2 площади сферы.");
+        }
+
+        [TestMethod]
+        public void Task5_SphereSurfaceHasCorrectRatioToCylinderSurface()
+        {
+            foreach (var (input, answer) in TaskAssert.GeneratePositiveNumericSamples("3.8.5", 1))
+                Assert.AreEqual(2 * input[0], 3 * answer,
+                    "3.8.5: площадь сферы равна 2/3 полной поверхности цилиндра.");
+        }
+
+        [TestMethod]
+        public void Task6_CylinderVolumeHasCorrectRatioToBallVolume()
+        {
+            foreach (var (input, answer) in TaskAssert.GeneratePositiveNumericSamples("3.8.6", 1))
+                Assert.AreEqual(3 * input[0], 2 * answer,
+                    "3.8.6: объём описанного цилиндра равен 3/2 объёма шара.");
+        }
+
+        [TestMethod]
+        public void Task7_BallVolumeHasCorrectRatioToCylinderVolume()
+        {
+            foreach (var (input, answer) in TaskAssert.GeneratePositiveNumericSamples("3.8.7", 1))
+                Assert.AreEqual(2 * input[0], 3 * answer,
+                    "3.8.7: объём вписанного шара равен 2/3 объёма цилиндра.");
+        }
+
+        [TestMethod]
+        public void Task8_ConeSlantHeightFollowsPythagoras()
+        {
+            foreach (var (input, answer) in TaskAssert.GeneratePositiveNumericSamples("3.8.8", 1))
+                Assert.AreEqual(input[0] * Math.Sqrt(2), answer, 1e-9,
+                    "3.8.8: высота конуса и радиус основания равны радиусу сферы.");
+        }
+
+        [TestMethod]
+        public void Task9_SphereRadiusFollowsPythagoras()
+        {
+            foreach (var (input, answer) in TaskAssert.GeneratePositiveNumericSamples("3.8.9", 1))
+                Assert.AreEqual(input[0], answer * Math.Sqrt(2), 1e-9,
+                    "3.8.9: образующая равна радиусу сферы, умноженному на корень из двух.");
+        }
+
+        [TestMethod]
+        public void Task10_BallVolumeIsFourTimesConeVolume()
+        {
+            foreach (var (input, answer) in TaskAssert.GeneratePositiveNumericSamples("3.8.10", 1))
+                Assert.AreEqual(4 * input[0], answer, "3.8.10: объём шара равен четырём объёмам конуса.");
+        }
+
+        [TestMethod]
+        public void Task11_ConeVolumeIsQuarterOfBallVolume()
+        {
+            foreach (var (input, answer) in TaskAssert.GeneratePositiveNumericSamples("3.8.11", 1))
+                Assert.AreEqual(input[0], 4 * answer, "3.8.11: объём конуса равен четверти объёма шара.");
         }
     }
 }

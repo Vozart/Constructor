@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Text;
 using Core.Content;
 using Core;
@@ -31,10 +32,10 @@ namespace Generator.Tasks.Block3
                 var rnd = RandomProvider.Random;
                 int a = rnd.Next(1, 7) * 3;
 
-                double v = a * a * a / 6;
+                decimal v = a * a * a / 6m;
 
                 td.InputData = new[] { a.ToString() };
-                td.Answer = new[] { v.ToString() };
+                td.Answer = new[] { v.ToString(CultureInfo.InvariantCulture) };
             }
         }
         /// <summary>

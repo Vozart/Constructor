@@ -106,17 +106,30 @@ namespace Generator.Tasks.Block3
         }
 
         /// <summary>
-        /// Задача 3.1.5: В кубе найти угол между скрещивающимися прямыми.
+        /// Задача 3.1.5: В кубе найти угол между указанными прямыми.
         /// </summary>
         [TaskId("3.1.5")]
         public class Task5 : ITask
         {
             public void GenerateData(TaskData td)
             {
-                // В кубе угол между прямыми BC1 и A1B всегда равен 60 градусам.
-                // Мы не генерируем случайные числа, так как геометрия фиксирована.
-                td.InputData = new string[0];
-                td.Answer = new[] { "60" };
+                (string first, string second, int angle)[] variants =
+                [
+                    ("BC₁", "A₁B₁", 90),
+                    ("CD₁", "AD", 90),
+                    ("AC", "BB₁", 90),
+                    ("CB₁", "C₁D₁", 90),
+                    ("CB₁", "AD", 45),
+                    ("AB₁", "CD", 45),
+                    ("BD", "A₁D₁", 45),
+                    ("BA₁", "D₁C₁", 45),
+                    ("CD₁", "BC₁", 60),
+                    ("AC", "BC₁", 60),
+                ];
+
+                var (first, second, angle) = variants[RandomProvider.Random.Next(variants.Length)];
+                td.InputData = [first, second];
+                td.Answer = [angle.ToString(CultureInfo.InvariantCulture)];
             }
         }
 
@@ -178,22 +191,30 @@ namespace Generator.Tasks.Block3
         {
             public void GenerateData(TaskData td)
             {
-                var rnd = RandomProvider.Random;
-                // В шаблоне: вершины A, B, C, A1, B1, C1. 
-                // Это прямая треугольная призма, отсеченная от параллелепипеда.
-                // Её объём = (1/2) * V_пар-да = 0.5 * a * b * c.
-                // Чтобы ответ был целым, произведение a*b*c должно быть чётным.
+                // Треугольная призма, четырёхугольная пирамида и тетраэдр
+                // занимают соответственно 1/2, 1/3 и 1/6 параллелепипеда.
+                (int ab, int bc, int height, string vertices, int divisor)[] variants =
+                [
+                    (8, 5, 4, "A, B, C, A₁, B₁, C₁", 2),
+                    (7, 6, 5, "A, B, C, A₁, B₁, C₁", 2),
+                    (6, 5, 4, "A, B, C, D, A₁, B₁", 2),
+                    (5, 4, 3, "A, B, C, D, A₁, B₁", 2),
+                    (3, 4, 5, "A, D₁, A₁, B, C₁, B₁", 2),
+                    (4, 3, 8, "A, D₁, A₁, B, C₁, B₁", 2),
+                    (4, 7, 3, "A, B, C, D, B₁", 3),
+                    (9, 3, 8, "A, B, C, D, B₁", 3),
+                    (3, 6, 5, "A, B, C, D, A₁", 3),
+                    (7, 8, 3, "A, B, C, D, A₁", 3),
+                    (9, 7, 6, "A, B, C, B₁", 6),
+                    (7, 6, 5, "A, B, C, B₁", 6),
+                    (6, 5, 4, "A, B, C, B₁", 6),
+                    (9, 6, 5, "A, B, C, B₁", 6),
+                ];
 
-                (int a, int b, int c)[] variants = {
-                    (8, 5, 4), (7, 6, 5), (6, 5, 4), (5, 4, 3),
-                    (3, 6, 5), (4, 7, 8), (5, 8, 9), (9, 7, 6)
-                };
-
-                var (a, b, c) = variants[rnd.Next(variants.Length)];
-                int v = a * b * c / 2;
-
-                td.InputData = new[] { a.ToString(), b.ToString(), c.ToString() };
-                td.Answer = new[] { v.ToString() };
+                var (ab, bc, height, vertices, divisor) = variants[RandomProvider.Random.Next(variants.Length)];
+                int volume = ab * bc * height / divisor;
+                td.InputData = [ab.ToString(), bc.ToString(), height.ToString(), vertices];
+                td.Answer = [volume.ToString(CultureInfo.InvariantCulture)];
             }
         }
 
@@ -255,17 +276,17 @@ namespace Generator.Tasks.Block3
             public void GenerateData(TaskData td)
             {
                 var rnd = RandomProvider.Random;
-                // Многогранник A,B,C,A1,B1 — это половина призмы (отсеченная диагональю).
-                // V = (1/2) * S_осн * h.
-                // Чтобы ответ был целым, S_осн * h должно быть чётным.
+                // Над треугольником ABC высоты при вершинах равны h, h и 0.
+                // Его площадь равна s/2, средняя высота равна 2h/3, поэтому V = s*h/3.
+                // Подбираем размеры так, чтобы произведение s*h делилось на 3.
 
                 (int s, int h)[] variants = {
-                    (6, 7), (3, 10), (5, 9), (8, 4), (4, 6),
-                    (12, 5), (7, 8), (9, 6), (10, 3), (2, 15)
+                    (6, 7), (3, 10), (5, 9), (8, 6), (4, 6),
+                    (12, 5), (7, 9), (9, 6), (10, 3), (2, 15)
                 };
 
                 var (s, h) = variants[rnd.Next(variants.Length)];
-                int v = (s * h) / 2;
+                int v = s * h / 3;
 
                 td.InputData = new[] { s.ToString(), h.ToString() };
                 td.Answer = new[] { v.ToString() };
