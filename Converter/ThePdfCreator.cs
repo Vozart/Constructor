@@ -124,7 +124,7 @@ namespace Converter.Pdf
             DrawTextWithWrap(canvas, fullText, textLeft, textStartY, textLeft + textWidth, textFont, paint);
         }
         /// <summary>
-        /// Рисует текст с автоматическим переносом строк и возвращает новую Y-координату.
+        /// Рисует текст с автоматическим переносом строк.
         /// </summary>
         private void DrawTextWithWrap(SKCanvas canvas, string text, float startX, float startY, float maxWidth, SKFont font, SKPaint paint)
         {

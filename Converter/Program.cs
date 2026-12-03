@@ -32,6 +32,7 @@ namespace Converter
             //CircleAnglesTester();
             //CirclePolygonsTester();
             CircleIllustrationsTester();
+            CircleHelperTester();
 
             string[] filesToOpen = new[]
             {
@@ -48,9 +49,83 @@ namespace Converter
             //PolyhedronExamplesPdf,
             //"ski_circle_angles.pdf",
             //"ski_circle_polygons.pdf",
-            CircleExamplesPdf
+            CircleExamplesPdf,
+            "ski_circles_test.pdf"
     };
             foreach (var file in filesToOpen) Process.Start(new ProcessStartInfo(file) { UseShellExecute = true });
+        }
+        public static void CircleHelperTester()
+        {
+            // размер страницы A4 в пунктах
+            const float pageWidth = 595;
+            const float pageHeight = 842;
+            // отступы от краёв страницы и промежуток между ячейками
+            const float margin = 50;
+            const float gap = 50;
+            // границы полезной площади
+            float areaLeft = margin;
+            float areaTop = margin;
+            float areaRight = pageWidth - margin;
+            float areaBottom = pageHeight - margin;
+            // ширина и высота одной ячейки (2 столбца, 2 строки)
+            float cellW = (areaRight - areaLeft - gap) / 2f;
+            float cellH = (areaBottom - areaTop - gap) / 2f;
+            // левые и правые границы столбцов
+            float col1Left = areaLeft;
+            float col1Right = col1Left + cellW;
+            float col2Left = col1Right + gap;
+            float col2Right = areaRight;
+            // верхние и нижние границы строк
+            float row1Top = areaTop;
+            float row1Bottom = row1Top + cellH;
+            float row2Top = row1Bottom + gap;
+            float row2Bottom = areaBottom;
+
+            using (var document = SKDocument.CreatePdf("ski_circles_test.pdf"))
+            {
+                using (var canvas = document.BeginPage(pageWidth, pageHeight))
+                {
+                    canvas.Clear(SKColors.White);
+
+                    using (var helper = new CircleHelper())
+                    {
+                        //1. Просто окружность с центром
+                        {
+                            helper.DrawCircle(canvas, col1Left, row1Top, col1Right, row1Bottom, out SKPoint center, out float radius);
+                        }
+                        // 2. Центральный угол (радиусы к двум точкам)
+                        {
+                            // Уменьшаем круг, чтобы подписи не вылезали
+                            helper.DrawCircle(canvas, col2Left, row1Top, col2Right, row1Bottom, out SKPoint center, out float radius, scale: 0.8f);
+                            helper.DrawCentralnyUgol(canvas, center, radius, ugol_start: 30f, ugol_end: 140f, label1: "A", label2: "B");
+                        }
+                        // 3. Вписанный угол
+                        {
+                            helper.DrawCircle(canvas, col1Left, row2Top, col1Right, row2Bottom, out SKPoint center, out float radius, scale: 0.8f);
+                            
+                            // Вершина внизу (270°), смотрит на верх (90°) и вправо (0°)
+                            helper.DrawVpisannyUgol(canvas, center, radius, 
+                                vertexAngle: 270f, 
+                                targetAngle1: 90f, 
+                                targetAngle2: 0f, 
+                                vertexLabel: "C", 
+                                label1: "A", 
+                                label2: "B");
+                        }
+                        // 4. Касательная и секущая
+                        {
+                            helper.DrawCircle(canvas, col2Left, row2Top, col2Right, row2Bottom,out SKPoint center, out float radius, scale: 0.8f);
+                            // Угол 0f (точка A справа), длина касательной = 0.8 * radius (чтобы точка C была не слишком далеко)
+                            helper.DrawTouchAndSlashFromPointC(canvas, center, radius, 
+                                angleA: 0f, 
+                                lengthC: radius * 0.8f, 
+                                labelA: "A", labelB: "B", labelC: "C");
+                        }
+                    }
+                    document.EndPage();
+                }
+                document.Close();
+            }
         }
         /// <summary>
         /// Отдельный тест только для меток углов: маленькие треугольники всех видов,
