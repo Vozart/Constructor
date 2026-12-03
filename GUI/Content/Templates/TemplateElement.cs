@@ -5,7 +5,8 @@ namespace GUI.Content.Templates;
 
 public class TemplateElement : ContentView
 {
-	public event EventHandler? ButtonClicked;
+	public event EventHandler ButtonClicked;
+	public event EventHandler OnChanged;
 	public event EventHandler<bool>? OnSwapButtonClicked;
 	private Label status = new Label { Text = "\u26A0" };
 	private Label title = new Label();
@@ -22,6 +23,13 @@ public class TemplateElement : ContentView
 				new ColumnDefinition { Width = GridLength.Star }
 			}
 	};
+
+	public Editor countEditor = new Editor()
+		{
+			Text = "1",
+			Keyboard = Keyboard.Numeric,
+			MaxLength=3
+		};
 
 	private Grid gridControl = new Grid
 	{
@@ -58,6 +66,7 @@ public class TemplateElement : ContentView
 
 		var dropBox = new Picker();
 		dropBox.SelectedIndexChanged += OnSelectChanged;
+		dropBox.SelectedIndexChanged += (sender, e) => OnChanged?.Invoke(this, EventArgs.Empty);
 
 		foreach (var i in TaskInfo.GetKeys())
 			dropBox.Items.Add(i);
@@ -79,7 +88,6 @@ public class TemplateElement : ContentView
 
 		grid.Add(gridControl, 2, 1);
 
-
 		gridTitle.Add(title, 1, 0);
 
 		grid.Add(gridTitle, 1, 0);
@@ -87,13 +95,9 @@ public class TemplateElement : ContentView
 		grid.Add(info, 1, 1);
 
 
-		var countButton = new Editor()
-		{
-			Text = "1",
-			Keyboard = Keyboard.Numeric
-		};
-
-		grid.Add(countButton, 0, 2);
+		
+		countEditor.TextChanged += (sender, e) => OnChanged?.Invoke(this, EventArgs.Empty);
+		grid.Add(countEditor, 0, 2);
 
 		Content = grid;
 	}
@@ -156,5 +160,7 @@ public class TemplateElement : ContentView
 			}
 			info.Text = "";
 		}
+
+		OnChanged.Invoke(this, EventArgs.Empty);
 	}
 }

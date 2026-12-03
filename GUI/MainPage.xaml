@@ -12,16 +12,16 @@
             <VerticalStackLayout
                 Grid.Row="0">
                 <Label
-                    Padding="5,5"
                     Text="Сводка по варианту:"
                     FontAttributes="Bold"/>
-                <TableView Intent="Menu">
-                    <TableRoot>
-                        <TableSection>
-                            <TextCell Text="Вариант пуст!"/>
-                        </TableSection>
-                    </TableRoot>
-                </TableView>
+                <Border
+                    VerticalOptions="Start">
+                    <Grid
+                        x:Name="GridVariant"
+                        ColumnDefinitions="*,Auto"
+                        RowDefinitions="Auto">
+                    </Grid>
+                </Border>
             </VerticalStackLayout>
             <Button Grid.Row="1"
                     Text="СОХРАНИТЬ"
@@ -54,7 +54,9 @@
                         Grid.Row="2"
                         Orientation="Vertical"
                         VerticalScrollBarVisibility="Always">
-                <ContentView x:Name="TabContentHost"/>
+                <ContentView x:Name="TabContentHost"
+                             HorizontalOptions="Fill"
+                             VerticalOptions="Start"/>
             </ScrollView>
 
         </Grid>

@@ -2,13 +2,13 @@ namespace GUI.Content.Templates;
 
 public class Template : ContentView
 {
-    public event EventHandler? ScrollToBottomRequested;
-    public event EventHandler? OnChanged;
+    public event EventHandler ScrollToBottomRequested;
+    public event EventHandler OnChanged;
     public string name { get; set; } = string.Empty;
     public VerticalStackLayout _stack = new()
     {
         HorizontalOptions = LayoutOptions.Fill,
-        VerticalOptions = LayoutOptions.Fill
+        VerticalOptions = LayoutOptions.Start
     };
     public Grid grid = new Grid
     {
@@ -29,8 +29,12 @@ public class Template : ContentView
         Padding = new Thickness(20)
     };
 
+    public View? LastAddedView { get; private set; }
+
     public Template()
     {
+        HorizontalOptions = LayoutOptions.Fill;
+        VerticalOptions = LayoutOptions.Start;
         Content = _stack;
 
         var checkGrid = new Grid
@@ -46,8 +50,8 @@ public class Template : ContentView
                 }
         };
 
-        checkGrid.Add(new CheckBox { HorizontalOptions=LayoutOptions.Start, VerticalOptions=LayoutOptions.Center}, 0, 0);
-        checkGrid.Add(new Label { Text = "Перемешать?", HorizontalOptions=LayoutOptions.Start, VerticalOptions=LayoutOptions.Center}, 1, 0);
+        checkGrid.Add(new CheckBox { HorizontalOptions = LayoutOptions.Start, VerticalOptions = LayoutOptions.Center }, 0, 0);
+        checkGrid.Add(new Label { Text = "Перемешать?", HorizontalOptions = LayoutOptions.Start, VerticalOptions = LayoutOptions.Center }, 1, 0);
         grid.Add(checkGrid, 0, 0);
 
         AddElement(grid);
@@ -58,8 +62,15 @@ public class Template : ContentView
         AddElement(button);
     }
 
-    public string[] GetVariantsId() => _stack.Children.OfType<TemplateElement>().Select(x => x.GetTaskId()).ToArray();
-
+    public string[] GetVariantsId() => _stack.Children
+    .OfType<Border>()
+    .Select(x => x.Content)
+    .OfType<TemplateElement>()
+    .SelectMany(te =>
+    {
+        return Enumerable.Range(0, int.Parse(te.countEditor.Text)).Select(_ => te.GetTaskId());
+    })
+    .ToArray();
     private void OnDeleteButtonClicke(object sender, EventArgs e)
     {
         RemoveElement((IView)sender);
@@ -130,10 +141,21 @@ public class Template : ContentView
         var element = new TemplateElement();
         element.ButtonClicked += OnDeleteButtonClicke;
         element.OnSwapButtonClicked += SwapElement;
+        element.OnChanged += OnTemplateElementChanged;
 
-        _stack.Children.Insert(index, new Border { Content = element });
-        _stack.Children.Insert(index + 1, new Border { Content = newButton });
+        var elementBorder = new Border { Content = element };
+        var buttonBorder = new Border { Content = newButton };
 
+        _stack.Children.Insert(index, elementBorder);
+        _stack.Children.Insert(index + 1, buttonBorder);
+
+        LastAddedView = buttonBorder;
         ScrollToBottomRequested?.Invoke(this, EventArgs.Empty);
     }
+
+    private void OnTemplateElementChanged(object sender, EventArgs e)
+    {
+        OnChanged.Invoke(this, EventArgs.Empty);
+    }
+
 }

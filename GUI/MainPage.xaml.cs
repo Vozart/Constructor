@@ -2,14 +2,13 @@
 using CommunityToolkit.Maui.Extensions;
 using GUI.Content.Templates;
 using CommunityToolkit.Maui.Storage;
-using System.Text;
 using GUI.Content;
 using CommunityToolkit.Maui.Alerts;
 using System.Text.Json;
 using Core;
-using System.Reflection;
 using Generator;
 using System.Collections.Concurrent;
+using Converter.Pdf;
 
 namespace GUI;
 
@@ -19,7 +18,7 @@ public partial class MainPage : ContentPage
     private Button? _addButton;
     private ITasksGenerator _generator;
     private IPDFMaker _converter;
-private string[] _variantsId;
+    private string[] _variantsId;
     private int _index;
 
     public MainPage()
@@ -27,6 +26,7 @@ private string[] _variantsId;
         InitializeComponent();
 
         _generator = new TaskRegistry.AutoGenerator();
+        _converter = new ThePdfCreator();
 
         AddTemplate(new DefaultTemplate());
 
@@ -115,26 +115,43 @@ private string[] _variantsId;
         template.ScrollToBottomRequested -= OnTemplateScrollRequested;
         template.ScrollToBottomRequested += OnTemplateScrollRequested;
         template.OnChanged -= UpdateTasks;
+        template.OnChanged += UpdateTasks;
 
-        foreach (Button btn in TabTemplates.Children.OfType<Button>()) btn.ClearValue(Button.BackgroundColorProperty);
+        foreach (Button btn in TabTemplates.Children.OfType<Button>())
+            btn.ClearValue(Button.BackgroundColorProperty);
 
-        var active = TabTemplates.Children
-            .OfType<Button>()
-            .FirstOrDefault(b => b.Text == template.name);
+        var active = TabTemplates.Children.OfType<Button>().FirstOrDefault(b => b.Text == template.name);
 
         if (active != null)
             active.BackgroundColor = Colors.LightGray;
+
+        UpdateTasks(template, EventArgs.Empty);
     }
 
-    private async void OnTemplateScrollRequested(object? sender, EventArgs view)
+    private async void OnTemplateScrollRequested(object? sender, EventArgs e)
     {
-        await Task.Yield();
-        await TemplateScroll.ScrollToAsync(0, TemplateScroll.ContentSize.Height, true);
+        if (sender is not Template t || t.LastAddedView is null) return;
+
+        await WaitForLayoutAsync(t._stack);
+        await Task.Delay(10);
+
+        await TemplateScroll.ScrollToAsync(t.LastAddedView, ScrollToPosition.End, true);
+    }
+    private static Task WaitForLayoutAsync(VisualElement el)
+    {
+        var tcs = new TaskCompletionSource();
+        void handler(object? s, EventArgs e)
+        {
+            el.SizeChanged -= handler;
+            tcs.TrySetResult();
+        }
+        el.SizeChanged += handler;
+        return tcs.Task;
     }
 
     private async void OnPrintButtonClicked(object sender, EventArgs e)
     {
-        await DisplayAlertAsync("Ошибка", "Успех!", "Отмена");
+        await SavePDFFileAsync();
     }
 
     private async Task<bool> RequestStoragePermissionsAsync()
@@ -154,7 +171,7 @@ private string[] _variantsId;
 #endif
     }
 
-    public async Task SaveFileExampleAsync(IPDFMaker converter, CancellationToken cancellationToken = default)
+    public async Task SavePDFFileAsync()
     {
         if (!await RequestStoragePermissionsAsync())
         {
@@ -162,28 +179,24 @@ private string[] _variantsId;
             return;
         }
 
-        using var stream = new MemoryStream(converter.GeneratePDF(_generator.GenerateData(_variantsId)));
+        using var stream = new MemoryStream(_converter.GeneratePDF(_generator.GenerateData(_variantsId)));
 
         try
         {
-            var result = await FileSaver.Default.SaveAsync("Вариант.pdf", stream, cancellationToken);
+            var result = await FileSaver.Default.SaveAsync("Вариант.pdf", stream);
 
-            if (result.IsSuccessful)
+            if (!result.IsSuccessful)
             {
-                await Toast.Make($"Файл сохранен: {result.FilePath}").Show(cancellationToken);
-            }
-            else
-            {
-                await Toast.Make($"Ошибка сохранения: {result.Exception?.Message}").Show(cancellationToken);
+                await DisplayAlertAsync("Ошибка", "Что-то пошло не так", "Закрыть");
             }
         }
         catch (Exception ex)
         {
-            await Toast.Make($"Непредвиденная ошибка: {ex.Message}").Show(cancellationToken);
+            await DisplayAlertAsync("Ошибка", "Что-то пошло не так", "Закрыть");
         }
     }
 
-    private void UpdateTasks(object? sender, EventArgs view)
+    private async void UpdateTasks(object? sender, EventArgs view)
     {
         if (sender is not Template)
         {
@@ -197,7 +210,21 @@ private string[] _variantsId;
         var counts = new ConcurrentDictionary<string, int>();
         foreach (var i in _variantsId)
             counts.AddOrUpdate(i, 1, (key, oldValue) => oldValue + 1);
-        
-        int count = counts.GetOrAdd("apple", 0) + 1;
+
+        GridVariant.Clear();
+        int all = 0;
+
+        foreach (var i in counts)
+        {
+            GridVariant.AddRowDefinition(new RowDefinition());
+            GridVariant.Add(new Label() { Text = i.Key }, 0, GridVariant.RowDefinitions.Count - 1);
+            GridVariant.Add(new Label() { Text = i.Value.ToString() }, 1, GridVariant.RowDefinitions.Count - 1);
+            all += i.Value;
+        }
+
+        GridVariant.AddRowDefinition(new RowDefinition());
+        GridVariant.Add(new Label() { Text = "Всего задач:" }, 0, GridVariant.RowDefinitions.Count - 1);
+        GridVariant.Add(new Label() { Text = all.ToString() }, 1, GridVariant.RowDefinitions.Count - 1);
+
     }
 }
