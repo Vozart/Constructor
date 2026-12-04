@@ -33,7 +33,7 @@ namespace Converter.Pdf
             using (var document = SKDocument.CreatePdf(bufer))
             {
                 ThePdfOutOfLimitLogic limit_logic = new ThePdfOutOfLimitLogic(document, width_of_page, heigh_of_page, margin);
-
+                int taskNumber = 1; // нумерация задач
                 // Отрисовка задач из массива
                 foreach (var task in tds)
                 {
@@ -55,8 +55,8 @@ namespace Converter.Pdf
                     if (limit_logic.IsPageFull(blockHeight)) limit_logic.StartNewPage();
 
                     // Отрисовка задачи
-                    DrawTaskBlock(limit_logic.Canvas, task, full_text_of_task, limit_logic.Y, width_to_draw, width_to_text);
-                    
+                    DrawTaskBlock(limit_logic.Canvas, task, full_text_of_task, limit_logic.Y, width_to_draw, width_to_text, taskNumber);
+                    taskNumber ++;
                     // Сдвигаем Y вниз для следующей задачи
                     limit_logic.Y += blockHeight;
                 }
@@ -108,7 +108,7 @@ namespace Converter.Pdf
         /// <param name="startY"></param>
         /// <param name="drawingWidth"></param>
         /// <param name="textWidth"></param>
-        private void DrawTaskBlock(SKCanvas canvas, TaskData task, string fullText, float startY, float drawingWidth, float textWidth)
+        private void DrawTaskBlock(SKCanvas canvas, TaskData task, string fullText, float startY, float drawingWidth, float textWidth, int taskNumber)
         {
             using var headerFont = new SKFont { Size = HeaderSize, Typeface = SKTypeface.FromFamilyName("Arial", SKFontStyle.Bold) };
             using var textFont = new SKFont { Size = TextSize, Typeface = SKTypeface.FromFamilyName("Arial") };
@@ -119,7 +119,7 @@ namespace Converter.Pdf
             float textLeft = margin + drawingWidth + 20; 
 
             _pdf_picture_dictionaty.DrawImage(canvas, task.ID, drawLeft, drawTop, drawLeft + drawingWidth, drawTop + drawingWidth);
-            canvas.DrawText($"Задача {task.ID}", textLeft, drawTop + HeaderSize, headerFont, paint);
+            canvas.DrawText($"Задача №{taskNumber}", textLeft, drawTop + HeaderSize, headerFont, paint);
             float textStartY = drawTop + HeaderSize + 10; 
             DrawTextWithWrap(canvas, fullText, textLeft, textStartY, textLeft + textWidth, textFont, paint);
         }
