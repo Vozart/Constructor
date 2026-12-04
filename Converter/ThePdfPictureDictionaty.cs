@@ -24,18 +24,18 @@ namespace Converter.Pdf
             // ============================================================
             // Блок 1. Планиметрия
             // 1.1 Углы треугольников
-            _dictionary["1.1.1"] = DrawTask_x_y_z;         // пример, изменить позже
-            _dictionary["1.1.2"] = DrawTask_xx_y_z;        // пример, изменить позже
-            _dictionary["1.1.3"] = DrawTask_xxx_y_z;       // пример, изменить позже
-            _dictionary["1.1.4"] = DrawStub; // Внешний угол
-            _dictionary["1.1.5"] = DrawStub; // Медиана в прямоугольном
-            _dictionary["1.1.6"] = DrawStub; // Биссектриса и медиана
-            _dictionary["1.1.7"] = DrawStub; // Биссектриса и медиана
-            _dictionary["1.1.8"] = DrawStub; // Высота и биссектриса
-            _dictionary["1.1.9"] = DrawStub; // Высота и биссектриса
-            _dictionary["1.1.10"] = DrawStub; // Высота и медиана
-            _dictionary["1.1.11"] = DrawStub; // Биссектриса из вершины
-            _dictionary["1.1.12"] = DrawStub; // Биссектриса из вершины
+            _dictionary["1.1.1"] = DrawTask_1_1_1_and_2;    //правильно
+            _dictionary["1.1.2"] = DrawTask_1_1_1_and_2;    //правильно
+            _dictionary["1.1.3"] = DrawTask_1_1_3_and_4;    //правильно
+            _dictionary["1.1.4"] = DrawTask_1_1_3_and_4;    //правильно
+            _dictionary["1.1.5"] = DrawTask_1_1_5;          //правильно
+            _dictionary["1.1.6"] = DrawTask_1_1_6_and_7;    //правильно
+            _dictionary["1.1.7"] = DrawTask_1_1_6_and_7;    //правильно
+            _dictionary["1.1.8"] = DrawTask_1_1_8_and_9;    //правильно
+            _dictionary["1.1.9"] = DrawTask_1_1_8_and_9;    //правильно
+            _dictionary["1.1.10"] = DrawTask_1_1_10;        //правильно
+            _dictionary["1.1.11"] = DrawTask_1_1_11_and_12; //правильно
+            _dictionary["1.1.12"] = DrawTask_1_1_11_and_12; //правильно
             // 1.2 "четырехугольники"
             _dictionary["1.2.1"] = DrawStub; // Высоты в треугольнике
             _dictionary["1.2.2"] = DrawStub; // Биссектрисы в треугольнике
@@ -192,8 +192,7 @@ namespace Converter.Pdf
             else DrawStub(canvas, left, top, right, bottom); // Если задачи нет в словаре — рисуем заглушку 
         }
         /// <summary>
-        /// Метод-заглушка для ещё не реализованных задач.
-        /// Нарисует серую рамку с крестом внутри
+        /// Метод-заглушка для ещё не реализованных задач. Нарисует серую рамку с крестом внутри.
         /// </summary>
         private void DrawStub(SKCanvas canvas, float left, float top, float right, float bottom)
         {
@@ -202,42 +201,54 @@ namespace Converter.Pdf
             canvas.DrawLine(left, top, right, bottom, paint);
             canvas.DrawLine(right, top, left, bottom, paint);
         }
-
-
         // =========================================================
-        // Ниже будут все приватные методы отрисовки конкретных задач.
-        // Типа таких:
-        private void DrawTask_x_y_z(SKCanvas canvas, float left, float top, float right, float bottom)
-        {
-            // Пример реализации.
-            using var helper = new TriangleHelper();
-            SKPoint[]? pts = helper.Pryamougolny(canvas, left, top, right, bottom);
-            if (pts != null)
-            {
-                helper.DrawMedian(canvas, pts, "M");
-                helper.DrawBisector(canvas, pts, "D");
-            }
-        }   
-        private void DrawTask_xx_y_z(SKCanvas canvas, float left, float top, float right, float bottom)
-        {
-            using var helper = new FourAngleHelper();
-            SKPoint[]? pts = helper.Parallelogram(canvas, left, top, right, bottom);
-            if (pts != null)
-            {
-                // Высоты из вершины B (индекс 1) на стороны AD (3) и CD (2)
-                helper.Draw_two_heights_for_parallelogram(canvas, pts, vertexIndex: 1, sideStartIndex: 3);
-                helper.Draw_two_heights_for_parallelogram(canvas, pts, vertexIndex: 1, sideStartIndex: 2);
-            }
-        }   
-        private void DrawTask_xxx_y_z(SKCanvas canvas, float left, float top, float right, float bottom)
+        // Методы отрисовки конкретных задач.
+        private void DrawTask_1_1_1_and_2(SKCanvas canvas, float left, float top, float right, float bottom)     
         {
             using var helper = new TriangleHelper();
-            SKPoint[]? pts = helper.Ostrougolny(canvas, left, top, right, bottom);
-            if (pts != null)
-            {
-                // Средняя линия параллельна стороне AB (индекс 2)
-                helper.DrawMidline(canvas, pts, parallelSideIndex: 2, "D", "E");
-            }
-        }        
+            helper.RavnobedrennyWithExternalAngle(canvas, left, top, right, bottom, false);
+        }  
+        private void DrawTask_1_1_3_and_4(SKCanvas canvas, float left, float top, float right, float bottom)     
+        {
+            using var helper = new TriangleHelper();
+            helper.RavnobedrennyWithExternalAngle(canvas, left, top, right, bottom, true);
+        } 
+        private void DrawTask_1_1_5(SKCanvas canvas, float left, float top, float right, float bottom)     
+        {
+            using var helper = new TriangleHelper();
+            SKPoint[] pt = helper.Pryamougolny(canvas, left, top, right, bottom);
+            SKPoint[] from_C_orientation = { pt[2], pt[0], pt[1] };
+            helper.DrawMedian(canvas, from_C_orientation, "D");
+        } 
+        private void DrawTask_1_1_6_and_7(SKCanvas canvas, float left, float top, float right, float bottom)     
+        {
+            using var helper = new TriangleHelper();
+            SKPoint[] pt = helper.Pryamougolny(canvas, left, top, right, bottom);
+            SKPoint[] from_C_orientation = { pt[2], pt[0], pt[1] };
+            helper.DrawBisector(canvas, from_C_orientation, "D");
+            helper.DrawMedian(canvas, from_C_orientation, "M");
+        }
+        private void DrawTask_1_1_8_and_9(SKCanvas canvas, float left, float top, float right, float bottom)     
+        {
+            using var helper = new TriangleHelper();
+            SKPoint[] pt = helper.Pryamougolny(canvas, left, top, right, bottom);
+            SKPoint[] from_C_orientation = { pt[2], pt[0], pt[1] };
+            helper.DrawBisector(canvas, from_C_orientation, "D");
+            helper.DrawHeight(canvas, from_C_orientation, "H");
+        }
+        private void DrawTask_1_1_10(SKCanvas canvas, float left, float top, float right, float bottom)     
+        {
+            using var helper = new TriangleHelper();
+            SKPoint[] pt = helper.Pryamougolny(canvas, left, top, right, bottom);
+            SKPoint[] from_C_orientation = { pt[2], pt[0], pt[1] };
+            helper.DrawMedian(canvas, from_C_orientation, "M");
+            helper.DrawHeight(canvas, from_C_orientation, "H");
+        }
+        private void DrawTask_1_1_11_and_12(SKCanvas canvas, float left, float top, float right, float bottom)     
+        {
+            using var helper = new TriangleHelper();
+            SKPoint[] pt = helper.Ostrougolny(canvas, left, top, right, bottom);
+            helper.DrawBisector(canvas, pt, "D");
+        }
     }
 }

@@ -31,7 +31,7 @@ namespace Converter
             return new[] { A, B, C };
         }
         /// <summary>
-        /// Прямоугольный треугольник с прямым углом в вершине B (снизу справа), гипотенуза AC слева — идёт от верхнего угла A к нижнему левому C.
+        /// Прямоугольный треугольник с прямым углом в вершине C (снизу слева). Вершина A — верхний левый угол (острый), B — нижний правый угол (острый).
         /// </summary>
         public SKPoint[]? Pryamougolny(SKCanvas canvas, float left, float top, float right, float bottom)
         {
@@ -81,13 +81,18 @@ namespace Converter
         /// Равнобедренный треугольник (AC = BC) с внешним углом при основании (при вершине B).
         /// Рисует треугольник, продолжает сторону AB за точку B и подписывает внешний угол.
         /// </summary>
+        /// <param name="canvas"></param>
+        /// <param name="left"></param>
+        /// <param name="top"></param>
+        /// <param name="right"></param>
+        /// <param name="bottom"></param>
+        /// <param name="drawExternalAngle">Нужен ли внешний угол</param>
         public void RavnobedrennyWithExternalAngle(SKCanvas canvas, float left, float top, float right, float bottom, bool drawExternalAngle = true)
         {
             Area area = GetArea(left, top, right, bottom);
             if (!area.IsValid) return;
 
-            // Если нужен внешний угол, сдвигаем треугольник влево, 
-            // чтобы освободить ~30% ширины справа под продолжение стороны.
+            // Если нужен внешний угол, сдвигаем треугольник влево, чтобы освободить примено 30% ширины справа под продолжение стороны.
             float cx;
             if (drawExternalAngle) cx = area.Left + area.W * 0.4f;
             else cx = (area.Left + area.Right) / 2f; // Центрируем, если угол не нужен
@@ -121,7 +126,7 @@ namespace Converter
                     DrawLabelNearPoint(canvas, D, "D", centroid.X, centroid.Y);
                 }
             }
-        }
+        }  
         #endregion
 
         #region Методы высоты, медианы, биссектрисы и средней линии.

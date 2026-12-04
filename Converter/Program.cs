@@ -20,7 +20,7 @@ namespace Converter
         {
             //TriangleHelperTester();
             //TriangleWithSomeoneElseHelperTester();
-            //TriangleTypesAllBonuses();
+            TriangleTypesAllBonuses();
             //TestIntersections();
             //RBWithWneshTester();
             //TestMidlines();
