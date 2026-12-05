@@ -98,17 +98,13 @@ namespace Converter
         public void Draw_two_heights_for_parallelogram(SKCanvas canvas, SKPoint[] quad, int vertexIndex, int sideStartIndex)
         {
             if (quad == null || quad.Length < 4) return;
-
             SKPoint vertex = quad[vertexIndex];
             SKPoint p1 = quad[sideStartIndex];
             SKPoint p2 = quad[(sideStartIndex + 1) % 4];
-
             // Находим основание перпендикуляра (может лежать на продолжении стороны)
             SKPoint foot = ProjectPointOnLine(vertex, p1, p2);
-
             // Рисуем пунктирную линию высоты
             canvas.DrawLine(vertex, foot, _dashPaint);
-
             // Ставим точку в основании высоты
             canvas.DrawCircle(foot, 2.5f, _vertexPaint);
         }

@@ -24,7 +24,7 @@ namespace Converter
             //TestIntersections();
             //RBWithWneshTester();
             //TestMidlines();
-            //FourAngleTester();
+            FourAngleTester();
             //AnglesMarkersTester();
             //AnglesBetweenLinesTester();
             //BoxDiagonalsTester();

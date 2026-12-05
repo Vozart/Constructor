@@ -12,14 +12,19 @@ namespace Converter.Pdf
 {
     public class ThePdfPictureDictionaty
     {
-        // Делегат рисунка задачи
-        public delegate void DrawAction(SKCanvas canvas, float left, float top, float right, float bottom);
-        // Словарь, который сопоставляет ID задачи с методом отрисовки
-        private readonly Dictionary<string, DrawAction> _dictionary;
+        // Делегат рисунка задачи не зависящего от входных значений.
+        public delegate void DrawActionWithoutContext(SKCanvas canvas, float left, float top, float right, float bottom);
+        // Делегат рисунка задачи зависящего от входных значений.
+        public delegate void DrawActionWithContext(SKCanvas canvas, float left, float top, float right, float bottom, int[] ints);
+        // Словарь, который сопоставляет ID задачи с методом отрисовки без контекста
+        private readonly Dictionary<string, DrawActionWithoutContext> _dictionary;
+        // Словарь, который сопоставляет ID задачи с методом отрисовки в контексте
+        private readonly Dictionary<string, DrawActionWithContext> _contextdictionary;
 
         public ThePdfPictureDictionaty()
         {
-            _dictionary = new Dictionary<string, DrawAction>();
+            _dictionary = new Dictionary<string, DrawActionWithoutContext>();
+            //_contextdictionary = new Dictionary<string, DrawActionWithContext>();
 
             // ============================================================
             // Блок 1. Планиметрия
@@ -43,12 +48,12 @@ namespace Converter.Pdf
             _dictionary["1.2.4"] = DrawTask_1_2_3_and_4;    //правильно
             _dictionary["1.2.5"] = DrawTask_1_2_5;          //изменил значения в генераторе
             // 1.3 Площадь и Теорема Пифагора
-            _dictionary["1.3.1"] = DrawStub; // Параллелограмм с высотами
-            _dictionary["1.3.2"] = DrawStub; // Параллелограмм с точкой F
-            _dictionary["1.3.3"] = DrawStub; // Параллелограмм с точкой F
-            _dictionary["1.3.4"] = DrawStub; // Треугольник с высотами
-            _dictionary["1.3.5"] = DrawStub; // Равнобедренный треугольник
-            _dictionary["1.3.6"] = DrawStub; // Равносторонний треугольник с высотой
+            _dictionary["1.3.1"] = DrawTask_1_3_1;          //правильно
+            _dictionary["1.3.2"] = DrawTask_1_3_2_and_3;    //правильно
+            _dictionary["1.3.3"] = DrawTask_1_3_2_and_3;    //правильно
+            _dictionary["1.3.4"] = DrawTask_1_3_4;          //д.б. правильно за счёт знания о механизме генерации
+            _dictionary["1.3.5"] = DrawTask_1_3_5;          //правильно
+            _dictionary["1.3.6"] = DrawTask_1_3_6;          //правильно
             // 1.4 Подобные треугольники
             _dictionary["1.4.1"] = DrawStub; // Средняя линия
             _dictionary["1.4.2"] = DrawStub; // Средняя линия
@@ -188,7 +193,9 @@ namespace Converter.Pdf
         public void DrawImage(SKCanvas canvas, string taskId, float left, float top, float right, float bottom)
         {
             // Ищем точное совпадение по ID в словаре
-            if (_dictionary.TryGetValue(taskId, out DrawAction drawAction)) drawAction(canvas, left, top, right, bottom); // Если нашли — рисуем специфичный для этой задачи рисунок
+            // Если нашли — рисуем специфичный для этой задачи рисунок
+            if (_dictionary.TryGetValue(taskId, out DrawActionWithoutContext drawAction)) drawAction(canvas, left, top, right, bottom); 
+            //if (_contextdictionary.TryGetValue(taskId, out DrawActionWithContext drawcontextAction)) drawcontextAction(canvas, left, top, right, bottom, ints);
             else DrawStub(canvas, left, top, right, bottom); // Если задачи нет в словаре — рисуем заглушку 
         }
         /// <summary>
@@ -290,6 +297,40 @@ namespace Converter.Pdf
             // это диагональ
             canvas.DrawLine(r[1], r[3], helper._strokePaint);
         }
-        
+        private void DrawTask_1_3_1(SKCanvas canvas, float left, float top, float right, float bottom)
+        {
+            using var helper = new FourAngleHelper();
+            SKPoint[] r = helper.Parallelogram(canvas, left, top, right, bottom);
+            helper.Draw_two_heights_for_parallelogram(canvas, r, vertexIndex: 1, sideStartIndex: 3);
+            helper.Draw_two_heights_for_parallelogram(canvas, r, vertexIndex: 1, sideStartIndex: 2);
+        }
+        private void DrawTask_1_3_2_and_3(SKCanvas canvas, float left, float top, float right, float bottom)
+        {
+            using var helper = new FourAngleHelper();
+            SKPoint[] r = helper.Parallelogram(canvas, left, top, right, bottom);
+            helper.Draw_to_midlle_another_side_for_parallelogram(canvas, r, vertexIndex: 0, sideStartIndex: 2, "F");
+        }
+        private void DrawTask_1_3_4(SKCanvas canvas, float left, float top, float right, float bottom)
+        {
+            using var helper = new TriangleHelper();
+            SKPoint[]? pts = helper.Ostrougolny(canvas, left, top, right, bottom);
+            SKPoint A = pts[0], B = pts[1], C = pts[2];
+            SKPoint[] fromA = { A, B, C };
+            helper.DrawHeight(canvas, fromA, "H1");
+            SKPoint[] fromB = { B, A, C };
+            helper.DrawHeight(canvas, fromB, "H2");
+        }
+        private void DrawTask_1_3_5(SKCanvas canvas, float left, float top, float right, float bottom)
+        {
+            using var helper = new TriangleHelper();
+            helper.RavnobedrennyWithExternalAngle(canvas, left, top, right, bottom, false);
+        }
+        private void DrawTask_1_3_6(SKCanvas canvas, float left, float top, float right, float bottom)
+        {
+            using var helper = new TriangleHelper();
+            SKPoint[]? pts = helper.Ravnostoronny(canvas, left, top, right, bottom);
+            SKPoint[] fromC = { pts[2], pts[0], pts[1] };
+            helper.DrawHeight(canvas, fromC, "H");
+        }
     }
 }
