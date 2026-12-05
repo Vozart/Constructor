@@ -114,8 +114,8 @@ public static class Type2
         public void GenerateData(TaskData td)
         {
             var rnd = RandomProvider.Random;
-            // Угол A от 20 до 160, чётный
-            int angleA = rnd.Next(10, 80) * 2;
+            // Угол A от 10 до 88, чётный
+            int angleA = rnd.Next(5, 44) * 2;
 
             td.InputData = new[] { angleA.ToString() };
             td.Answer = new[] { ((180 - angleA) / 2).ToString() };

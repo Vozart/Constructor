@@ -37,11 +37,11 @@ namespace Converter.Pdf
             _dictionary["1.1.11"] = DrawTask_1_1_11_and_12; //правильно
             _dictionary["1.1.12"] = DrawTask_1_1_11_and_12; //правильно
             // 1.2 "четырехугольники"
-            _dictionary["1.2.1"] = DrawStub; // Высоты в треугольнике
-            _dictionary["1.2.2"] = DrawStub; // Биссектрисы в треугольнике
-            _dictionary["1.2.3"] = DrawStub; // Параллелограмм (углы)
-            _dictionary["1.2.4"] = DrawStub; // Параллелограмм (углы)
-            _dictionary["1.2.5"] = DrawStub; // Ромб
+            _dictionary["1.2.1"] = DrawTask_1_2_1;          //правильно
+            _dictionary["1.2.2"] = DrawTask_1_2_2;          //правильно
+            _dictionary["1.2.3"] = DrawTask_1_2_3_and_4;    //правильно
+            _dictionary["1.2.4"] = DrawTask_1_2_3_and_4;    //правильно
+            _dictionary["1.2.5"] = DrawTask_1_2_5;          //изменил значения в генераторе
             // 1.3 Площадь и Теорема Пифагора
             _dictionary["1.3.1"] = DrawStub; // Параллелограмм с высотами
             _dictionary["1.3.2"] = DrawStub; // Параллелограмм с точкой F
@@ -250,5 +250,46 @@ namespace Converter.Pdf
             SKPoint[] pt = helper.Ostrougolny(canvas, left, top, right, bottom);
             helper.DrawBisector(canvas, pt, "D");
         }
+        private void DrawTask_1_2_1(SKCanvas canvas, float left, float top, float right, float bottom)
+        {
+            using var helper = new TriangleHelper();
+            SKPoint[]? pts = helper.Ostrougolny(canvas, left, top, right, bottom);
+            SKPoint A = pts[0], B = pts[1], C = pts[2];
+            SKPoint[] fromB = { B, A, C };
+            helper.DrawHeight(canvas, fromB, "D");
+            SKPoint[] fromC = { C, A, B };
+            helper.DrawHeight(canvas, fromC, "E");
+            SKPoint D = helper.ProjectPointOnLine(B, A, C);
+            SKPoint E = helper.ProjectPointOnLine(C, A, B);
+            SKPoint? O = helper.GetLinesIntersection(B, D, C, E);
+            if (O.HasValue) helper.DrawIntersectionPoint(canvas, O.Value, "O", offsetX: 10f, offsetY: -10f);
+        }
+        private void DrawTask_1_2_2(SKCanvas canvas, float left, float top, float right, float bottom)
+        {
+            using var helper = new TriangleHelper();
+            SKPoint[]? pts = helper.Ostrougolny(canvas, left, top, right, bottom);
+            SKPoint A = pts[0], B = pts[1], C = pts[2];
+            SKPoint[] fromA = { A, B, C };
+            helper.DrawBisector(canvas, fromA, "D");
+            SKPoint[] fromB = { B, A, C };
+            helper.DrawBisector(canvas, fromB, "E");
+            SKPoint D = helper.BisectorIntersection(A, B, C);
+            SKPoint E = helper.BisectorIntersection(B, A, C);
+            SKPoint? O = helper.GetLinesIntersection(A, D, B, E);
+            if (O.HasValue) helper.DrawIntersectionPoint(canvas, O.Value, "O", offsetX: 10f, offsetY: -10f);
+        }
+        private void DrawTask_1_2_3_and_4(SKCanvas canvas, float left, float top, float right, float bottom)
+        {
+            using var helper = new FourAngleHelper();
+            helper.Parallelogram(canvas, left, top, right, bottom);
+        }
+        private void DrawTask_1_2_5(SKCanvas canvas, float left, float top, float right, float bottom)
+        {
+            using var helper = new FourAngleHelper();
+            SKPoint[] r = helper.Rhomb(canvas, left, top, right, bottom);
+            // это диагональ
+            canvas.DrawLine(r[1], r[3], helper._strokePaint);
+        }
+        
     }
 }
