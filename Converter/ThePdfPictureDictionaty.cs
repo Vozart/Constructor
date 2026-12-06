@@ -29,36 +29,36 @@ namespace Converter.Pdf
             // ============================================================
             // Блок 1. Планиметрия
             // 1.1 Углы треугольников
-            _dictionary["1.1.1"] = DrawTask_1_1_1_and_2;    //правильно
-            _dictionary["1.1.2"] = DrawTask_1_1_1_and_2;    //правильно
-            _dictionary["1.1.3"] = DrawTask_1_1_3_and_4;    //правильно
-            _dictionary["1.1.4"] = DrawTask_1_1_3_and_4;    //правильно
-            _dictionary["1.1.5"] = DrawTask_1_1_5;          //правильно
-            _dictionary["1.1.6"] = DrawTask_1_1_6_and_7;    //правильно
-            _dictionary["1.1.7"] = DrawTask_1_1_6_and_7;    //правильно
-            _dictionary["1.1.8"] = DrawTask_1_1_8_and_9;    //правильно
-            _dictionary["1.1.9"] = DrawTask_1_1_8_and_9;    //правильно
-            _dictionary["1.1.10"] = DrawTask_1_1_10;        //правильно
-            _dictionary["1.1.11"] = DrawTask_1_1_11_and_12; //правильно
-            _dictionary["1.1.12"] = DrawTask_1_1_11_and_12; //правильно
+            _dictionary["1.1.1"] = DrawTask_1_1_1_and_2;        //правильно
+            _dictionary["1.1.2"] = DrawTask_1_1_1_and_2;        //правильно
+            _dictionary["1.1.3"] = DrawTask_1_1_3_and_4;        //правильно
+            _dictionary["1.1.4"] = DrawTask_1_1_3_and_4;        //правильно
+            _dictionary["1.1.5"] = DrawTask_1_1_5;              //правильно
+            _dictionary["1.1.6"] = DrawTask_1_1_6_and_7;        //правильно
+            _dictionary["1.1.7"] = DrawTask_1_1_6_and_7;        //правильно
+            _dictionary["1.1.8"] = DrawTask_1_1_8_and_9;        //правильно
+            _dictionary["1.1.9"] = DrawTask_1_1_8_and_9;        //правильно
+            _dictionary["1.1.10"] = DrawTask_1_1_10;            //правильно
+            _dictionary["1.1.11"] = DrawTask_1_1_11_and_12;     //правильно
+            _dictionary["1.1.12"] = DrawTask_1_1_11_and_12;     //правильно
             // 1.2 "четырехугольники"
-            _dictionary["1.2.1"] = DrawTask_1_2_1;          //правильно
-            _dictionary["1.2.2"] = DrawTask_1_2_2;          //правильно
-            _dictionary["1.2.3"] = DrawTask_1_2_3_and_4;    //правильно
-            _dictionary["1.2.4"] = DrawTask_1_2_3_and_4;    //правильно
-            _dictionary["1.2.5"] = DrawTask_1_2_5;          //изменил значения в генераторе
+            _dictionary["1.2.1"] = DrawTask_1_2_1;              //правильно
+            _dictionary["1.2.2"] = DrawTask_1_2_2;              //правильно
+            _dictionary["1.2.3"] = DrawTask_1_2_3_and_4;        //правильно
+            _dictionary["1.2.4"] = DrawTask_1_2_3_and_4;        //правильно
+            _dictionary["1.2.5"] = DrawTask_1_2_5;              //изменил значения в генераторе
             // 1.3 Площадь и Теорема Пифагора
-            _dictionary["1.3.1"] = DrawTask_1_3_1;          //правильно
-            _dictionary["1.3.2"] = DrawTask_1_3_2_and_3;    //правильно
-            _dictionary["1.3.3"] = DrawTask_1_3_2_and_3;    //правильно
-            _dictionary["1.3.4"] = DrawTask_1_3_4;          //д.б. правильно за счёт знания о механизме генерации
-            _dictionary["1.3.5"] = DrawTask_1_3_5;          //правильно
-            _dictionary["1.3.6"] = DrawTask_1_3_6;          //правильно
+            _dictionary["1.3.1"] = DrawTask_1_3_1;              //правильно
+            _dictionary["1.3.2"] = DrawTask_1_3_2_and_3;        //правильно
+            _dictionary["1.3.3"] = DrawTask_1_3_2_and_3;        //правильно
+            _dictionary["1.3.4"] = DrawTask_1_3_4;              //д.б. правильно за счёт знания о механизме генерации
+            _dictionary["1.3.5"] = DrawTask_1_3_5;              //правильно
+            _dictionary["1.3.6"] = DrawTask_1_3_6;              //правильно
             // 1.4 Подобные треугольники
-            _dictionary["1.4.1"] = DrawStub; // Средняя линия
-            _dictionary["1.4.2"] = DrawStub; // Средняя линия
-            _dictionary["1.4.3"] = DrawStub; // Средняя линия
-            _dictionary["1.4.4"] = DrawStub; // Трапеция с диагональю и ср. линией
+            _dictionary["1.4.1"] = DrawTask_1_4_1_and_2_and_3;  //правильно
+            _dictionary["1.4.2"] = DrawTask_1_4_1_and_2_and_3;  //правильно
+            _dictionary["1.4.3"] = DrawTask_1_4_1_and_2_and_3;  //правильно
+            _dictionary["1.4.4"] = DrawTask_1_4_4;              //правильно
             // 1.5 Синус, косинус, тангенс
             _dictionary["1.5.1"] = DrawStub; // Равнобедренный
             _dictionary["1.5.2"] = DrawStub; // Прямоугольный
@@ -331,6 +331,18 @@ namespace Converter.Pdf
             SKPoint[]? pts = helper.Ravnostoronny(canvas, left, top, right, bottom);
             SKPoint[] fromC = { pts[2], pts[0], pts[1] };
             helper.DrawHeight(canvas, fromC, "H");
+        }
+        private void DrawTask_1_4_1_and_2_and_3(SKCanvas canvas, float left, float top, float right, float bottom)     
+        {
+            using var helper = new TriangleHelper();
+            SKPoint[] pt = helper.Ostrougolny(canvas, left, top, right, bottom);
+            helper.DrawBisector(canvas, pt, "D");
+        }
+        private void DrawTask_1_4_4(SKCanvas canvas, float left, float top, float right, float bottom)     
+        {
+            using var helper = new FourAngleHelper();
+            SKPoint[]? pts = helper.Trapezia(canvas, left, top, right, bottom);
+            helper.Draw_diagonal_and_midline_for_trapezia(canvas, pts, 0); // индекс 0 означает диагональ из A:низ-лево в C:верх-право
         }
     }
 }

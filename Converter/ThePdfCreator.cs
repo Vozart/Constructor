@@ -20,6 +20,11 @@ namespace Converter.Pdf
         private const float HeaderSize = 16;
         // Словарь задача-картинка(метод)
         private readonly ThePdfPictureDictionaty _pdf_picture_dictionaty = new ThePdfPictureDictionaty();
+        // Константы для изменения распределения под текст рисуцнок и поля
+        private const float width_to_draw_const = 0.3f; // часть под рисунок от всего
+        private const float otstup_betwen_text_and_picture = 20;
+        private const float dopolnitelny_otstup_betwen_bloks = 20;
+        private const float answer_line_height = 20; // межстрочный интервал на странице с ответами
         /// <summary>
         /// Метод, создающий файл с задачами и страницами ответов.
         /// </summary>
@@ -42,14 +47,14 @@ namespace Converter.Pdf
                     string full_text_of_task = string.Join("\n", TaskInfo.GetInfo(task.ID, task.InputData));
 
                     float width_to_all = width_of_page - 2 * margin;
-                    // хочу попробовать чисто 1/4 ширины под рисунок отдавать
-                    float width_to_draw = width_to_all * 0.25f; 
-                    float width_to_text = width_to_all - width_to_draw - 20; // 20 - это отступ между рисунком и текстом
+                    // тут определяется, сколько ширины под рисунок отдавать
+                    float width_to_draw = width_to_all * width_to_draw_const; 
+                    float width_to_text = width_to_all - width_to_draw - otstup_betwen_text_and_picture;
 
                     float textHeight = TextHeightCalculating(full_text_of_task, width_to_text);
                     float drawingHeight = width_to_draw; // Рисунок квадратный                    
-                    // Высота всего блока задачи (плюс отступ снизу 20)
-                    float blockHeight = Math.Max(drawingHeight, textHeight) + 20;
+                    // Высота всего блока задачи плюс отступ снизу
+                    float blockHeight = Math.Max(drawingHeight, textHeight) + dopolnitelny_otstup_betwen_bloks;
 
                     // Проверка: влезает ли на текущую страницу
                     if (limit_logic.IsPageFull(blockHeight)) limit_logic.StartNewPage();
@@ -116,7 +121,7 @@ namespace Converter.Pdf
 
             float drawLeft = margin;
             float drawTop = startY;
-            float textLeft = margin + drawingWidth + 20; 
+            float textLeft = margin + drawingWidth + otstup_betwen_text_and_picture; 
 
             _pdf_picture_dictionaty.DrawImage(canvas, task.ID, drawLeft, drawTop, drawLeft + drawingWidth, drawTop + drawingWidth);
             canvas.DrawText($"Задача №{taskNumber}", textLeft, drawTop + HeaderSize, headerFont, paint);
@@ -158,39 +163,28 @@ namespace Converter.Pdf
         /// <param name="tds">Массив задач.</param>
         private void DrawAnswersPage(SKDocument document, TaskData[] tds)
         {
-            const float pageWidth = 595;
-            const float pageHeight = 842;
-            const float margin = 40;
-
-            SKCanvas canvas = document.BeginPage(pageWidth, pageHeight);
+            SKCanvas canvas = document.BeginPage(width_of_page, heigh_of_page);
             canvas.Clear(SKColors.White);
 
-            using var headerFont = new SKFont { Size = 16, Typeface = SKTypeface.FromFamilyName("Arial", SKFontStyle.Bold) };
-            using var textFont = new SKFont { Size = 12, Typeface = SKTypeface.FromFamilyName("Arial") };
+            using var headerFont = new SKFont { Size = HeaderSize, Typeface = SKTypeface.FromFamilyName("Arial", SKFontStyle.Bold) };
+            using var textFont = new SKFont { Size = TextSize, Typeface = SKTypeface.FromFamilyName("Arial") };
             using var paint = new SKPaint { Color = SKColors.Black, IsAntialias = true };
 
-            canvas.DrawText("Ответы", margin, margin + 16, headerFont, paint);
-            
-            float currentY = margin + 40;
-
+            float HeaderToTextOffset = 24f; // отступ от заголовка до текста
+            canvas.DrawText("Ответы", margin, margin + HeaderSize, headerFont, paint);
+            float currentY = margin + HeaderSize + HeaderToTextOffset; // заголовок + его высота + отступ
             foreach (var task in tds)
             {
-                string answerString = $"{task.ID}: {string.Join(", ", task.Answer)}";
-                
-                // Проверяем, влезет ли строка. Если нет, то создаём новую страницу.
-                if (currentY > pageHeight - margin - 20) 
+                string answerString = $"{task.ID}: {string.Join(", ", task.Answer)}";             
+                if (currentY > heigh_of_page - margin - answer_line_height) 
                 {
-                    document.EndPage(); // Закрываем старую
-                    
-                    // Создаем новую и переприсваиваем canvas. 
-                    // Для этого canvas НЕ должен быть объявлен через using!
-                    canvas = document.BeginPage(pageWidth, pageHeight); 
+                    document.EndPage(); 
+                    canvas = document.BeginPage(width_of_page, heigh_of_page); 
                     canvas.Clear(SKColors.White);
-                    currentY = margin + 20; // Сброс Y
+                    currentY = margin + answer_line_height; 
                 }
-
                 canvas.DrawText(answerString, margin, currentY, textFont, paint);
-                currentY += 20;
+                currentY += answer_line_height;
             }
             document.EndPage(); // закрывается последняя страница
         }
