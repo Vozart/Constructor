@@ -70,6 +70,7 @@
                 <ScrollView HeightRequest="200"
                             VerticalScrollBarVisibility="Always">
                     <Editor AutoSize="TextChanges"
+                            IsFocused="{Binding IsEditorFocused, Mode=TwoWay}"
                             HeightRequest="200"></Editor>
 
                 </ScrollView>

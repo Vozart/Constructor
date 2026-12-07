@@ -25,11 +25,11 @@ public class TemplateElement : ContentView
 	};
 
 	public Editor countEditor = new Editor()
-		{
-			Text = "1",
-			Keyboard = Keyboard.Numeric,
-			MaxLength=3
-		};
+	{
+		Text = "1",
+		Keyboard = Keyboard.Numeric,
+		MaxLength = 3
+	};
 
 	private Grid gridControl = new Grid
 	{
@@ -94,12 +94,24 @@ public class TemplateElement : ContentView
 
 		grid.Add(info, 1, 1);
 
-
-		
-		countEditor.TextChanged += (sender, e) => OnChanged?.Invoke(this, EventArgs.Empty);
+		countEditor.TextChanged += CountEditor_TextChanged;
 		grid.Add(countEditor, 0, 2);
 
 		Content = grid;
+	}
+
+	private void CountEditor_TextChanged(object sender, TextChangedEventArgs e)
+	{
+		if (sender is not Editor editor)
+			return;
+
+		if (!e.NewTextValue.All(char.IsDigit) || (e.NewTextValue.Length != 1 && e.NewTextValue.All(x => x == '0')) || (e.NewTextValue.First() == '0' && e.NewTextValue.Any(x => x != '0')))
+		{
+			editor.Text = e.OldTextValue ?? string.Empty;
+			return;
+		}
+
+		OnChanged?.Invoke(this, EventArgs.Empty);
 	}
 
 	public int GetCount()

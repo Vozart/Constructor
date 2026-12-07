@@ -66,7 +66,7 @@ public partial class MainPage : ContentPage
                 var template = JsonSerializer.Deserialize<Template>(File.ReadAllText(result.Path));
                 if (template.name == "" || template.name == null)
                 {
-                    await DisplayAlertAsync("Еррор", "Шаблон повреждён", "ОК");
+                    await DisplayAlertAsync("Ошибка", "Шаблон повреждён", "ОК");
                     return;
                 }
 
@@ -74,19 +74,25 @@ public partial class MainPage : ContentPage
             }
             catch (Exception ex)
             {
-                await DisplayAlertAsync("Еррор", ex.Message, "ОК");
+                await DisplayAlertAsync("Ошибка", "Что-то сломалось!", "ОК");
             }
 
         }
         else if (!result.Confirmed && result.Path != "")
         {
-            if (_tabs.FirstOrDefault(t => t.name == result.Path) is not null)
+            var name = result.Path.Trim();
+            if (name == "")
             {
-                await DisplayAlertAsync("Еррор", "Такой шаблон уже существует", "ОК");
+                await DisplayAlertAsync("Ошибка", "Имя шаблона не может быть пустым!", "ОК");
+                return;
+            }
+            if (_tabs.FirstOrDefault(t => t.name == name) is not null)
+            {
+                await DisplayAlertAsync("Ошибка", "Такой шаблон уже существует", "ОК");
                 return;
             }
 
-            var template = new Template() { name = result.Path };
+            var template = new Template() { name = name };
 
             AddTemplate(template);
         }
@@ -189,7 +195,9 @@ public partial class MainPage : ContentPage
             return;
         }
 
-        using var stream = new MemoryStream(_converter.GeneratePDF(_generator.GenerateData(_variantsId)));
+        using var stream = _tabs[_index].mix.IsChecked
+            ? new MemoryStream(_converter.GeneratePDF(_generator.GenerateData(_variantsId.OrderBy(_ => RandomProvider.Random.Next()).ToArray())))
+            : new MemoryStream(_converter.GeneratePDF(_generator.GenerateData(_variantsId)));
 
         try
         {
@@ -214,7 +222,13 @@ public partial class MainPage : ContentPage
 
         var counts = new ConcurrentDictionary<string, int>();
         foreach (var i in _variantsId)
+        {
+            if (i is null)
+            {
+                break;
+            }
             counts.AddOrUpdate(i, 1, (key, oldValue) => oldValue + 1);
+        }
 
         GridVariant.Clear();
         int all = 0;
