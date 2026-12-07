@@ -68,8 +68,8 @@ namespace Converter.Pdf
             _dictionary["1.5.6"] = DrawTask_1_5_for_2_to_6;         //правильно
             _dictionary["1.5.7"] = DrawTask_1_5_7;                  //правильно
             _dictionary["1.5.8"] = DrawTask_1_5_8;                  //правильно
-            _dictionary["1.5.9"] = DrawTask_1_5_9_and_10;           //правильно
-            _dictionary["1.5.10"] = DrawTask_1_5_9_and_10;          //правильно
+            _dictionary["1.5.9"] = DrawTask_1_5_9;                  //правильно
+            _dictionary["1.5.10"] = DrawTask_1_5_10;                //правильно
             // 1.6 Вписанные и центральные углы
             _dictionary["1.6.1"] = DrawStub; // Окружность, центральный и вписанный
             _dictionary["1.6.2"] = DrawStub; // Окружность, центральный и вписанный
@@ -369,13 +369,18 @@ namespace Converter.Pdf
             SKPoint[] fromA = { pts[0], pts[1], pts[2] };
             helper.DrawHeight(canvas, fromA, "H");
         }
-        private void DrawTask_1_5_9_and_10(SKCanvas canvas, float left, float top, float right, float bottom)
+        private void DrawTask_1_5_9(SKCanvas canvas, float left, float top, float right, float bottom)
+        {
+            using var helper = new TriangleHelper();
+            SKPoint[]? pts = helper.RavnobedrennyWithExternalAngle(canvas, left, top, right, bottom);
+            helper.DrawHeight(canvas, pts, "H");
+        }
+        private void DrawTask_1_5_10(SKCanvas canvas, float left, float top, float right, float bottom)
         {
             using var helper = new TriangleHelper();
             SKPoint[]? pts = helper.RavnobedrennyWithExternalAngle(canvas, left, top, right, bottom);
             SKPoint[] fromB = { pts[1], pts[0], pts[2] };
             helper.DrawHeight(canvas, fromB, "H");
-        }
-        
+        }  
     }
 }
