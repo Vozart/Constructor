@@ -173,9 +173,11 @@ namespace Converter.Pdf
             float HeaderToTextOffset = 24f; // отступ от заголовка до текста
             canvas.DrawText("Ответы", margin, margin + HeaderSize, headerFont, paint);
             float currentY = margin + HeaderSize + HeaderToTextOffset; // заголовок + его высота + отступ
-            foreach (var task in tds)
+            for (int i = 0; i < tds.Length; i++)
             {
-                string answerString = $"{task.ID}: {string.Join(", ", task.Answer)}";             
+                var task = tds[i];
+                int taskNumber = i + 1;
+                string answerString = $"Задача №{taskNumber}: {string.Join(", ", task.Answer)}";             
                 if (currentY > heigh_of_page - margin - answer_line_height) 
                 {
                     document.EndPage(); 
