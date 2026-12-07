@@ -26,7 +26,6 @@
             <Button Grid.Row="1"
                     Text="СОХРАНИТЬ"
                     Clicked="OnPrintButtonClicked"/>
-
         </Grid>
 
         <Grid Grid.Column="1"
@@ -58,7 +57,24 @@
                              HorizontalOptions="Fill"
                              VerticalOptions="Start"/>
             </ScrollView>
-
         </Grid>
+
+        <VerticalStackLayout
+            Padding="30,30"
+            Grid.Column="2">
+            <Label
+                Text="Заметки:"
+                FontAttributes="Bold"/>
+            <Border
+                VerticalOptions="Start">
+                <ScrollView HeightRequest="200"
+                            VerticalScrollBarVisibility="Always">
+                    <Editor AutoSize="TextChanges"
+                            HeightRequest="200"></Editor>
+
+                </ScrollView>
+            </Border>
+        </VerticalStackLayout>
+
     </Grid>
 </ContentPage>

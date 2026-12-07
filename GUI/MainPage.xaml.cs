@@ -151,6 +151,16 @@ public partial class MainPage : ContentPage
 
     private async void OnPrintButtonClicked(object sender, EventArgs e)
     {
+        if (_variantsId.Count() == 0)
+        {
+            await DisplayAlertAsync("Ошибка", "Вариант пуст!", "Закрыть");
+            return;
+        }
+        else if (_variantsId.Any(x => x.Count('.') <= 1))
+        {
+            await DisplayAlertAsync("Ошибка", "В варианте есть невыбранные задачи", "Закрыть");
+            return;
+        }
         await SavePDFFileAsync();
     }
 
@@ -184,11 +194,6 @@ public partial class MainPage : ContentPage
         try
         {
             var result = await FileSaver.Default.SaveAsync("Вариант.pdf", stream);
-
-            if (!result.IsSuccessful)
-            {
-                await DisplayAlertAsync("Ошибка", "Что-то пошло не так", "Закрыть");
-            }
         }
         catch (Exception ex)
         {
@@ -225,6 +230,5 @@ public partial class MainPage : ContentPage
         GridVariant.AddRowDefinition(new RowDefinition());
         GridVariant.Add(new Label() { Text = "Всего задач:" }, 0, GridVariant.RowDefinitions.Count - 1);
         GridVariant.Add(new Label() { Text = all.ToString() }, 1, GridVariant.RowDefinitions.Count - 1);
-
     }
 }
