@@ -192,19 +192,17 @@ namespace Converter.Pdf
         /// </summary>
         public void DrawImage(SKCanvas canvas, string taskId, float left, float top, float right, float bottom)
         {
-            // Ищем точное совпадение по ID в словаре
-            // Если нашли — рисуем специфичный для этой задачи рисунок
-            if (_dictionary.TryGetValue(taskId, out DrawActionWithoutContext drawAction))
+            try
             {
-                try { drawAction(canvas, left, top, right, bottom); }
-                catch (Exception ex)
-                {
-                    Console.WriteLine($"Ошибка при отрисовке задачи: {ex.Message}");
-                    Console.WriteLine("Скорее всего потому что SKPoint[]? имеет значение null.");
-                }
+                if (_dictionary.TryGetValue(taskId, out DrawActionWithoutContext drawAction)) drawAction(canvas, left, top, right, bottom);
+                else DrawStub(canvas, left, top, right, bottom); // Если задачи нет в словаре — рисуем заглушку
             }
-            //if (_contextdictionary.TryGetValue(taskId, out DrawActionWithContext drawcontextAction)) drawcontextAction(canvas, left, top, right, bottom, ints);
-            else DrawStub(canvas, left, top, right, bottom); // Если задачи нет в словаре — рисуем заглушку 
+            catch (Exception ex)
+            {  
+                Console.WriteLine($"Ошибка при отрисовке задачи {taskId}: {ex.Message}");
+                Console.WriteLine("Скорее всего потому что SKPoint[]? имеет значение null.");
+                DrawStub(canvas, left, top, right, bottom); // Если при отрисовке произошла ошибка всё равно рисуем заглушку
+            }
         }
         /// <summary>
         /// Метод-заглушка для ещё не реализованных задач. Нарисует серую рамку с крестом внутри.
