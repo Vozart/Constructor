@@ -87,10 +87,10 @@ namespace Converter
         /// <param name="right"></param>
         /// <param name="bottom"></param>
         /// <param name="drawExternalAngle">Нужен ли внешний угол</param>
-        public void RavnobedrennyWithExternalAngle(SKCanvas canvas, float left, float top, float right, float bottom, bool drawExternalAngle = true)
+        public SKPoint[]? RavnobedrennyWithExternalAngle(SKCanvas canvas, float left, float top, float right, float bottom, bool drawExternalAngle = false)
         {
             Area area = GetArea(left, top, right, bottom);
-            if (!area.IsValid) return;
+            if (!area.IsValid) return null;
 
             // Если нужен внешний угол, сдвигаем треугольник влево, чтобы освободить примено 30% ширины справа под продолжение стороны.
             float cx;
@@ -126,6 +126,7 @@ namespace Converter
                     DrawLabelNearPoint(canvas, D, "D", centroid.X, centroid.Y);
                 }
             }
+            return new[] { A, B, C };
         }  
         #endregion
 

@@ -29,47 +29,47 @@ namespace Converter.Pdf
             // ============================================================
             // Блок 1. Планиметрия
             // 1.1 Углы треугольников
-            _dictionary["1.1.1"] = DrawTask_1_1_1_and_2;        //правильно
-            _dictionary["1.1.2"] = DrawTask_1_1_1_and_2;        //правильно
-            _dictionary["1.1.3"] = DrawTask_1_1_3_and_4;        //правильно
-            _dictionary["1.1.4"] = DrawTask_1_1_3_and_4;        //правильно
-            _dictionary["1.1.5"] = DrawTask_1_1_5;              //правильно
-            _dictionary["1.1.6"] = DrawTask_1_1_6_and_7;        //правильно
-            _dictionary["1.1.7"] = DrawTask_1_1_6_and_7;        //правильно
-            _dictionary["1.1.8"] = DrawTask_1_1_8_and_9;        //правильно
-            _dictionary["1.1.9"] = DrawTask_1_1_8_and_9;        //правильно
-            _dictionary["1.1.10"] = DrawTask_1_1_10;            //правильно
-            _dictionary["1.1.11"] = DrawTask_1_1_11_and_12;     //правильно
-            _dictionary["1.1.12"] = DrawTask_1_1_11_and_12;     //правильно
+            _dictionary["1.1.1"] = DrawTask_1_1_1_and_2_and_1_5_1;  //правильно
+            _dictionary["1.1.2"] = DrawTask_1_1_1_and_2_and_1_5_1;  //правильно
+            _dictionary["1.1.3"] = DrawTask_1_1_3_and_4;            //правильно
+            _dictionary["1.1.4"] = DrawTask_1_1_3_and_4;            //правильно
+            _dictionary["1.1.5"] = DrawTask_1_1_5;                  //правильно
+            _dictionary["1.1.6"] = DrawTask_1_1_6_and_7;            //правильно
+            _dictionary["1.1.7"] = DrawTask_1_1_6_and_7;            //правильно
+            _dictionary["1.1.8"] = DrawTask_1_1_8_and_9;            //правильно
+            _dictionary["1.1.9"] = DrawTask_1_1_8_and_9;            //правильно
+            _dictionary["1.1.10"] = DrawTask_1_1_10;                //правильно
+            _dictionary["1.1.11"] = DrawTask_1_1_11_and_12;         //правильно
+            _dictionary["1.1.12"] = DrawTask_1_1_11_and_12;         //правильно
             // 1.2 "четырехугольники"
-            _dictionary["1.2.1"] = DrawTask_1_2_1;              //правильно
-            _dictionary["1.2.2"] = DrawTask_1_2_2;              //правильно
-            _dictionary["1.2.3"] = DrawTask_1_2_3_and_4;        //правильно
-            _dictionary["1.2.4"] = DrawTask_1_2_3_and_4;        //правильно
-            _dictionary["1.2.5"] = DrawTask_1_2_5;              //изменил значения в генераторе
+            _dictionary["1.2.1"] = DrawTask_1_2_1;                  //правильно
+            _dictionary["1.2.2"] = DrawTask_1_2_2;                  //правильно
+            _dictionary["1.2.3"] = DrawTask_1_2_3_and_4;            //правильно
+            _dictionary["1.2.4"] = DrawTask_1_2_3_and_4;            //правильно
+            _dictionary["1.2.5"] = DrawTask_1_2_5;                  //изменил значения в генераторе
             // 1.3 Площадь и Теорема Пифагора
-            _dictionary["1.3.1"] = DrawTask_1_3_1;              //правильно
-            _dictionary["1.3.2"] = DrawTask_1_3_2_and_3;        //правильно
-            _dictionary["1.3.3"] = DrawTask_1_3_2_and_3;        //правильно
-            _dictionary["1.3.4"] = DrawTask_1_3_4;              //д.б. правильно за счёт знания о механизме генерации
-            _dictionary["1.3.5"] = DrawTask_1_3_5;              //правильно
-            _dictionary["1.3.6"] = DrawTask_1_3_6;              //правильно
+            _dictionary["1.3.1"] = DrawTask_1_3_1;                  //правильно
+            _dictionary["1.3.2"] = DrawTask_1_3_2_and_3;            //правильно
+            _dictionary["1.3.3"] = DrawTask_1_3_2_and_3;            //правильно
+            _dictionary["1.3.4"] = DrawTask_1_3_4;                  //д.б. правильно за счёт знания о механизме генерации
+            _dictionary["1.3.5"] = DrawTask_1_3_5;                  //правильно
+            _dictionary["1.3.6"] = DrawTask_1_3_6;                  //правильно
             // 1.4 Подобные треугольники
-            _dictionary["1.4.1"] = DrawTask_1_4_1_and_2_and_3;  //правильно
-            _dictionary["1.4.2"] = DrawTask_1_4_1_and_2_and_3;  //правильно
-            _dictionary["1.4.3"] = DrawTask_1_4_1_and_2_and_3;  //правильно
-            _dictionary["1.4.4"] = DrawTask_1_4_4;              //правильно
+            _dictionary["1.4.1"] = DrawTask_1_4_1_and_2_and_3;      //правильно
+            _dictionary["1.4.2"] = DrawTask_1_4_1_and_2_and_3;      //правильно
+            _dictionary["1.4.3"] = DrawTask_1_4_1_and_2_and_3;      //правильно
+            _dictionary["1.4.4"] = DrawTask_1_4_4;                  //правильно
             // 1.5 Синус, косинус, тангенс
-            _dictionary["1.5.1"] = DrawStub; // Равнобедренный
-            _dictionary["1.5.2"] = DrawStub; // Прямоугольный
-            _dictionary["1.5.3"] = DrawStub; // Прямоугольный
-            _dictionary["1.5.4"] = DrawStub; // Прямоугольный
-            _dictionary["1.5.5"] = DrawStub; // Прямоугольный
-            _dictionary["1.5.6"] = DrawStub; // Прямоугольный
-            _dictionary["1.5.7"] = DrawStub; // Равнобедренный с высотой
-            _dictionary["1.5.8"] = DrawStub; // Равнобедренный с высотой к боковой стороне
-            _dictionary["1.5.9"] = DrawStub; // Равнобедренный с высотой к боковой стороне
-            _dictionary["1.5.10"] = DrawStub; // Равнобедренный с высотой к боковой стороне
+            _dictionary["1.5.1"] = DrawTask_1_1_1_and_2_and_1_5_1;  //правильно
+            _dictionary["1.5.2"] = DrawTask_1_5_for_2_to_6;         //правильно
+            _dictionary["1.5.3"] = DrawTask_1_5_for_2_to_6;         //правильно
+            _dictionary["1.5.4"] = DrawTask_1_5_for_2_to_6;         //правильно
+            _dictionary["1.5.5"] = DrawTask_1_5_for_2_to_6;         //правильно
+            _dictionary["1.5.6"] = DrawTask_1_5_for_2_to_6;         //правильно
+            _dictionary["1.5.7"] = DrawTask_1_5_7;                  //правильно
+            _dictionary["1.5.8"] = DrawTask_1_5_8;                  //правильно
+            _dictionary["1.5.9"] = DrawTask_1_5_9_and_10;           //правильно
+            _dictionary["1.5.10"] = DrawTask_1_5_9_and_10;          //правильно
             // 1.6 Вписанные и центральные углы
             _dictionary["1.6.1"] = DrawStub; // Окружность, центральный и вписанный
             _dictionary["1.6.2"] = DrawStub; // Окружность, центральный и вписанный
@@ -194,7 +194,15 @@ namespace Converter.Pdf
         {
             // Ищем точное совпадение по ID в словаре
             // Если нашли — рисуем специфичный для этой задачи рисунок
-            if (_dictionary.TryGetValue(taskId, out DrawActionWithoutContext drawAction)) drawAction(canvas, left, top, right, bottom); 
+            if (_dictionary.TryGetValue(taskId, out DrawActionWithoutContext drawAction))
+            {
+                try { drawAction(canvas, left, top, right, bottom); }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"Ошибка при отрисовке задачи: {ex.Message}");
+                    Console.WriteLine("Скорее всего потому что SKPoint[]? имеет значение null.");
+                }
+            }
             //if (_contextdictionary.TryGetValue(taskId, out DrawActionWithContext drawcontextAction)) drawcontextAction(canvas, left, top, right, bottom, ints);
             else DrawStub(canvas, left, top, right, bottom); // Если задачи нет в словаре — рисуем заглушку 
         }
@@ -210,10 +218,10 @@ namespace Converter.Pdf
         }
         // =========================================================
         // Методы отрисовки конкретных задач.
-        private void DrawTask_1_1_1_and_2(SKCanvas canvas, float left, float top, float right, float bottom)     
+        private void DrawTask_1_1_1_and_2_and_1_5_1(SKCanvas canvas, float left, float top, float right, float bottom)     
         {
             using var helper = new TriangleHelper();
-            helper.RavnobedrennyWithExternalAngle(canvas, left, top, right, bottom, false);
+            helper.RavnobedrennyWithExternalAngle(canvas, left, top, right, bottom);
         }  
         private void DrawTask_1_1_3_and_4(SKCanvas canvas, float left, float top, float right, float bottom)     
         {
@@ -223,14 +231,14 @@ namespace Converter.Pdf
         private void DrawTask_1_1_5(SKCanvas canvas, float left, float top, float right, float bottom)     
         {
             using var helper = new TriangleHelper();
-            SKPoint[] pt = helper.Pryamougolny(canvas, left, top, right, bottom);
+            SKPoint[]? pt = helper.Pryamougolny(canvas, left, top, right, bottom);
             SKPoint[] from_C_orientation = { pt[2], pt[0], pt[1] };
             helper.DrawMedian(canvas, from_C_orientation, "D");
         } 
         private void DrawTask_1_1_6_and_7(SKCanvas canvas, float left, float top, float right, float bottom)     
         {
             using var helper = new TriangleHelper();
-            SKPoint[] pt = helper.Pryamougolny(canvas, left, top, right, bottom);
+            SKPoint[]? pt = helper.Pryamougolny(canvas, left, top, right, bottom);
             SKPoint[] from_C_orientation = { pt[2], pt[0], pt[1] };
             helper.DrawBisector(canvas, from_C_orientation, "D");
             helper.DrawMedian(canvas, from_C_orientation, "M");
@@ -238,7 +246,7 @@ namespace Converter.Pdf
         private void DrawTask_1_1_8_and_9(SKCanvas canvas, float left, float top, float right, float bottom)     
         {
             using var helper = new TriangleHelper();
-            SKPoint[] pt = helper.Pryamougolny(canvas, left, top, right, bottom);
+            SKPoint[]? pt = helper.Pryamougolny(canvas, left, top, right, bottom);
             SKPoint[] from_C_orientation = { pt[2], pt[0], pt[1] };
             helper.DrawBisector(canvas, from_C_orientation, "D");
             helper.DrawHeight(canvas, from_C_orientation, "H");
@@ -246,7 +254,7 @@ namespace Converter.Pdf
         private void DrawTask_1_1_10(SKCanvas canvas, float left, float top, float right, float bottom)     
         {
             using var helper = new TriangleHelper();
-            SKPoint[] pt = helper.Pryamougolny(canvas, left, top, right, bottom);
+            SKPoint[]? pt = helper.Pryamougolny(canvas, left, top, right, bottom);
             SKPoint[] from_C_orientation = { pt[2], pt[0], pt[1] };
             helper.DrawMedian(canvas, from_C_orientation, "M");
             helper.DrawHeight(canvas, from_C_orientation, "H");
@@ -254,7 +262,7 @@ namespace Converter.Pdf
         private void DrawTask_1_1_11_and_12(SKCanvas canvas, float left, float top, float right, float bottom)     
         {
             using var helper = new TriangleHelper();
-            SKPoint[] pt = helper.Ostrougolny(canvas, left, top, right, bottom);
+            SKPoint[]? pt = helper.Ostrougolny(canvas, left, top, right, bottom);
             helper.DrawBisector(canvas, pt, "D");
         }
         private void DrawTask_1_2_1(SKCanvas canvas, float left, float top, float right, float bottom)
@@ -293,21 +301,21 @@ namespace Converter.Pdf
         private void DrawTask_1_2_5(SKCanvas canvas, float left, float top, float right, float bottom)
         {
             using var helper = new FourAngleHelper();
-            SKPoint[] r = helper.Rhomb(canvas, left, top, right, bottom);
+            SKPoint[]? r = helper.Rhomb(canvas, left, top, right, bottom);
             // это диагональ
             canvas.DrawLine(r[1], r[3], helper._strokePaint);
         }
         private void DrawTask_1_3_1(SKCanvas canvas, float left, float top, float right, float bottom)
         {
             using var helper = new FourAngleHelper();
-            SKPoint[] r = helper.Parallelogram(canvas, left, top, right, bottom);
+            SKPoint[]? r = helper.Parallelogram(canvas, left, top, right, bottom);
             helper.Draw_two_heights_for_parallelogram(canvas, r, vertexIndex: 1, sideStartIndex: 3);
             helper.Draw_two_heights_for_parallelogram(canvas, r, vertexIndex: 1, sideStartIndex: 2);
         }
         private void DrawTask_1_3_2_and_3(SKCanvas canvas, float left, float top, float right, float bottom)
         {
             using var helper = new FourAngleHelper();
-            SKPoint[] r = helper.Parallelogram(canvas, left, top, right, bottom);
+            SKPoint[]? r = helper.Parallelogram(canvas, left, top, right, bottom);
             helper.Draw_to_midlle_another_side_for_parallelogram(canvas, r, vertexIndex: 0, sideStartIndex: 2, "F");
         }
         private void DrawTask_1_3_4(SKCanvas canvas, float left, float top, float right, float bottom)
@@ -323,7 +331,7 @@ namespace Converter.Pdf
         private void DrawTask_1_3_5(SKCanvas canvas, float left, float top, float right, float bottom)
         {
             using var helper = new TriangleHelper();
-            helper.RavnobedrennyWithExternalAngle(canvas, left, top, right, bottom, false);
+            helper.RavnobedrennyWithExternalAngle(canvas, left, top, right, bottom);
         }
         private void DrawTask_1_3_6(SKCanvas canvas, float left, float top, float right, float bottom)
         {
@@ -335,7 +343,7 @@ namespace Converter.Pdf
         private void DrawTask_1_4_1_and_2_and_3(SKCanvas canvas, float left, float top, float right, float bottom)     
         {
             using var helper = new TriangleHelper();
-            SKPoint[] pt = helper.Ostrougolny(canvas, left, top, right, bottom);
+            SKPoint[]? pt = helper.Ostrougolny(canvas, left, top, right, bottom);
             helper.DrawBisector(canvas, pt, "D");
         }
         private void DrawTask_1_4_4(SKCanvas canvas, float left, float top, float right, float bottom)     
@@ -344,5 +352,32 @@ namespace Converter.Pdf
             SKPoint[]? pts = helper.Trapezia(canvas, left, top, right, bottom);
             helper.Draw_diagonal_and_midline_for_trapezia(canvas, pts, 0); // индекс 0 означает диагональ из A:низ-лево в C:верх-право
         }
+        public void DrawTask_1_5_for_2_to_6(SKCanvas canvas, float left, float top, float right, float bottom)     
+        {
+            using var helper = new TriangleHelper();
+            SKPoint[]? pts = helper.Pryamougolny(canvas, left, top, right, bottom);
+        }
+        public void DrawTask_1_5_7(SKCanvas canvas, float left, float top, float right, float bottom)     
+        {
+            using var helper = new TriangleHelper();
+            SKPoint[]? pts = helper.RavnobedrennyWithExternalAngle(canvas, left, top, right, bottom);
+            SKPoint[] fromC = { pts[2], pts[0], pts[1] };
+            helper.DrawHeight(canvas, fromC, "H");
+        }
+        private void DrawTask_1_5_8(SKCanvas canvas, float left, float top, float right, float bottom)
+        {
+            using var helper = new TriangleHelper();
+            SKPoint[]? pts = helper.RavnobedrennyWithExternalAngle(canvas, left, top, right, bottom);
+            SKPoint[] fromA = { pts[0], pts[1], pts[2] };
+            helper.DrawHeight(canvas, fromA, "H");
+        }
+        private void DrawTask_1_5_9_and_10(SKCanvas canvas, float left, float top, float right, float bottom)
+        {
+            using var helper = new TriangleHelper();
+            SKPoint[]? pts = helper.RavnobedrennyWithExternalAngle(canvas, left, top, right, bottom);
+            SKPoint[] fromB = { pts[1], pts[0], pts[2] };
+            helper.DrawHeight(canvas, fromB, "H");
+        }
+        
     }
 }
