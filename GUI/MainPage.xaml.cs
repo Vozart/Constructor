@@ -157,13 +157,14 @@ public partial class MainPage : ContentPage
 
     private async void OnPrintButtonClicked(object sender, EventArgs e)
     {
+        UpdateTasks(_tabs[_index], EventArgs.Empty);
         if (_variantsId.Count() == 0)
         {
             await DisplayAlertAsync("Ошибка", "Вариант пуст!", "Закрыть");
             return;
         }
-        else if (_variantsId.Any(x => x.Count('.') <= 1))
-        {
+        else if (_variantsId.Any(x => x.Count('.') <= 1 || x == "" || x is null))
+        {    
             await DisplayAlertAsync("Ошибка", "В варианте есть невыбранные задачи", "Закрыть");
             return;
         }
