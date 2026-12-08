@@ -114,14 +114,9 @@ namespace Converter.Pdf
         /// <param name="textWidth"></param>
         private void DrawTaskBlock(SKCanvas canvas, TaskData task, string fullText, float startY, float drawingWidth, float textWidth, int taskNumber)
         {
-
             using var headerFont = new SKFont { Size = HeaderSize, Typeface = SKTypeface.FromFamilyName(TotalFontName, SKFontStyle.Bold) };
-            using var textTypeface = SKTypeface.FromFamilyName("Segoe UI");
             using var textFont = new SKFont { Size = TextSize, Typeface = SKTypeface.FromFamilyName(TotalFontName) };
-            using var paint = new SKPaint
-            {
-                Color = SKColors.Black, IsAntialias = true, Typeface = textTypeface, TextSize = TextSize
-            };
+            using var paint = new SKPaint { Color = SKColors.Black, IsAntialias = true };
 
             float drawLeft = margin;
             float drawTop = startY;
