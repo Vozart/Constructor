@@ -27,6 +27,9 @@ namespace Converter
             //AnglesMarkersTester();
             //AnglesBetweenLinesTester();
             //BoxDiagonalsTester();
+            //BoxTaskIllustrationsTester();
+            //PrismTaskIllustrationsTester();
+            //PyramidTaskIllustrationsTester();
             //PolyhedronTester();
             //CircleAnglesTester();
             //CirclePolygonsTester();
@@ -1130,13 +1133,14 @@ namespace Converter
         ];
 
         public static void CircleIllustrationsTester() =>
-            DrawCircleExamples(CircleExamplesPdf, [.. CircleAnglesExamples, .. CirclePolygonsExamples]);
+            DrawIllustrationExamples(CircleExamplesPdf, [.. CircleAnglesExamples, .. CirclePolygonsExamples], CircleIllustration.Draw);
 
-        public static void CircleAnglesTester() => DrawCircleExamples("ski_circle_angles.pdf", CircleAnglesExamples);
+        public static void CircleAnglesTester() => DrawIllustrationExamples("ski_circle_angles.pdf", CircleAnglesExamples, CircleIllustration.Draw);
 
-        public static void CirclePolygonsTester() => DrawCircleExamples("ski_circle_polygons.pdf", CirclePolygonsExamples);
+        public static void CirclePolygonsTester() => DrawIllustrationExamples("ski_circle_polygons.pdf", CirclePolygonsExamples, CircleIllustration.Draw);
 
-        private static void DrawCircleExamples(string path, (string Id, string[] Input)[] examples)
+        private static void DrawIllustrationExamples(string path, (string Id, string[] Input)[] examples,
+            Action<SKCanvas, SKRect, TaskData> draw)
         {
             const float pageWidth = 842;
             const float pageHeight = 595;
@@ -1164,7 +1168,7 @@ namespace Converter
                     float top = margin + cell / columns * (cellHeight + gap);
                     canvas.DrawText(id, left, top + 14, font, paint);
                     var area = new SKRect(left, top + 17, left + cellWidth, top + cellHeight);
-                    CircleIllustration.Draw(canvas, area, new TaskData { ID = id, InputData = input });
+                    draw(canvas, area, new TaskData { ID = id, InputData = input });
                 }
                 document.EndPage();
             }
@@ -1241,6 +1245,39 @@ namespace Converter
                 ? $"Т — широкий выступ {wide}"
                 : $"П — широкая стойка {wide}";
         }
+
+        public static void PyramidTaskIllustrationsTester() =>
+            DrawIllustrationExamples("ski_pyramid_tasks.pdf",
+                Enumerable.Range(1, 12).Select(number => ($"3.3.{number}", Array.Empty<string>())).ToArray(),
+                (canvas, area, task) => PyramidTaskIllustration.Draw(canvas, area, task.ID));
+
+        public static void PrismTaskIllustrationsTester() =>
+            DrawIllustrationExamples("ski_prism_tasks.pdf",
+                Enumerable.Range(1, 10).Select(number => ($"3.2.{number}", Array.Empty<string>())).ToArray(),
+                (canvas, area, task) => PrismTaskIllustration.Draw(canvas, area, task.ID));
+
+        public static void BoxTaskIllustrationsTester() =>
+            DrawIllustrationExamples("ski_box_tasks.pdf",
+            [
+                ("3.1.1", []),
+                ("3.1.2", []),
+                ("3.1.3", []),
+                ("3.1.5", ["BC₁", "A₁B₁"]),
+                ("3.1.5", ["CB₁", "AD"]),
+                ("3.1.5", ["CD₁", "BC₁"]),
+                ("3.1.6", []),
+                ("3.1.7", []),
+                ("3.1.9", ["8", "5", "4", "A, B, C, A₁, B₁, C₁"]),
+                ("3.1.9", ["6", "5", "4", "A, B, C, D, A₁, B₁"]),
+                ("3.1.9", ["3", "4", "5", "A, D₁, A₁, B, C₁, B₁"]),
+                ("3.1.9", ["4", "7", "3", "A, B, C, D, B₁"]),
+                ("3.1.9", ["3", "6", "5", "A, B, C, D, A₁"]),
+                ("3.1.9", ["9", "7", "6", "A, B, C, B₁"]),
+                ("3.1.10", []),
+                ("3.1.11", []),
+                ("3.1.12", []),
+            ],
+            (canvas, area, task) => BoxTaskIllustration.Draw(canvas, area, task.ID, task.InputData));
 
         public static void BoxDiagonalsTester()
         {

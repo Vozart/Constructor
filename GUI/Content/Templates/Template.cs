@@ -5,6 +5,8 @@ public class Template : ContentView
     public event EventHandler ScrollToBottomRequested;
     public event EventHandler OnChanged;
     public string name { get; set; } = string.Empty;
+
+    public CheckBox mix = new CheckBox { HorizontalOptions = LayoutOptions.Start, VerticalOptions = LayoutOptions.Center };
     public VerticalStackLayout _stack = new()
     {
         HorizontalOptions = LayoutOptions.Fill,
@@ -50,7 +52,7 @@ public class Template : ContentView
                 }
         };
 
-        checkGrid.Add(new CheckBox { HorizontalOptions = LayoutOptions.Start, VerticalOptions = LayoutOptions.Center }, 0, 0);
+        checkGrid.Add(mix, 0, 0);
         checkGrid.Add(new Label { Text = "Перемешать?", HorizontalOptions = LayoutOptions.Start, VerticalOptions = LayoutOptions.Center }, 1, 0);
         grid.Add(checkGrid, 0, 0);
 
@@ -108,6 +110,7 @@ public class Template : ContentView
         if (border == null) return;
 
         _stack.Children.Remove(border);
+        OnChanged.Invoke(this, EventArgs.Empty);
     }
     public void AddElement(IView view)
     {

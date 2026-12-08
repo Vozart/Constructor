@@ -6,13 +6,15 @@
     BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource OffBlack}}">
 
     <VerticalStackLayout Padding="20" Spacing="15" WidthRequest="300">
-        <Label Text="Введите имя шаблона или выберите его:" />
+        <!-- <Label Text="Введите имя шаблона или выберите его:" /> -->
+        <Label Text="Введите имя шаблона" />
         
         <Editor x:Name="FileNameEditor"
-                Placeholder="Введите имя файла здесь..."
-                AutoSize="TextChanges" />
+                Placeholder="Введите имя шаблона здесь..."
+                AutoSize="TextChanges"
+                MaxLength="15" />
 
-        <Button Text="Обзор..." Clicked="OnBrowseButtonClicked" />
+        <!--  <Button Text="Обзор..." Clicked="OnBrowseButtonClicked" /> -->
 
         <HorizontalStackLayout Spacing="20" HorizontalOptions="End">
             <Button Text="Отмена" Clicked="OnCancelClicked" />
