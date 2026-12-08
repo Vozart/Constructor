@@ -275,7 +275,7 @@ namespace Converter.Pdf
             SKPoint D = helper.ProjectPointOnLine(B, A, C);
             SKPoint E = helper.ProjectPointOnLine(C, A, B);
             SKPoint? O = helper.GetLinesIntersection(B, D, C, E);
-            if (O.HasValue) helper.DrawIntersectionPoint(canvas, O.Value, "O", offsetX: 10f, offsetY: -10f);
+            if (O.HasValue) helper.DrawIntersectionPoint(canvas, O.Value, "O", offsetX: -5f, offsetY: -10f);
         }
         private void DrawTask_1_2_2(SKCanvas canvas, float left, float top, float right, float bottom)
         {
@@ -322,9 +322,9 @@ namespace Converter.Pdf
             SKPoint[]? pts = helper.Ostrougolny(canvas, left, top, right, bottom);
             SKPoint A = pts[0], B = pts[1], C = pts[2];
             SKPoint[] fromA = { A, B, C };
-            helper.DrawHeight(canvas, fromA, "H1");
+            helper.DrawHeight(canvas, fromA, "H₁");
             SKPoint[] fromB = { B, A, C };
-            helper.DrawHeight(canvas, fromB, "H2");
+            helper.DrawHeight(canvas, fromB, "H₂");
         }
         private void DrawTask_1_3_5(SKCanvas canvas, float left, float top, float right, float bottom)
         {
@@ -382,5 +382,6 @@ namespace Converter.Pdf
             SKPoint[] fromB = { pts[1], pts[0], pts[2] };
             helper.DrawHeight(canvas, fromB, "H");
         }  
+
     }
 }

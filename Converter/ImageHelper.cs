@@ -43,7 +43,7 @@ namespace Converter
             _font = new SKFont
             {
                 Size = 14,
-                Typeface = SKTypeface.FromFamilyName("Arial")
+                Typeface = SKTypeface.FromFamilyName("Times New Roman")
             };
             _strokePaint = new SKPaint
             {

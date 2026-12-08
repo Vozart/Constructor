@@ -14,15 +14,16 @@ namespace Converter.Pdf
         // Настройки страницы (формат A4 в пунктах)
         private const float width_of_page = 595;
         private const float heigh_of_page = 842;
-        private const float margin = 40;       
+        private const float margin = 30;       
         // Настройки шрифтов
-        private const float TextSize = 12;
+        private const float TextSize = 13;
         private const float HeaderSize = 16;
+        private const string TotalFontName = "Times New Roman";
         // Словарь задача-картинка(метод)
         private readonly ThePdfPictureDictionaty _pdf_picture_dictionaty = new ThePdfPictureDictionaty();
         // Константы для изменения распределения под текст рисуцнок и поля
         private const float width_to_draw_const = 0.3f; // часть под рисунок от всего
-        private const float otstup_betwen_text_and_picture = 20;
+        private const float otstup_betwen_text_and_picture = 15;
         private const float dopolnitelny_otstup_betwen_bloks = 20;
         private const float answer_line_height = 20; // межстрочный интервал на странице с ответами
         /// <summary>
@@ -67,10 +68,8 @@ namespace Converter.Pdf
                 }
                 // Отрисовка страницы ответов
                 DrawAnswersPage(document, tds);
-
                 document.Close();
             }
-
             byte[] bytes = File.ReadAllBytes(bufer);
             if (File.Exists(bufer)) File.Delete(bufer);
             return bytes;
@@ -85,10 +84,10 @@ namespace Converter.Pdf
         private float TextHeightCalculating(string text, float maxWidth)
         {
             // Создание временных кисти и шрифта
-            using var paint = new SKPaint { Typeface = SKTypeface.FromFamilyName("Arial"), TextSize = TextSize };
-            using var font = new SKFont { Size = TextSize, Typeface = SKTypeface.FromFamilyName("Arial") };
+            using var paint = new SKPaint { Typeface = SKTypeface.FromFamilyName(TotalFontName), TextSize = TextSize };
+            using var font = new SKFont { Size = TextSize, Typeface = SKTypeface.FromFamilyName(TotalFontName) };
 
-            var words = text.Split(' ');
+            var words = text.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
             int lines = 1;
             float X = 0;
 
@@ -115,15 +114,15 @@ namespace Converter.Pdf
         /// <param name="textWidth"></param>
         private void DrawTaskBlock(SKCanvas canvas, TaskData task, string fullText, float startY, float drawingWidth, float textWidth, int taskNumber)
         {
-            using var headerFont = new SKFont { Size = HeaderSize, Typeface = SKTypeface.FromFamilyName("Arial", SKFontStyle.Bold) };
-            using var textFont = new SKFont { Size = TextSize, Typeface = SKTypeface.FromFamilyName("Arial") };
+            using var headerFont = new SKFont { Size = HeaderSize, Typeface = SKTypeface.FromFamilyName(TotalFontName, SKFontStyle.Bold) };
+            using var textFont = new SKFont { Size = TextSize, Typeface = SKTypeface.FromFamilyName(TotalFontName) };
             using var paint = new SKPaint { Color = SKColors.Black, IsAntialias = true };
 
             float drawLeft = margin;
             float drawTop = startY;
             float textLeft = margin + drawingWidth + otstup_betwen_text_and_picture; 
 
-            _pdf_picture_dictionaty.DrawImage(canvas, task.ID, drawLeft, drawTop, drawLeft + drawingWidth, drawTop + drawingWidth);
+            _pdf_picture_dictionaty.DrawImage(canvas, task.ID, drawLeft, drawTop, drawLeft + drawingWidth, drawTop + drawingWidth * 0.8f);
             canvas.DrawText($"Задача №{taskNumber}", textLeft, drawTop + HeaderSize, headerFont, paint);
             float textStartY = drawTop + HeaderSize + 10; 
             DrawTextWithWrap(canvas, fullText, textLeft, textStartY, textLeft + textWidth, textFont, paint);
@@ -131,30 +130,38 @@ namespace Converter.Pdf
         /// <summary>
         /// Рисует текст с автоматическим переносом строк.
         /// </summary>
-        private void DrawTextWithWrap(SKCanvas canvas, string text, float startX, float startY, float maxWidth, SKFont font, SKPaint paint)
+        private void DrawTextWithWrap(SKCanvas canvas, string text, float startX, float startY, float maxX, SKFont font, SKPaint paint)
         {
             if (string.IsNullOrEmpty(text)) return;
-
-            string[] words = text.Split(' ');
-            float X = startX;
-            
-            // Ввысота строки из метрик шрифта
+            // Вычисляем доступную ширину для текста
+            float maxWidth = maxX - startX;           
+            string[] words = text.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);     
             float height_of_line = font.Spacing;          
-            // Y для базовой линии первой строки
             float Y = startY + font.Size; 
-
+            StringBuilder currentLine = new StringBuilder();
+            float currentLineWidth = 0;
             foreach (var word in words)
             {
-                // Меряем ширину слова через SKPaint
                 float wordWidth = paint.MeasureText(word);
                 float spaceWidth = paint.MeasureText(" ");
+                float spaceToAdd = 0;
+                if (currentLine.Length > 0) spaceToAdd = spaceWidth;
+                // сравниваем ширину строки с доступной шириной
+                // если добавление слова выходит за maxWidth, то собранную строку печатаем и переносим
+                if (currentLineWidth + spaceToAdd + wordWidth > maxWidth && currentLine.Length > 0)
+                {
+                    canvas.DrawText(currentLine.ToString(), startX, Y, font, paint);
 
-                if (X + wordWidth > maxWidth && X > startX) { X = startX; Y += height_of_line; } // Перенос на новую строку
-
-                canvas.DrawText(word, X, Y, font, paint);  
-                // Сдвигаем X для следующего слова
-                X += wordWidth + spaceWidth;
+                    Y += height_of_line;
+                    currentLine.Clear();
+                    currentLineWidth = 0;
+                    spaceToAdd = 0; 
+                }              
+                if (spaceToAdd > 0) currentLine.Append(' ');
+                currentLine.Append(word);
+                currentLineWidth += spaceToAdd + wordWidth;
             }
+            if (currentLine.Length > 0) canvas.DrawText(currentLine.ToString(), startX, Y, font, paint);
         }
         /// <summary>
         /// Метод отрисовки страницы с ответами на задачи.
@@ -166,8 +173,8 @@ namespace Converter.Pdf
             SKCanvas canvas = document.BeginPage(width_of_page, heigh_of_page);
             canvas.Clear(SKColors.White);
 
-            using var headerFont = new SKFont { Size = HeaderSize, Typeface = SKTypeface.FromFamilyName("Arial", SKFontStyle.Bold) };
-            using var textFont = new SKFont { Size = TextSize, Typeface = SKTypeface.FromFamilyName("Arial") };
+            using var headerFont = new SKFont { Size = HeaderSize, Typeface = SKTypeface.FromFamilyName(TotalFontName, SKFontStyle.Bold) };
+            using var textFont = new SKFont { Size = TextSize, Typeface = SKTypeface.FromFamilyName(TotalFontName) };
             using var paint = new SKPaint { Color = SKColors.Black, IsAntialias = true };
 
             float HeaderToTextOffset = 24f; // отступ от заголовка до текста

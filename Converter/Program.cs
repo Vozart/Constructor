@@ -14,7 +14,6 @@ namespace Converter
     {
         private const string PolyhedronExamplesPdf = "ski_polyhedra.pdf";
         private const string CircleExamplesPdf = "ski_circles.pdf";
-
         public enum LineType { Median, Bisector, Height }
         static void Main(string[] args)
         {
@@ -24,7 +23,7 @@ namespace Converter
             //TestIntersections();
             //RBWithWneshTester();
             //TestMidlines();
-            FourAngleTester();
+            //FourAngleTester();
             //AnglesMarkersTester();
             //AnglesBetweenLinesTester();
             //BoxDiagonalsTester();
@@ -36,22 +35,22 @@ namespace Converter
 
             string[] filesToOpen = new[]
             {
-        //"ski_triangles.pdf",
-        //"ski_triangles_wse.pdf",
-        //"ski_triangles_all.pdf",
-        //"ski_intersections_test.pdf",
-        //"ski_rb_external_angles.pdf",
-        //"ski_midlines_test.pdf",
-        //"ski_four_angles_test.pdf",
-        //    "ski_angles_markers.pdf",
-        //    "ski_angles_between_lines.pdf",
-            //"ski_box_diagonals.pdf",
-            //PolyhedronExamplesPdf,
-            //"ski_circle_angles.pdf",
-            //"ski_circle_polygons.pdf",
-            CircleExamplesPdf,
-            "ski_circles_test.pdf"
-    };
+                //"ski_triangles.pdf",
+                //"ski_triangles_wse.pdf",
+                //"ski_triangles_all.pdf",
+                //"ski_intersections_test.pdf",
+                //"ski_rb_external_angles.pdf",
+                //"ski_midlines_test.pdf",
+                //"ski_four_angles_test.pdf",
+                //"ski_angles_markers.pdf",
+                //"ski_angles_between_lines.pdf",
+                //"ski_box_diagonals.pdf",
+                //PolyhedronExamplesPdf,
+                //"ski_circle_angles.pdf",
+                //"ski_circle_polygons.pdf",
+                CircleExamplesPdf,
+                // "ski_circles_test.pdf"
+            };
             foreach (var file in filesToOpen) Process.Start(new ProcessStartInfo(file) { UseShellExecute = true });
         }
         public static void CircleHelperTester()
