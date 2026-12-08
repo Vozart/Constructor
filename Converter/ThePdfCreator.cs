@@ -84,9 +84,8 @@ namespace Converter.Pdf
         /// <returns>Число занимаемых текстом определённого размера строк с учётом отступов между строками.</returns>
         private float TextHeightCalculating(string text, float maxWidth)
         {
-            // Создание временных кисти и шрифта
-            using var paint = new SKPaint { Typeface = SKTypeface.FromFamilyName("Arial"), TextSize = TextSize };
-            using var font = new SKFont { Size = TextSize, Typeface = SKTypeface.FromFamilyName("Arial") };
+            using var typeface = SKTypeface.FromFamilyName("Segoe UI");
+            using var paint = new SKPaint { Typeface = typeface, TextSize = TextSize };
 
             var words = text.Split(' ');
             int lines = 1;
@@ -116,14 +115,18 @@ namespace Converter.Pdf
         private void DrawTaskBlock(SKCanvas canvas, TaskData task, string fullText, float startY, float drawingWidth, float textWidth, int taskNumber)
         {
             using var headerFont = new SKFont { Size = HeaderSize, Typeface = SKTypeface.FromFamilyName("Arial", SKFontStyle.Bold) };
-            using var textFont = new SKFont { Size = TextSize, Typeface = SKTypeface.FromFamilyName("Arial") };
-            using var paint = new SKPaint { Color = SKColors.Black, IsAntialias = true };
+            using var textTypeface = SKTypeface.FromFamilyName("Segoe UI");
+            using var textFont = new SKFont { Size = TextSize, Typeface = textTypeface };
+            using var paint = new SKPaint
+            {
+                Color = SKColors.Black, IsAntialias = true, Typeface = textTypeface, TextSize = TextSize
+            };
 
             float drawLeft = margin;
             float drawTop = startY;
             float textLeft = margin + drawingWidth + otstup_betwen_text_and_picture; 
 
-            _pdf_picture_dictionaty.DrawImage(canvas, task.ID, drawLeft, drawTop, drawLeft + drawingWidth, drawTop + drawingWidth);
+            _pdf_picture_dictionaty.DrawImage(canvas, task, drawLeft, drawTop, drawLeft + drawingWidth, drawTop + drawingWidth);
             canvas.DrawText($"Задача №{taskNumber}", textLeft, drawTop + HeaderSize, headerFont, paint);
             float textStartY = drawTop + HeaderSize + 10; 
             DrawTextWithWrap(canvas, fullText, textLeft, textStartY, textLeft + textWidth, textFont, paint);

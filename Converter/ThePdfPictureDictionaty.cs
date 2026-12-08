@@ -15,7 +15,7 @@ namespace Converter.Pdf
         // Делегат рисунка задачи не зависящего от входных значений.
         public delegate void DrawActionWithoutContext(SKCanvas canvas, float left, float top, float right, float bottom);
         // Делегат рисунка задачи зависящего от входных значений.
-        public delegate void DrawActionWithContext(SKCanvas canvas, float left, float top, float right, float bottom, int[] ints);
+        public delegate void DrawActionWithContext(SKCanvas canvas, float left, float top, float right, float bottom, string[] inputData);
         // Словарь, который сопоставляет ID задачи с методом отрисовки без контекста
         private readonly Dictionary<string, DrawActionWithoutContext> _dictionary;
         // Словарь, который сопоставляет ID задачи с методом отрисовки в контексте
@@ -24,7 +24,7 @@ namespace Converter.Pdf
         public ThePdfPictureDictionaty()
         {
             _dictionary = new Dictionary<string, DrawActionWithoutContext>();
-            //_contextdictionary = new Dictionary<string, DrawActionWithContext>();
+            _contextdictionary = new Dictionary<string, DrawActionWithContext>();
 
             // ============================================================
             // Блок 1. Планиметрия
@@ -102,42 +102,29 @@ namespace Converter.Pdf
             // ============================================================
             // Блок 3. Стереометрия          
             // 3.1 Параллелепипед
-            _dictionary["3.1.1"] = DrawStub;
-            _dictionary["3.1.2"] = DrawStub;
-            _dictionary["3.1.3"] = DrawStub;
             _dictionary["3.1.4"] = DrawStub;
-            _dictionary["3.1.5"] = DrawStub;
-            _dictionary["3.1.6"] = DrawStub;
-            _dictionary["3.1.7"] = DrawStub;
             _dictionary["3.1.8"] = DrawStub;
-            _dictionary["3.1.9"] = DrawStub;
-            _dictionary["3.1.10"] = DrawStub;
-            _dictionary["3.1.11"] = DrawStub;
-            _dictionary["3.1.12"] = DrawStub;
+            foreach (string id in new[] { "3.1.1", "3.1.2", "3.1.3", "3.1.6", "3.1.7", "3.1.10", "3.1.11", "3.1.12" })
+                _dictionary[id] = (canvas, left, top, right, bottom) =>
+                    BoxTaskIllustration.Draw(canvas, new SKRect(left, top, right, bottom), id);
+
+            foreach (string id in new[] { "3.1.5", "3.1.9" })
+                _contextdictionary[id] = (canvas, left, top, right, bottom, inputData) =>
+                    BoxTaskIllustration.Draw(canvas, new SKRect(left, top, right, bottom), id, inputData);
             // 3.2 Призма
-            _dictionary["3.2.1"] = DrawStub;
-            _dictionary["3.2.2"] = DrawStub;
-            _dictionary["3.2.3"] = DrawStub;
-            _dictionary["3.2.4"] = DrawStub;
-            _dictionary["3.2.5"] = DrawStub;
-            _dictionary["3.2.6"] = DrawStub;
-            _dictionary["3.2.7"] = DrawStub;
-            _dictionary["3.2.8"] = DrawStub;
-            _dictionary["3.2.9"] = DrawStub;
-            _dictionary["3.2.10"] = DrawStub;
+            for (int number = 1; number <= 10; number++)
+            {
+                string id = $"3.2.{number}";
+                _dictionary[id] = (canvas, left, top, right, bottom) =>
+                    PrismTaskIllustration.Draw(canvas, new SKRect(left, top, right, bottom), id);
+            }
             // 3.3 Пирамида
-            _dictionary["3.3.1"] = DrawStub;
-            _dictionary["3.3.2"] = DrawStub;
-            _dictionary["3.3.3"] = DrawStub;
-            _dictionary["3.3.4"] = DrawStub;
-            _dictionary["3.3.5"] = DrawStub;
-            _dictionary["3.3.6"] = DrawStub;
-            _dictionary["3.3.7"] = DrawStub;
-            _dictionary["3.3.8"] = DrawStub;
-            _dictionary["3.3.9"] = DrawStub;
-            _dictionary["3.3.10"] = DrawStub;
-            _dictionary["3.3.11"] = DrawStub;
-            _dictionary["3.3.12"] = DrawStub;
+            for (int number = 1; number <= 12; number++)
+            {
+                string id = $"3.3.{number}";
+                _dictionary[id] = (canvas, left, top, right, bottom) =>
+                    PyramidTaskIllustration.Draw(canvas, new SKRect(left, top, right, bottom), id);
+            }
             // 3.4 Конус
             _dictionary["3.4.1"] = DrawStub;
             _dictionary["3.4.2"] = DrawStub;
@@ -190,17 +177,26 @@ namespace Converter.Pdf
         /// <summary>
         /// Вызывает нужный метод рисования для указанного ID.
         /// </summary>
-        public void DrawImage(SKCanvas canvas, string taskId, float left, float top, float right, float bottom)
+        public void DrawImage(SKCanvas canvas, string taskId, float left, float top, float right, float bottom) =>
+            DrawImage(canvas, taskId, [], left, top, right, bottom);
+
+        public void DrawImage(SKCanvas canvas, TaskData task, float left, float top, float right, float bottom) =>
+            DrawImage(canvas, task.ID, task.InputData, left, top, right, bottom);
+
+        private void DrawImage(SKCanvas canvas, string taskId, string[] inputData, float left, float top, float right, float bottom)
         {
             try
             {
-                if (_dictionary.TryGetValue(taskId, out DrawActionWithoutContext drawAction)) drawAction(canvas, left, top, right, bottom);
-                else DrawStub(canvas, left, top, right, bottom); // Если задачи нет в словаре — рисуем заглушку
+                if (_dictionary.TryGetValue(taskId, out var drawAction))
+                    drawAction(canvas, left, top, right, bottom);
+                else if (_contextdictionary.TryGetValue(taskId, out var drawWithContext))
+                    drawWithContext(canvas, left, top, right, bottom, inputData);
+                else
+                    DrawStub(canvas, left, top, right, bottom);
             }
             catch (Exception ex)
             {  
                 Console.WriteLine($"Ошибка при отрисовке задачи {taskId}: {ex.Message}");
-                Console.WriteLine("Скорее всего потому что SKPoint[]? имеет значение null.");
                 DrawStub(canvas, left, top, right, bottom); // Если при отрисовке произошла ошибка всё равно рисуем заглушку
             }
         }
