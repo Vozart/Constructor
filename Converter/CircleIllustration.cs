@@ -27,20 +27,19 @@ public static class CircleIllustration
 
         string[] data = task.InputData;
         float Value(int index) => (float)Parser.ParseTrig(data[index]);
-        string Degrees(int index) => data[index] + "°";
 
         Diagram diagram = task.ID switch
         {
             "1.6.1" or "1.6.2" => ChordAngles(2 * Value(0), showCenter: true),
-            "1.6.3" => Diameters(Value(0), askCentralAngle: false, Degrees(0)),
-            "1.6.4" => Diameters(180 - 2 * Value(0), askCentralAngle: true, Degrees(0)),
-            "1.6.5" => ChordAngles(360 * Value(0), arcText: data[0]),
-            "1.6.6" => ThreeArcs(Value(0), Value(1), Degrees(0), Degrees(1)),
-            "1.6.7" => TangentAndRadius(90 - Value(0), angleText: Degrees(0)),
-            "1.6.8" => TangentAndRadius(Value(0), arcText: Degrees(0)),
-            "1.6.9" => TangentAndRadius(90 - Value(0), angleText: Degrees(0), secondIntersection: true),
-            "1.6.10" => TwoTangents(Value(0), Degrees(0)),
-            "1.6.11" => TwoSecants(Value(0), Value(1), Degrees(0), Degrees(1)),
+            "1.6.3" => Diameters(Value(0)),
+            "1.6.4" => Diameters(180 - 2 * Value(0)),
+            "1.6.5" => ChordAngles(360 * Value(0)),
+            "1.6.6" => ThreeArcs(Value(0), Value(1)),
+            "1.6.7" => TangentAndRadius(90 - Value(0)),
+            "1.6.8" => TangentAndRadius(Value(0)),
+            "1.6.9" => TangentAndRadius(90 - Value(0), secondIntersection: true),
+            "1.6.10" => TwoTangents(Value(0)),
+            "1.6.11" => TwoSecants(Value(0), Value(1)),
             "1.7.1" => TangentialQuadrilateral(Value(0), Value(1), Value(2), data[0], data[1], data[2]),
             "1.7.2" => OppositeSides(Value(0), Value(1), data[0], data[1]),
             "1.7.3" => OppositeSides(Value(1), Value(0) / 2 - Value(1), data[1], null),
@@ -48,12 +47,12 @@ public static class CircleIllustration
                 Value(0) / 2 - Value(1), null, data[1], rightAngle: true),
             "1.7.5" => TangentialTrapezoid(Value(0), Value(1),
                 Math.Min(Value(0), Value(1)) * 0.65f, data[0], data[1]),
-            "1.8.1" => CyclicDiagonals(Value(0), Value(1), task.ID, Degrees(0), Degrees(1)),
-            "1.8.2" => CyclicDiagonals(Value(0) - Value(1), Value(1), task.ID, Degrees(0), Degrees(1)),
-            "1.8.3" => CyclicDiagonals(Value(1), Value(0) - Value(1), task.ID, Degrees(0), Degrees(1)),
-            "1.8.4" => OppositeAngles(Value(0), Degrees(0)),
-            "1.8.5" or "1.8.6" => AdjacentAngles(Value(0), Value(1), Degrees(0), Degrees(1)),
-            "1.9.1" => ChordAngles(2 * Value(1), showCenter: true, chordText: data[0], angleText: Degrees(1)),
+            "1.8.1" => CyclicDiagonals(Value(0), Value(1), task.ID),
+            "1.8.2" => CyclicDiagonals(Value(0) - Value(1), Value(1), task.ID),
+            "1.8.3" => CyclicDiagonals(Value(1), Value(0) - Value(1), task.ID),
+            "1.8.4" => OppositeAngles(Value(0)),
+            "1.8.5" or "1.8.6" => AdjacentAngles(Value(0), Value(1)),
+            "1.9.1" => ChordAngles(2 * Value(1), showCenter: true, chordText: data[0]),
             _ => throw new ArgumentException("Нет чертежа окружности для этой задачи.", nameof(task))
         };
 
@@ -63,7 +62,7 @@ public static class CircleIllustration
         {
             canvas.Translate(area.MidX - Width * scale / 2, area.MidY - Height * scale / 2);
             canvas.Scale(scale);
-            diagram.Draw(canvas);
+            diagram.Draw(canvas, scale);
         }
         finally
         {
@@ -71,8 +70,7 @@ public static class CircleIllustration
         }
     }
 
-    private static Diagram ChordAngles(float arc, bool showCenter = false, string? arcText = null,
-        string? chordText = null, string? angleText = null)
+    private static Diagram ChordAngles(float arc, bool showCenter = false, string? chordText = null)
     {
         var diagram = new Diagram();
         float start = 90 - arc / 2;
@@ -87,9 +85,9 @@ public static class CircleIllustration
             diagram.Angle("AOB");
         }
         diagram.Connect("ACB");
-        diagram.Angle("ACB", angleText);
+        diagram.Angle("ACB");
         if (chordText is null)
-            diagram.Arc(start, arc, arcText);
+            diagram.Arc(start, arc);
         else
         {
             diagram.Connect("AB");
@@ -99,7 +97,7 @@ public static class CircleIllustration
         return diagram;
     }
 
-    private static Diagram Diameters(float central, bool askCentralAngle, string givenAngle)
+    private static Diagram Diameters(float central)
     {
         var diagram = new Diagram();
         const float start = 25;
@@ -111,12 +109,12 @@ public static class CircleIllustration
         diagram.Connect("AC");
         diagram.Connect("BD");
         diagram.Connect("CB");
-        diagram.Angle("AOD", askCentralAngle ? null : givenAngle);
-        diagram.Angle("ACB", askCentralAngle ? givenAngle : null);
+        diagram.Angle("AOD");
+        diagram.Angle("ACB");
         return diagram;
     }
 
-    private static Diagram ThreeArcs(float ac, float bc, string acText, string bcText)
+    private static Diagram ThreeArcs(float ac, float bc)
     {
         var diagram = new Diagram();
         const float start = 25;
@@ -125,13 +123,12 @@ public static class CircleIllustration
         diagram.OnCircle("B", start + ac + bc);
         diagram.Connect("ACB");
         diagram.Angle("ACB");
-        diagram.Arc(start, ac, acText);
-        diagram.Arc(start + ac, bc, bcText);
+        diagram.Arc(start, ac);
+        diagram.Arc(start + ac, bc);
         return diagram;
     }
 
-    private static Diagram TangentAndRadius(float arc, string? angleText = null,
-        string? arcText = null, bool secondIntersection = false)
+    private static Diagram TangentAndRadius(float arc, bool secondIntersection = false)
     {
         var diagram = new Diagram();
         diagram.OnCircle("A", arc);
@@ -141,7 +138,7 @@ public static class CircleIllustration
         diagram.Tangent("CA");
         diagram.Connect("AO");
         diagram.Angle("CAO", right: true);
-        diagram.Angle("ACO", angleText);
+        diagram.Angle("ACO");
         if (secondIntersection)
         {
             diagram.OnCircle("D", 180);
@@ -151,12 +148,12 @@ public static class CircleIllustration
         else
         {
             diagram.Connect("CO");
-            diagram.Arc(0, arc, arcText, labelInside: true);
+            diagram.Arc(0, arc);
         }
         return diagram;
     }
 
-    private static Diagram TwoTangents(float arc, string arcText)
+    private static Diagram TwoTangents(float arc)
     {
         var diagram = new Diagram();
         diagram.OnCircle("A", arc / 2);
@@ -169,11 +166,11 @@ public static class CircleIllustration
         diagram.Angle("OAC", right: true);
         diagram.Angle("OBC", right: true);
         diagram.Angle("ACB");
-        diagram.Arc(-arc / 2, arc, arcText, labelInside: true);
+        diagram.Arc(-arc / 2, arc);
         return diagram;
     }
 
-    private static Diagram TwoSecants(float angle, float farArc, string angleText, string arcText)
+    private static Diagram TwoSecants(float angle, float farArc)
     {
         var diagram = new Diagram();
         float nearArc = farArc - 2 * angle;
@@ -188,9 +185,9 @@ public static class CircleIllustration
         diagram.Point("C", new Vector2(intersection.X, intersection.Y));
         diagram.Connect("ACB");
         diagram.Connect("AD");
-        diagram.Angle("ACB", angleText);
+        diagram.Angle("ACB");
         diagram.Angle("DAE");
-        diagram.Arc(180 - farArc / 2, farArc, arcText);
+        diagram.Arc(180 - farArc / 2, farArc);
         return diagram;
     }
 
@@ -259,7 +256,7 @@ public static class CircleIllustration
         return diagram;
     }
 
-    private static Diagram CyclicDiagonals(float abd, float cad, string id, string first, string second)
+    private static Diagram CyclicDiagonals(float abd, float cad, string id)
     {
         var diagram = new Diagram();
         const float start = 25;
@@ -271,14 +268,14 @@ public static class CircleIllustration
         diagram.Connect("ABCDA");
         diagram.Connect("AC");
         diagram.Connect("BD");
-        diagram.Angle("ABD", id == "1.8.1" ? first : id == "1.8.3" ? second : null);
-        diagram.Angle("CAD", id == "1.8.3" ? null : second);
+        diagram.Angle("ABD");
+        diagram.Angle("CAD");
         if (id != "1.8.1")
-            diagram.Angle("ABC", first);
+            diagram.Angle("ABC");
         return diagram;
     }
 
-    private static Diagram OppositeAngles(float a, string angle)
+    private static Diagram OppositeAngles(float a)
     {
         var diagram = new Diagram();
         diagram.OnCircle("A", 270);
@@ -286,12 +283,12 @@ public static class CircleIllustration
         diagram.OnCircle("C", 90);
         diagram.OnCircle("D", 90 + a);
         diagram.Connect("ABCDA");
-        diagram.Angle("BAD", angle);
+        diagram.Angle("BAD");
         diagram.Angle("BCD");
         return diagram;
     }
 
-    private static Diagram AdjacentAngles(float a, float b, string aText, string bText)
+    private static Diagram AdjacentAngles(float a, float b)
     {
         // Дуги BC+CD и CD+DA стягивают углы при A и B.
         float cd = (Math.Max(0, 2 * (a + b) - 360) + 2 * Math.Min(a, b)) / 2;
@@ -304,8 +301,8 @@ public static class CircleIllustration
         diagram.OnCircle("C", start + ab + bc);
         diagram.OnCircle("D", start + ab + bc + cd);
         diagram.Connect("ABCDA");
-        diagram.Angle("BAD", aText);
-        diagram.Angle("ABC", bText);
+        diagram.Angle("BAD");
+        diagram.Angle("ABC");
         return diagram;
     }
 
@@ -319,8 +316,8 @@ public static class CircleIllustration
     {
         private readonly Dictionary<string, Vector2> points = new();
         private readonly List<(Vector2 Start, Vector2 End)> lines = new();
-        private readonly List<(float Start, float Sweep, string? Text, bool LabelInside)> arcs = new();
-        private readonly List<(string Name, string? Text, bool Right)> angles = new();
+        private readonly List<(float Start, float Sweep)> arcs = new();
+        private readonly List<(string Name, bool Right)> angles = new();
         private readonly List<(string Side, string Text)> lengths = new();
 
         public void Point(string name, Vector2 point) => points.Add(name, point);
@@ -346,9 +343,8 @@ public static class CircleIllustration
             lines.Add((start, contact + direction * (radius * 0.35f)));
         }
 
-        public void Angle(string name, string? text = null, bool right = false) => angles.Add((name, text, right));
-        public void Arc(float start, float sweep, string? text = null, bool labelInside = false) =>
-            arcs.Add((start, sweep, text, labelInside));
+        public void Angle(string name, bool right = false) => angles.Add((name, right));
+        public void Arc(float start, float sweep) => arcs.Add((start, sweep));
 
         public void Length(string side, string? text)
         {
@@ -358,7 +354,7 @@ public static class CircleIllustration
 
         private Vector2 At(char name) => points[name.ToString()];
 
-        public void Draw(SKCanvas canvas)
+        public void Draw(SKCanvas canvas, float canvasScale)
         {
             Vector2 min = center - new Vector2(radius);
             Vector2 max = center + new Vector2(radius);
@@ -370,20 +366,25 @@ public static class CircleIllustration
             Vector2 middle = (min + max) / 2;
             float scale = Math.Min((Width - 120) / (max.X - min.X), (Height - 108) / (max.Y - min.Y));
 
-            using var stroke = new SKPaint { Color = SKColors.Black, Style = SKPaintStyle.Stroke, StrokeWidth = 2, IsAntialias = true };
-            using var accent = new SKPaint { Color = SKColors.Black, Style = SKPaintStyle.Stroke, StrokeWidth = 3.5f, IsAntialias = true };
-            using var paint = new SKPaint { Color = SKColors.Black, TextAlign = SKTextAlign.Center, TextSize = 18, IsAntialias = true };
-            using var font = new SKFont { Size = 18 };
+            using var helper = new ImageHelper();
+            using var accent = helper._strokePaint.Clone();
+            accent.StrokeWidth = 3.5f;
+            // Компенсируем уменьшение схемы, чтобы буквы в PDF были сопоставимы с остальными рисунками.
+            float vertexLabelSize = Math.Clamp(12f / canvasScale, 18f, 64f);
+            helper._font.Size = vertexLabelSize;
+            helper._textPaint.Typeface = helper._font.Typeface;
+            helper._textPaint.TextAlign = SKTextAlign.Center;
+            helper._textPaint.TextSize = vertexLabelSize;
             using var markers = new AnglesMarkersHelper();
             var labels = new List<SKRect>();
 
             SKPoint origin = Project(center);
             float r = radius * scale;
-            canvas.DrawCircle(origin, r, stroke);
+            canvas.DrawCircle(origin, r, helper._strokePaint);
             var projectedLines = lines.Select(line => (Start: Project(line.Start), End: Project(line.End))).ToArray();
             foreach (var (start, end) in projectedLines)
-                canvas.DrawLine(start, end, stroke);
-            foreach (var (start, sweep, _, _) in arcs)
+                canvas.DrawLine(start, end, helper._strokePaint);
+            foreach (var (start, sweep) in arcs)
             {
                 using var path = new SKPath();
                 path.AddArc(new SKRect(origin.X - r, origin.Y - r, origin.X + r, origin.Y + r), -start, -sweep);
@@ -394,12 +395,13 @@ public static class CircleIllustration
             {
                 SKPoint pixel = Project(point);
                 bool close = points.Values.Any(other => other != point && Vector2.Distance(point, other) * scale < 7);
-                canvas.DrawCircle(pixel, close ? 1.4f : 2.5f, paint);
-                PlaceLabel(name, point, point == center ? new Vector2(-1, -1) : point - center, 16);
+                canvas.DrawCircle(pixel, close ? 1.4f : 2.5f, helper._vertexPaint);
+                PlaceLabel(name, point, point == center ? new Vector2(-1, -1) : point - center,
+                    MathF.Max(16, vertexLabelSize * 0.6f));
             }
 
             var marksAtVertex = new Dictionary<char, int>();
-            foreach (var (name, text, right) in angles)
+            foreach (var (name, right) in angles)
             {
                 Vector2 vertex = At(name[1]);
                 Vector2 first = At(name[0]) - vertex;
@@ -416,17 +418,10 @@ public static class CircleIllustration
                 else
                     markers.DrawAngleArc(canvas, Project(vertex), Project(At(name[0])), Project(At(name[2])), radius: mark);
 
-                if (text is not null)
-                    PlaceLabel(text, vertex, Vector2.Normalize(first) + Vector2.Normalize(second), mark + 15);
             }
 
-            foreach (var (start, sweep, text, labelInside) in arcs)
-            {
-                if (text is null)
-                    continue;
-                Vector2 outward = Unit(start + sweep / 2);
-                PlaceLabel(text, center + radius * outward, labelInside ? -outward : outward, 18);
-            }
+            helper._font.Size = 18;
+            helper._textPaint.TextSize = helper._font.Size;
             foreach (var (side, text) in lengths)
             {
                 Vector2 a = At(side[0]);
@@ -446,7 +441,9 @@ public static class CircleIllustration
                 direction = direction.LengthSquared() > 0.00001f ? Vector2.Normalize(direction) : Vector2.UnitY;
                 var tangent = new Vector2(-direction.Y, direction.X);
                 SKPoint pixel = Project(anchor);
-                float halfWidth = paint.MeasureText(text) / 2 + 2;
+                float halfWidth = helper._textPaint.MeasureText(text) / 2 + 2;
+                float halfHeight = helper._font.Metrics.CapHeight / 2;
+                float verticalPadding = halfHeight + 2;
                 SKRect? fallback = null;
                 foreach (int offset in new[] { 0, 1, -1, 2, -2, 3, -3 })
                 foreach (int extra in new[] { 0, 9, 18, 28, 40 })
@@ -454,7 +451,7 @@ public static class CircleIllustration
                     Vector2 shift = direction * (distance + extra) + tangent * (offset * 12);
                     float x = pixel.X + shift.X;
                     float y = pixel.Y - shift.Y;
-                    var bounds = new SKRect(x - halfWidth, y - 10, x + halfWidth, y + 10);
+                    var bounds = new SKRect(x - halfWidth, y - verticalPadding, x + halfWidth, y + verticalPadding);
                     if (bounds.Left < 2 || bounds.Right > Width - 2 || bounds.Top < 2 || bounds.Bottom > Height - 2 ||
                         labels.Any(label => label.IntersectsWith(bounds)))
                         continue;
@@ -472,7 +469,7 @@ public static class CircleIllustration
                 void PaintLabel(SKRect bounds)
                 {
                     labels.Add(bounds);
-                    canvas.DrawText(text, bounds.MidX, bounds.MidY + 6, font, paint);
+                    canvas.DrawText(text, bounds.MidX, bounds.MidY + halfHeight, helper._font, helper._textPaint);
                 }
             }
 

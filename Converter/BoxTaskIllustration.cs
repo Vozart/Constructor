@@ -36,12 +36,11 @@ public static class BoxTaskIllustration
         mesh._dashPaint.StrokeWidth = 1.15f;
         mesh.DrawWireframe(canvas, camera);
 
-        using var dashPattern = SKPathEffect.CreateDash([6, 4], 0);
-        using var hidden = new SKPaint
-        {
-            Color = SKColors.DimGray, StrokeWidth = 2.1f, PathEffect = dashPattern, IsAntialias = true
-        };
-        using var visible = new SKPaint { Color = SKColors.Black, StrokeWidth = 2.5f, IsAntialias = true };
+        using var hidden = mesh._dashPaint.Clone();
+        hidden.Color = SKColors.DimGray;
+        hidden.StrokeWidth = 2.1f;
+        using var visible = mesh._strokePaint.Clone();
+        visible.StrokeWidth = 2.5f;
 
         // Сначала наносим скрытые линии, чтобы видимые рёбра оставались сплошными в местах пересечения.
         var segments = new HashSet<(string First, string Second)>();
@@ -70,12 +69,11 @@ public static class BoxTaskIllustration
 
         if (taskId is "3.1.10" or "3.1.11")
         {
-            using var dot = new SKPaint { IsAntialias = true };
             foreach (string name in new[] { "M", "N", "M1", "N1" })
             {
                 var point = vertices[name];
-                dot.Color = OnVisibleFace(point, point) ? SKColors.Black : SKColors.DimGray;
-                canvas.DrawCircle(camera.Project(point), 2.5f, dot);
+                mesh._vertexPaint.Color = OnVisibleFace(point, point) ? SKColors.Black : SKColors.DimGray;
+                canvas.DrawCircle(camera.Project(point), 2.5f, mesh._vertexPaint);
             }
         }
         else if (taskId != "3.1.2")
@@ -84,12 +82,10 @@ public static class BoxTaskIllustration
             mesh.Labels[Array.IndexOf(mesh.Labels, "B1")] = "";
             mesh.DrawLabels(canvas, camera);
             SKPoint corner = camera.Project(vertices["B1"]);
-            using var labelTypeface = SKTypeface.FromFamilyName("Segoe UI");
-            using var labelFont = new SKFont { Size = mesh._font.Size, Typeface = labelTypeface };
             var labelPosition = taskId == "3.1.1"
                 ? new SKPoint(corner.X + 6, corner.Y + 11)
                 : new SKPoint(corner.X - 16, corner.Y - 6);
-            canvas.DrawText("B₁", labelPosition.X, labelPosition.Y, labelFont, mesh._textPaint);
+            canvas.DrawText("B₁", labelPosition.X, labelPosition.Y, mesh._font, mesh._textPaint);
         }
 
         // В косоугольной проекции Camera3D видны передняя, правая и верхняя грани.

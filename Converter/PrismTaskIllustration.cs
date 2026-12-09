@@ -66,12 +66,11 @@ public static class PrismTaskIllustration
         mesh.FitCamera(camera, area.Left, area.Top, area.Right, area.Bottom, padding: 20);
         mesh.DrawWireframe(canvas, camera);
 
-        using var dash = SKPathEffect.CreateDash([6, 4], 0);
-        using var hiddenMark = new SKPaint
-        {
-            Color = SKColors.DimGray, StrokeWidth = 2.1f, PathEffect = dash, IsAntialias = true
-        };
-        using var visibleMark = new SKPaint { Color = SKColors.Black, StrokeWidth = 2.5f, IsAntialias = true };
+        using var hiddenMark = mesh._dashPaint.Clone();
+        hiddenMark.Color = SKColors.DimGray;
+        hiddenMark.StrokeWidth = 2.1f;
+        using var visibleMark = mesh._strokePaint.Clone();
+        visibleMark.StrokeWidth = 2.5f;
 
         foreach (var (a, b, visible) in GetSegments(paths, vertices)
             .Select(edge => (edge.A, edge.B, Visible: IsVisible(edge.A, edge.B)))
@@ -95,23 +94,20 @@ public static class PrismTaskIllustration
                 mesh.Labels[Array.IndexOf(mesh.Labels, name)] = "";
 
             mesh.DrawLabels(canvas, camera);
-            using var typeface = SKTypeface.FromFamilyName("Segoe UI");
-            using var font = new SKFont { Size = mesh._font.Size, Typeface = typeface };
             foreach (var (name, x, y) in offsets)
             {
                 var corner = camera.Project(vertices[name]);
-                canvas.DrawText(name.Replace('1', '₁'), corner.X + x, corner.Y + y, font, mesh._textPaint);
+                canvas.DrawText(name.Replace('1', '₁'), corner.X + x, corner.Y + y, mesh._font, mesh._textPaint);
             }
         }
 
         if (showCut)
         {
-            using var dot = new SKPaint { IsAntialias = true };
             foreach (string name in new[] { "M", "N", "M1", "N1" })
             {
                 var point = vertices[name];
-                dot.Color = IsVisible(point, point) ? SKColors.Black : SKColors.DimGray;
-                canvas.DrawCircle(camera.Project(point), 2.5f, dot);
+                mesh._vertexPaint.Color = IsVisible(point, point) ? SKColors.Black : SKColors.DimGray;
+                canvas.DrawCircle(camera.Project(point), 2.5f, mesh._vertexPaint);
             }
         }
 
@@ -120,6 +116,9 @@ public static class PrismTaskIllustration
             using var marker = new AnglesMarkersHelper();
             marker.DrawRightAngleMark(canvas, camera.Project(vertices["B1"]),
                 camera.Project(vertices["A1"]), camera.Project(vertices["C1"]), 10);
+            if (taskId == "3.2.1")
+                marker.DrawRightAngleMark(canvas, camera.Project(vertices["B"]),
+                    camera.Project(vertices["A"]), camera.Project(vertices["C"]), 10);
         }
 
         bool IsVisible(Point3D a, Point3D b)

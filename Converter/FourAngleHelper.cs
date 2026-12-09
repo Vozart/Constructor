@@ -72,7 +72,7 @@ namespace Converter
         /// <param name="vertexIndex">Индекс вершины, откуда идет отрезок (0-3).</param>
         /// <param name="sideStartIndex">Индекс начала стороны, чью середину ищем.</param>
         /// <param name="label">Подпись для точки на стороне (например, "F").</param>
-        public void Draw_to_midlle_another_side_for_parallelogram(SKCanvas canvas, SKPoint[] quad, int vertexIndex, int sideStartIndex, string label)
+        public void Draw_to_midlle_another_side_for_parallelogram(SKCanvas canvas, SKPoint[] quad, int vertexIndex, int sideStartIndex, string label, AnglesMarkersHelper? markers = null)
         {
             if (quad == null || quad.Length < 4) return;
 
@@ -87,6 +87,8 @@ namespace Converter
             canvas.DrawCircle(mid, 2.5f, _vertexPaint);
             // Рисуем линию
             canvas.DrawLine(vertex, mid, _strokePaint);
+            markers?.DrawSegmentTicks(canvas, p1, mid);
+            markers?.DrawSegmentTicks(canvas, mid, p2);
 
             // Подписываем точку (отодвигаем от центра четырехугольника)
             SKPoint centroid = GetCentroid(quad);
@@ -95,7 +97,7 @@ namespace Converter
         /// <summary>
         /// Опускает высоту из указанной вершины на указанную сторону.
         /// </summary>
-        public void Draw_two_heights_for_parallelogram(SKCanvas canvas, SKPoint[] quad, int vertexIndex, int sideStartIndex)
+        public void Draw_two_heights_for_parallelogram(SKCanvas canvas, SKPoint[] quad, int vertexIndex, int sideStartIndex, AnglesMarkersHelper? markers = null)
         {
             if (quad == null || quad.Length < 4) return;
             SKPoint vertex = quad[vertexIndex];
@@ -107,6 +109,8 @@ namespace Converter
             canvas.DrawLine(vertex, foot, _dashPaint);
             // Ставим точку в основании высоты
             canvas.DrawCircle(foot, 2.5f, _vertexPaint);
+            SKPoint sidePoint = (p1 - foot).Length > (p2 - foot).Length ? p1 : p2;
+            markers?.DrawRightAngleMark(canvas, foot, vertex, sidePoint, size: 7);
         }
         /// <summary>
         /// Рисует диагональ и среднюю линию трапеции, а также подписывает точку их пересечения.

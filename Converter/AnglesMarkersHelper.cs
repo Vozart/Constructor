@@ -100,6 +100,27 @@ namespace Converter
             }
         }
 
+        public void DrawSegmentTicks(SKCanvas canvas, SKPoint start, SKPoint end, int count = 1)
+        {
+            SKPoint delta = end - start;
+            float length = delta.Length;
+            if (length < 0.001f || count < 1) return;
+
+            var direction = new SKPoint(delta.X / length, delta.Y / length);
+            var normal = new SKPoint(-direction.Y, direction.X);
+            var middle = new SKPoint((start.X + end.X) / 2, (start.Y + end.Y) / 2);
+            float halfSize = MathF.Min(3.5f, length / 5);
+            float spacing = MathF.Min(3.5f, length / (count + 1));
+
+            for (int i = 0; i < count; i++)
+            {
+                float offset = (i - (count - 1) / 2f) * spacing;
+                var center = new SKPoint(middle.X + direction.X * offset, middle.Y + direction.Y * offset);
+                canvas.DrawLine(center.X - normal.X * halfSize, center.Y - normal.Y * halfSize,
+                    center.X + normal.X * halfSize, center.Y + normal.Y * halfSize, _strokePaint);
+            }
+        }
+
         #endregion
     }
 }

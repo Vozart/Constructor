@@ -280,13 +280,9 @@ namespace Converter
             for (int i = 0; i < Vertices.Length; i++)
                 proj[i] = cam.Project(Vertices[i]);
 
-            float cx = 0, cy = 0;
-            foreach (var p in proj) { cx += p.X; cy += p.Y; }
-            cx /= proj.Length;
-            cy /= proj.Length;
-
+            SKPoint centroid = GetCentroid(proj);
             for (int i = 0; i < Labels.Length && i < Vertices.Length; i++)
-                DrawLabelWithSubscript(canvas, proj[i], Labels[i], new SKPoint(cx, cy));
+                DrawLabelWithSubscript(canvas, proj[i], Labels[i], centroid);
         }
 
         /// <summary>
