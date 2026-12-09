@@ -33,7 +33,7 @@ namespace Converter
         /// <summary>
         /// Прямоугольный треугольник с прямым углом в вершине C (снизу слева). Вершина A — верхний левый угол (острый), B — нижний правый угол (острый).
         /// </summary>
-        public SKPoint[]? Pryamougolny(SKCanvas canvas, float left, float top, float right, float bottom)
+        public SKPoint[]? Pryamougolny(SKCanvas canvas, float left, float top, float right, float bottom, AnglesMarkersHelper? markers = null)
         {
             Area area = GetArea(left, top, right, bottom);
             if (!area.IsValid) return null;
@@ -43,6 +43,7 @@ namespace Converter
             SKPoint C = new SKPoint(area.Left, area.Bottom);
 
             DrawFigure(canvas, A, B, C);
+            markers?.DrawRightAngleMark(canvas, C, A, B, size: 7);
             return new[] { A, B, C };
         }
         /// <summary>
@@ -87,7 +88,7 @@ namespace Converter
         /// <param name="right"></param>
         /// <param name="bottom"></param>
         /// <param name="drawExternalAngle">Нужен ли внешний угол</param>
-        public SKPoint[]? RavnobedrennyWithExternalAngle(SKCanvas canvas, float left, float top, float right, float bottom, bool drawExternalAngle = false)
+        public SKPoint[]? RavnobedrennyWithExternalAngle(SKCanvas canvas, float left, float top, float right, float bottom, bool drawExternalAngle = false, AnglesMarkersHelper? markers = null)
         {
             Area area = GetArea(left, top, right, bottom);
             if (!area.IsValid) return null;
@@ -106,6 +107,8 @@ namespace Converter
 
             // Просто треугольник АВС
             DrawFigure(canvas, A, B, C);
+            markers?.DrawSegmentTicks(canvas, A, C);
+            markers?.DrawSegmentTicks(canvas, B, C);
             // Если нужен внешний угол, рисуем продолжение
             if (drawExternalAngle)
             {
@@ -134,7 +137,7 @@ namespace Converter
         /// <summary>
         /// Высота из вершины triangle[0] к противолежащей стороне (triangle[1], triangle[2]). label — подпись основания (например, "H").
         /// </summary>
-        public void DrawHeight(SKCanvas canvas, SKPoint[] triangle, string label)
+        public void DrawHeight(SKCanvas canvas, SKPoint[] triangle, string label, AnglesMarkersHelper? markers = null)
         {
             if (triangle == null || triangle.Length < 3) return;
 
@@ -144,6 +147,8 @@ namespace Converter
 
             SKPoint foot = ProjectPointOnLine(A, B, C);
             DrawAuxiliaryLine(canvas, A, foot, label);
+            SKPoint sidePoint = (B - foot).Length > (C - foot).Length ? B : C;
+            markers?.DrawRightAngleMark(canvas, foot, A, sidePoint, size: 7);
         }
         /// <summary>
         /// Медиана из вершины triangle[0] к противолежащей стороне (triangle[1], triangle[2]). label — подпись основания (например, "L").
@@ -186,7 +191,7 @@ namespace Converter
         /// </param>
         /// <param name="labelD">Подпись для первой точки (например, "D").</param>
         /// <param name="labelE">Подпись для второй точки (например, "E").</param>
-        public void DrawMidline(SKCanvas canvas, SKPoint[] triangle, int parallelSideIndex, string labelD, string labelE)
+        public void DrawMidline(SKCanvas canvas, SKPoint[] triangle, int parallelSideIndex, string labelD, string labelE, AnglesMarkersHelper? markers = null)
         {
             if (triangle == null || triangle.Length < 3) return;
             if (parallelSideIndex < 0 || parallelSideIndex > 2) return;
@@ -203,6 +208,10 @@ namespace Converter
             SKPoint midRight = new SKPoint((apex.X + right.X) / 2f, (apex.Y + right.Y) / 2f);
             // Рисуем саму среднюю линию
             canvas.DrawLine(midLeft, midRight, _strokePaint);
+            markers?.DrawSegmentTicks(canvas, apex, midLeft);
+            markers?.DrawSegmentTicks(canvas, midLeft, left);
+            markers?.DrawSegmentTicks(canvas, apex, midRight, count: 2);
+            markers?.DrawSegmentTicks(canvas, midRight, right, count: 2);
             // Центроид нужен для того, чтобы подписи D и E отодвигались наружу от треугольника
             SKPoint centroid = GetCentroid(triangle);
             // Подписываем точки

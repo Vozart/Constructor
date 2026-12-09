@@ -122,7 +122,7 @@ namespace Converter.Pdf
             float drawTop = startY;
             float textLeft = margin + drawingWidth + otstup_betwen_text_and_picture; 
 
-            _pdf_picture_dictionaty.DrawImage(canvas, task.ID, drawLeft, drawTop, drawLeft + drawingWidth, drawTop + drawingWidth * 0.8f);
+            _pdf_picture_dictionaty.DrawImage(canvas, task, drawLeft, drawTop, drawLeft + drawingWidth, drawTop + drawingWidth * 0.8f);
 
             canvas.DrawText($"Задача №{taskNumber}", textLeft, drawTop + HeaderSize, headerFont, paint);
             float textStartY = drawTop + HeaderSize + 10; 

@@ -61,12 +61,13 @@ public static class PolyhedronIllustration
         camera.FitToArea(profile.Concat(profile.Select(point => point + depth)),
             (Width - drawingSize) / 2, 30, (Width + drawingSize) / 2, Height - 50);
 
-        DrawEdges(canvas, camera, profile, shape, depth);
-        DrawDimensions(canvas, camera, shape, depth);
+        using var helper = new ImageHelper();
+        DrawEdges(canvas, camera, profile, shape, depth, helper);
+        DrawDimensions(canvas, camera, shape, depth, helper);
     }
 
     private static void DrawEdges(SKCanvas canvas, Camera3D camera,
-        IReadOnlyList<Point3D> profile, OrthogonalPrism shape, Point3D depth)
+        IReadOnlyList<Point3D> profile, OrthogonalPrism shape, Point3D depth, ImageHelper helper)
     {
         var edges = new List<(Point3D Start, Point3D End)>();
         for (int i = 0; i < profile.Count; i++)
@@ -116,19 +117,9 @@ public static class PolyhedronIllustration
                     Vector2.Lerp(screenStart, screenEnd, to), hidden));
         }
 
-        using var hiddenPattern = SKPathEffect.CreateDash([6, 4], 0);
-        using var hiddenPaint = new SKPaint
-        {
-            Color = SKColors.Gray, Style = SKPaintStyle.Stroke, StrokeWidth = 1.5f,
-            IsAntialias = true, PathEffect = hiddenPattern
-        };
-        using var visiblePaint = new SKPaint
-        {
-            Color = SKColors.Black, Style = SKPaintStyle.Stroke, StrokeWidth = 2, IsAntialias = true
-        };
         foreach (var segment in segments.OrderByDescending(segment => segment.Hidden))
             canvas.DrawLine(segment.Start.X, segment.Start.Y, segment.End.X, segment.End.Y,
-                segment.Hidden ? hiddenPaint : visiblePaint);
+                segment.Hidden ? helper._dashPaint : helper._strokePaint);
 
         Vector2 Project(Point3D point)
         {
@@ -194,20 +185,22 @@ public static class PolyhedronIllustration
         return false;
     }
 
-    private static void DrawDimensions(SKCanvas canvas, Camera3D camera, OrthogonalPrism shape, Point3D depth)
+    private static void DrawDimensions(SKCanvas canvas, Camera3D camera,
+        OrthogonalPrism shape, Point3D depth, ImageHelper helper)
     {
-        using var font = new SKFont { Size = 20 };
-        using var paint = new SKPaint { Color = SKColors.Black, TextAlign = SKTextAlign.Center, IsAntialias = true };
+        helper._font.Typeface = SKTypeface.Default;
+        helper._font.Size = 20;
+        helper._textPaint.TextAlign = SKTextAlign.Center;
 
         var origin = camera.Project(new Point3D(0, 0, 0));
         var baseRight = camera.Project(new Point3D(shape.Width, 0, 0));
-        DrawLength(canvas, font, paint, shape.Width, (origin.X + baseRight.X) / 2, origin.Y + 18);
+        DrawLength(canvas, helper._font, helper._textPaint, shape.Width, (origin.X + baseRight.X) / 2, origin.Y + 18);
 
         int x = 0;
         foreach (var (width, height) in shape.Sections)
         {
             var middle = camera.Project(new Point3D(x + width / 2f, height, 0));
-            DrawLength(canvas, font, paint, width, middle.X, middle.Y + 15);
+            DrawLength(canvas, helper._font, helper._textPaint, width, middle.X, middle.Y + 15);
             x += width;
         }
 
@@ -215,18 +208,18 @@ public static class PolyhedronIllustration
         var right = shape.Sections[^1];
         var leftMiddle = camera.Project(new Point3D(0, left.Height / 2f, 0));
         var rightMiddle = camera.Project(new Point3D(shape.Width, right.Height / 2f, depth.Z));
-        DrawLength(canvas, font, paint, left.Height, leftMiddle.X - 17, leftMiddle.Y);
-        DrawLength(canvas, font, paint, right.Height, rightMiddle.X + 17, rightMiddle.Y);
+        DrawLength(canvas, helper._font, helper._textPaint, left.Height, leftMiddle.X - 17, leftMiddle.Y);
+        DrawLength(canvas, helper._font, helper._textPaint, right.Height, rightMiddle.X + 17, rightMiddle.Y);
 
         if (shape.Sections.Count == 3 && left.Height == right.Height)
         {
             int step = shape.Sections[1].Height - left.Height;
             var riser = camera.Project(new Point3D(left.Width, left.Height + step / 2f, 0));
-            DrawLength(canvas, font, paint, Math.Abs(step), riser.X + (step < 0 ? 17 : -17), riser.Y);
+            DrawLength(canvas, helper._font, helper._textPaint, Math.Abs(step), riser.X + (step < 0 ? 17 : -17), riser.Y);
         }
 
         var depthMiddle = camera.Project(new Point3D(shape.Width, right.Height, depth.Z * 0.38f));
-        DrawLength(canvas, font, paint, shape.Depth, depthMiddle.X - 11, depthMiddle.Y - 6);
+        DrawLength(canvas, helper._font, helper._textPaint, shape.Depth, depthMiddle.X - 11, depthMiddle.Y - 6);
     }
 
     private static void DrawLength(SKCanvas canvas, SKFont font, SKPaint paint, int length, float x, float y)

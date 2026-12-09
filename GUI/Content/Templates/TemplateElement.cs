@@ -65,14 +65,17 @@ public class TemplateElement : ContentView
 		ToolTipProperties.SetText(status, "Вы выбрали только категорию задания.");
 
 		var dropBox = new Picker();
-		dropBox.SelectedIndexChanged += OnSelectChanged;
-		dropBox.SelectedIndexChanged += (sender, e) => OnChanged?.Invoke(this, EventArgs.Empty);
-
 		foreach (var i in TaskInfo.GetKeys())
 			dropBox.Items.Add(i);
 
+		dropBox.SelectedItem = dropBox.Items[2];
+
+		dropBox.SelectedIndexChanged += OnSelectChanged;
+		dropBox.SelectedIndexChanged += (sender, e) => OnChanged?.Invoke(this, EventArgs.Empty);
+
 		grid.Add(dropBox, 0, 0);
 
+		Dispatcher.Dispatch(() => OnSelectChanged(dropBox, EventArgs.Empty));
 
 		var button = new Button() { Text = "✕" };
 		button.Clicked += OnDeleteClicked;

@@ -30,6 +30,9 @@ namespace Converter
             //BoxTaskIllustrationsTester();
             //PrismTaskIllustrationsTester();
             //PyramidTaskIllustrationsTester();
+            //SphereTaskIllustrationsTester();
+            //ConeTaskIllustrationsTester();
+            //CylinderTaskIllustrationsTester();
             //PolyhedronTester();
             //CircleAnglesTester();
             //CirclePolygonsTester();
@@ -47,6 +50,9 @@ namespace Converter
                 //"ski_four_angles_test.pdf",
                 //"ski_angles_markers.pdf",
                 //"ski_angles_between_lines.pdf",
+                //"ski_sphere_tasks.pdf",
+                //"ski_cone_tasks.pdf",
+                //"ski_cylinder_tasks.pdf",
                 //"ski_box_diagonals.pdf",
                 //PolyhedronExamplesPdf,
                 //"ski_circle_angles.pdf",
@@ -1245,6 +1251,24 @@ namespace Converter
                 ? $"Т — широкий выступ {wide}"
                 : $"П — широкая стойка {wide}";
         }
+
+        public static void CylinderTaskIllustrationsTester() =>
+            DrawIllustrationExamples("ski_cylinder_tasks.pdf",
+                Enumerable.Range(1, 8).Select(number => ($"3.5.{number}", Array.Empty<string>())).ToArray(),
+                (canvas, area, task) => CylinderTaskIllustration.Draw(canvas, area, task.ID));
+
+        public static void ConeTaskIllustrationsTester() =>
+            DrawIllustrationExamples("ski_cone_tasks.pdf",
+                Enumerable.Range(1, 12).Select(number => ($"3.4.{number}", Array.Empty<string>())).ToArray(),
+                (canvas, area, task) => ConeTaskIllustration.Draw(canvas, area, task.ID));
+
+        public static void SphereTaskIllustrationsTester() =>
+            DrawIllustrationExamples("ski_sphere_tasks.pdf",
+                [
+                    .. Enumerable.Range(1, 4).Select(number => ($"3.6.{number}", Array.Empty<string>())),
+                    .. Enumerable.Range(1, 3).Select(number => ($"3.8.{number}", Array.Empty<string>()))
+                ],
+                (canvas, area, task) => SphereTaskIllustration.Draw(canvas, area, task.ID));
 
         public static void PyramidTaskIllustrationsTester() =>
             DrawIllustrationExamples("ski_pyramid_tasks.pdf",

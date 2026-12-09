@@ -9,6 +9,10 @@ public partial class App : Application
 
 	protected override Window CreateWindow(IActivationState? activationState)
 	{
-		return new Window(new MainPage());
+		var window = new Window(new MainPage());
+		window.MinimumWidth = 800;
+        window.MinimumHeight = 600;
+
+		return window;
 	}
 }
