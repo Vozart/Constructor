@@ -221,15 +221,15 @@ namespace Converter.Pdf
             _dictionary["3.6.4"] = (canvas, left, top, right, bottom) =>
                 SphereTaskIllustration.Draw(canvas, new SKRect(left, top, right, bottom), "3.6.4");
             // 3.7 Вписанный и описанный цилиндр
-            _dictionary["3.7.1"] = DrawStub;
-            _dictionary["3.7.2"] = DrawStub;
-            _dictionary["3.7.3"] = DrawStub;
+            _dictionary["3.7.1"] = DrawTask_3_7_for_1_to_3;         //правильно
+            _dictionary["3.7.2"] = DrawTask_3_7_for_1_to_3;         //правильно
+            _dictionary["3.7.3"] = DrawTask_3_7_for_1_to_3;         //правильно
             _dictionary["3.7.4"] = (canvas, left, top, right, bottom) =>
                 CylinderTaskIllustration.Draw(canvas, new SKRect(left, top, right, bottom), "3.7.4");
-            _dictionary["3.7.5"] = DrawStub;
-            _dictionary["3.7.6"] = DrawStub;
-            _dictionary["3.7.7"] = DrawStub;
-            _dictionary["3.7.8"] = DrawStub;
+            _dictionary["3.7.5"] = DrawTask_3_7_for_5_to_8;         //правильно
+            _dictionary["3.7.6"] = DrawTask_3_7_for_5_to_8;         //правильно
+            _dictionary["3.7.7"] = DrawTask_3_7_for_5_to_8;         //правильно
+            _dictionary["3.7.8"] = DrawTask_3_7_for_5_to_8;         //правильно
             // 3.8 Вписанная и описанная сфера
             _dictionary["3.8.1"] = (canvas, left, top, right, bottom) =>
                 SphereTaskIllustration.Draw(canvas, new SKRect(left, top, right, bottom), "3.8.1");
@@ -237,14 +237,14 @@ namespace Converter.Pdf
                 SphereTaskIllustration.Draw(canvas, new SKRect(left, top, right, bottom), "3.8.2");
             _dictionary["3.8.3"] = (canvas, left, top, right, bottom) =>
                 SphereTaskIllustration.Draw(canvas, new SKRect(left, top, right, bottom), "3.8.3");
-            _dictionary["3.8.4"] = DrawStub;
-            _dictionary["3.8.5"] = DrawStub;
-            _dictionary["3.8.6"] = DrawStub;
-            _dictionary["3.8.7"] = DrawStub;
-            _dictionary["3.8.8"] = DrawStub;
-            _dictionary["3.8.9"] = DrawStub;
-            _dictionary["3.8.10"] = DrawStub;
-            _dictionary["3.8.11"] = DrawStub;
+            _dictionary["3.8.4"] = DrawTask_3_8_for_4_to_7;         //правильно
+            _dictionary["3.8.5"] = DrawTask_3_8_for_4_to_7;         //правильно
+            _dictionary["3.8.6"] = DrawTask_3_8_for_4_to_7;         //правильно
+            _dictionary["3.8.7"] = DrawTask_3_8_for_4_to_7;         //правильно
+            _dictionary["3.8.8"] = DrawTask_3_8_for_8_to_11;        //правильно
+            _dictionary["3.8.9"] = DrawTask_3_8_for_8_to_11;        //правильно
+            _dictionary["3.8.10"] = DrawTask_3_8_for_8_to_11;       //правильно
+            _dictionary["3.8.11"] = DrawTask_3_8_for_8_to_11;       //правильно
         }
         private DrawActionWithContext DrawCircleTask(string taskId) =>
             (canvas, left, top, right, bottom, inputData) =>
@@ -521,6 +521,25 @@ namespace Converter.Pdf
             SKPoint[] fromB = { pts[1], pts[0], pts[2] };
             helper.DrawHeight(canvas, fromB, "H", markers: markers);
         }  
-
+        private void DrawTask_3_7_for_1_to_3(SKCanvas canvas, float left, float top, float right, float bottom)
+        {
+            using var helper = new OneFigureInAnotherHelper();
+            helper.DrawBoxInCylindr(canvas, left, top, right, bottom, 0.13f);
+        }
+        private void DrawTask_3_7_for_5_to_8(SKCanvas canvas, float left, float top, float right, float bottom)
+        {
+            using var helper = new OneFigureInAnotherHelper();
+            helper.DrawCylindrInConus(canvas, left, top, right, bottom);
+        }
+        private void DrawTask_3_8_for_4_to_7(SKCanvas canvas, float left, float top, float right, float bottom)
+        {
+            using var helper = new OneFigureInAnotherHelper();
+            helper.DrawCylindrInSphera(canvas, left, top, right, bottom);
+        }
+        private void DrawTask_3_8_for_8_to_11(SKCanvas canvas, float left, float top, float right, float bottom)
+        {
+            using var helper = new OneFigureInAnotherHelper();
+            helper.DrawSpheraInConus(canvas, left, top, right, bottom);
+        }
     }
 }
