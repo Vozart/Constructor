@@ -38,9 +38,16 @@ namespace Converter
             Area area = GetArea(left, top, right, bottom);
             if (!area.IsValid) return null;
 
-            SKPoint A = new SKPoint(area.Left, area.Top);
-            SKPoint B = new SKPoint(area.Right, area.Bottom);
-            SKPoint C = new SKPoint(area.Left, area.Bottom);
+            // Разные катеты разводят высоту, медиану и биссектрису из C.
+            const float heightToWidth = 0.5f;
+            float width = MathF.Min(area.W, area.H / heightToWidth);
+            float height = width * heightToWidth;
+            float x = (area.Left + area.Right - width) / 2f;
+            float y = (area.Top + area.Bottom + height) / 2f;
+
+            SKPoint A = new SKPoint(x, y - height);
+            SKPoint B = new SKPoint(x + width, y);
+            SKPoint C = new SKPoint(x, y);
 
             DrawFigure(canvas, A, B, C);
             markers?.DrawRightAngleMark(canvas, C, A, B, size: 7);

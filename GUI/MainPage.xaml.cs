@@ -163,7 +163,7 @@ public partial class MainPage : ContentPage
             await DisplayAlertAsync("Ошибка", "Вариант пуст!", "Закрыть");
             return;
         }
-        else if (_variantsId.Any(x => x.Count('.') <= 1 || x == "" || x is null))
+        else if (_variantsId.Any(x => string.IsNullOrEmpty(x) || x.Count('.') <= 1))
         {    
             await DisplayAlertAsync("Ошибка", "В варианте есть невыбранные задачи", "Закрыть");
             return;
@@ -190,23 +190,30 @@ public partial class MainPage : ContentPage
 
     public async Task SavePDFFileAsync()
     {
-        if (!await RequestStoragePermissionsAsync())
-        {
-            await Toast.Make("Нет разрешений для сохранения файла").Show();
-            return;
-        }
-
-        using var stream = _tabs[_index].mix.IsChecked
-            ? new MemoryStream(_converter.GeneratePDF(_generator.GenerateData(_variantsId.OrderBy(_ => RandomProvider.Random.Next()).ToArray())))
-            : new MemoryStream(_converter.GeneratePDF(_generator.GenerateData(_variantsId)));
-
         try
         {
+            if (!await RequestStoragePermissionsAsync())
+            {
+                await Toast.Make("Нет разрешений для сохранения файла").Show();
+                return;
+            }
+
+            string[] taskIds = _tabs[_index].mix.IsChecked
+                ? _variantsId.OrderBy(_ => RandomProvider.Random.Next()).ToArray()
+                : _variantsId;
+            using var stream = new MemoryStream(_converter.GeneratePDF(_generator.GenerateData(taskIds)));
+
             var result = await FileSaver.Default.SaveAsync("Вариант.pdf", stream);
+            result.EnsureSuccess();
+        }
+        catch (OperationCanceledException)
+        {
+            // Пользователь закрыл диалог сохранения.
         }
         catch (Exception ex)
         {
-            await DisplayAlertAsync("Ошибка", "Что-то пошло не так", "Закрыть");
+            System.Diagnostics.Debug.WriteLine(ex);
+            await DisplayAlertAsync("Ошибка", "Не удалось создать или сохранить PDF. Попробуйте ещё раз.", "Закрыть");
         }
     }
 

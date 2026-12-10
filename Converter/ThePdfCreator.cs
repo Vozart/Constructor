@@ -35,8 +35,9 @@ namespace Converter.Pdf
         {
             if (tds==null || tds.Length==0) return Array.Empty<byte>();         
 
-            string bufer = "bufer.pdf";
-            using (var document = SKDocument.CreatePdf(bufer))
+            using var buffer = new MemoryStream();
+            using (var document = SKDocument.CreatePdf(buffer)
+                ?? throw new IOException("Не удалось создать PDF-документ."))
             {
                 ThePdfOutOfLimitLogic limit_logic = new ThePdfOutOfLimitLogic(document, width_of_page, heigh_of_page, margin);
                 int taskNumber = 1; // нумерация задач
@@ -70,9 +71,7 @@ namespace Converter.Pdf
                 DrawAnswersPage(document, tds);
                 document.Close();
             }
-            byte[] bytes = File.ReadAllBytes(bufer);
-            if (File.Exists(bufer)) File.Delete(bufer);
-            return bytes;
+            return buffer.ToArray();
         }
         /// <summary>
         /// Метод замера высоты текста. 
