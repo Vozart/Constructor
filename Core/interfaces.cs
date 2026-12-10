@@ -23,5 +23,6 @@ public interface ITasksGenerator
 public interface IPDFMaker
 {
     byte[] GeneratePDF(TaskData[] tds);
+    byte[] GeneratePDF(TaskData[][] variants);
     byte[] GeneratePDF((string, TaskData[])[] variants);
 }
