@@ -57,7 +57,7 @@ namespace Generator.Tasks.Block3
             {
                 var rnd = RandomProvider.Random;
                 (string r, string v, string h)[] variants = {
-                    ("3", "36", "1"), ("4", "96", "1.5"), ("12", "115.2", "0.2"), ("8", "102.4", "0.4"), ("2", "48", "3")
+                    ("2", "16", "1"), ("2", "24", "1.5"), ("2", "48", "3"), ("3", "36", "1"), ("3", "72", "2")
                 };
 
                 var (r, v, h) = variants[rnd.Next(variants.Length)];
@@ -77,10 +77,10 @@ namespace Generator.Tasks.Block3
                 // При h = k/π объём π*r²*h равен k*(a²+b²)/4.
                 (int a, int b, int heightNumerator)[] variants =
                 [
-                    (10, 9, 2),
-                    (1, 8, 6),
-                    (20, 21, 4),
-                    (7, 24, 8),
+                    (3, 4, 2),
+                    (3, 4, 4),
+                    (4, 3, 8),
+                    (6, 8, 4),
                 ];
 
                 var (a, b, heightNumerator) = variants[RandomProvider.Random.Next(variants.Length)];

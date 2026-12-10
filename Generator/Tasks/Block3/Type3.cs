@@ -18,8 +18,8 @@ namespace Generator.Tasks.Block3
             {
                 var rnd = RandomProvider.Random;
                 (string d, string h, string l)[] variants = {
-                    ("18", "40", "41"), ("32", "30", "34"), ("24", "35", "37"),
-                    ("14", "24", "25"), ("30", "20", "25"), ("10", "12", "13")
+                    ("6", "4", "5"), ("8", "3", "5"), ("12", "8", "10"),
+                    ("16", "6", "10"), ("10", "12", "13")
                 };
 
                 var (d, h, l) = variants[rnd.Next(variants.Length)];
@@ -38,8 +38,8 @@ namespace Generator.Tasks.Block3
             {
                 var rnd = RandomProvider.Random;
                 (string d, string h, string l)[] variants = {
-                    ("18", "40", "41"), ("32", "30", "34"), ("24", "35", "37"),
-                    ("14", "24", "25"), ("30", "20", "25"), ("10", "12", "13")
+                    ("6", "4", "5"), ("8", "3", "5"), ("12", "8", "10"),
+                    ("16", "6", "10"), ("10", "12", "13")
                 };
 
                 var (d, h, l) = variants[rnd.Next(variants.Length)];
@@ -58,8 +58,8 @@ namespace Generator.Tasks.Block3
             {
                 var rnd = RandomProvider.Random;
                 (string d, string h, string l)[] variants = {
-                    ("18", "40", "41"), ("32", "30", "34"), ("24", "35", "37"),
-                    ("14", "24", "25"), ("30", "20", "25"), ("10", "12", "13")
+                    ("6", "4", "5"), ("8", "3", "5"), ("12", "8", "10"),
+                    ("16", "6", "10"), ("10", "12", "13")
                 };
 
                 var (d, h, l) = variants[rnd.Next(variants.Length)];
@@ -119,7 +119,7 @@ namespace Generator.Tasks.Block3
                 var rnd = RandomProvider.Random;
                 (string h, string l, string v)[] variants = {
                     ("3", "5", "32"), ("2", "4", "16"), ("3", "4", "14"),
-                    ("5", "13", "480"), ("6", "10", "256")
+                    ("4", "5", "24"), ("2", "5", "28"), ("6", "7", "52")
                 };
 
                 var (h, l, v) = variants[rnd.Next(variants.Length)];
@@ -139,11 +139,11 @@ namespace Generator.Tasks.Block3
                 var rnd = RandomProvider.Random;
                 // Сторона основания = k√2. Передаем строку "k√2"
                 (string a, string l, string v)[] variants = {
-                    ("15√2", "17", "1200"),
-                    ("21√2", "29", "5880"),
-                    ("35√2", "37", "9800"),
-                    ("5√2", "13", "200"),
-                    ("10√2", "26", "1600")
+                    ("3√2", "5", "24"),
+                    ("4√2", "5", "32"),
+                    ("6√2", "10", "192"),
+                    ("8√2", "10", "256"),
+                    ("5√2", "13", "200")
                 };
 
                 var (a, l, v) = variants[rnd.Next(variants.Length)];
@@ -183,10 +183,9 @@ namespace Generator.Tasks.Block3
             {
                 var rnd = RandomProvider.Random;
                 (string a, string l, string s)[] variants = {
-                    ("18", "15", "756"),
-                    ("16", "17", "736"),
+                    ("6", "5", "84"),
+                    ("8", "5", "112"),
                     ("12", "10", "336"),
-                    ("14", "25", "868"),
                     ("10", "13", "340")
                 };
 
@@ -246,11 +245,10 @@ namespace Generator.Tasks.Block3
             {
                 var rnd = RandomProvider.Random;
                 (string a, string l, string h)[] variants = {
-                    ("2.5", "6.5", "6"),
-                    ("2.4", "7.4", "7"),
-                    ("4", "8.5", "7.5"),
-                    ("4", "4.1", "0.9"),
+                    ("3", "5", "4"),
+                    ("4", "5", "3"),
                     ("6", "10", "8"),
+                    ("8", "10", "6"),
                     ("5", "13", "12")
                 };
 

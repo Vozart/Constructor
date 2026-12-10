@@ -57,6 +57,9 @@ namespace Converter
             if (arcCount < 1) arcCount = 1;
             if (arcCount > 3) arcCount = 3;
 
+            using var arcPaint = _strokePaint.Clone();
+            arcPaint.StrokeWidth *= 0.65f;
+
             // Углы направлений от вершины к p1 и p2
             float angle1 = (float)Math.Atan2(p1.Y - vertex.Y, p1.X - vertex.X);
             float angle2 = (float)Math.Atan2(p2.Y - vertex.Y, p2.X - vertex.X);
@@ -96,7 +99,7 @@ namespace Converter
                 path.Reset();
                 path.AddArc(oval, startDeg, sweepDeg);
 
-                canvas.DrawPath(path, _strokePaint);
+                canvas.DrawPath(path, arcPaint);
             }
         }
 

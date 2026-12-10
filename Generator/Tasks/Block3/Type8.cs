@@ -30,7 +30,7 @@ namespace Generator.Tasks.Block3
             public void GenerateData(TaskData td)
             {
                 var rnd = RandomProvider.Random;
-                int a = rnd.Next(1, 7) * 3;
+                int a = rnd.Next(1, 3) * 6;
 
                 decimal v = a * a * a / 6m;
 
@@ -54,7 +54,7 @@ namespace Generator.Tasks.Block3
             public void GenerateData(TaskData td)
             {
                 var rnd = RandomProvider.Random;
-                int r = rnd.Next(2, 7);
+                int r = rnd.Next(1, 5);
 
                 int v = 8 * r * r * r;
 
@@ -78,7 +78,7 @@ namespace Generator.Tasks.Block3
             public void GenerateData(TaskData td)
             {
                 var rnd = RandomProvider.Random;
-                int r = rnd.Next(7, 20);
+                int r = rnd.Next(2, 6);
 
                 int v = 8 * r * r * r;
 

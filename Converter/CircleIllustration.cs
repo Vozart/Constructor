@@ -40,19 +40,19 @@ public static class CircleIllustration
             "1.6.9" => TangentAndRadius(90 - Value(0), secondIntersection: true),
             "1.6.10" => TwoTangents(Value(0)),
             "1.6.11" => TwoSecants(Value(0), Value(1)),
-            "1.7.1" => TangentialQuadrilateral(Value(0), Value(1), Value(2), data[0], data[1], data[2]),
-            "1.7.2" => OppositeSides(Value(0), Value(1), data[0], data[1]),
-            "1.7.3" => OppositeSides(Value(1), Value(0) / 2 - Value(1), data[1], null),
+            "1.7.1" => TangentialQuadrilateral(Value(0), Value(1), Value(2)),
+            "1.7.2" => OppositeSides(Value(0), Value(1)),
+            "1.7.3" => OppositeSides(Value(1), Value(0) / 2 - Value(1)),
             "1.7.4" => TangentialTrapezoid(Value(0) / 2 - Value(1), Value(1),
-                Value(0) / 2 - Value(1), null, data[1], rightAngle: true),
+                Value(0) / 2 - Value(1), rightAngle: true),
             "1.7.5" => TangentialTrapezoid(Value(0), Value(1),
-                Math.Min(Value(0), Value(1)) * 0.65f, data[0], data[1]),
+                Math.Min(Value(0), Value(1)) * 0.65f),
             "1.8.1" => CyclicDiagonals(Value(0), Value(1), task.ID),
             "1.8.2" => CyclicDiagonals(Value(0) - Value(1), Value(1), task.ID),
             "1.8.3" => CyclicDiagonals(Value(1), Value(0) - Value(1), task.ID),
             "1.8.4" => OppositeAngles(Value(0)),
             "1.8.5" or "1.8.6" => AdjacentAngles(Value(0), Value(1)),
-            "1.9.1" => ChordAngles(2 * Value(1), showCenter: true, chordText: data[0]),
+            "1.9.1" => ChordAngles(2 * Value(1), showCenter: true, showChord: true),
             _ => throw new ArgumentException("Нет чертежа окружности для этой задачи.", nameof(task))
         };
 
@@ -70,7 +70,7 @@ public static class CircleIllustration
         }
     }
 
-    private static Diagram ChordAngles(float arc, bool showCenter = false, string? chordText = null)
+    private static Diagram ChordAngles(float arc, bool showCenter = false, bool showChord = false)
     {
         var diagram = new Diagram();
         float start = 90 - arc / 2;
@@ -79,19 +79,18 @@ public static class CircleIllustration
         diagram.OnCircle("C", 270);
         if (showCenter)
             diagram.Point("O", Vector2.Zero);
-        if (showCenter && chordText is null)
+        if (showCenter && !showChord)
         {
             diagram.Connect("AOB");
             diagram.Angle("AOB");
         }
         diagram.Connect("ACB");
         diagram.Angle("ACB");
-        if (chordText is null)
+        if (!showChord)
             diagram.Arc(start, arc);
         else
         {
             diagram.Connect("AB");
-            diagram.Length("AB", chordText);
             diagram.Connect("OA");
         }
         return diagram;
@@ -191,8 +190,7 @@ public static class CircleIllustration
         return diagram;
     }
 
-    private static Diagram TangentialQuadrilateral(float ab, float bc, float da,
-        string? abText, string? bcText, string? daText)
+    private static Diagram TangentialQuadrilateral(float ab, float bc, float da)
     {
         // Выбираем длины касательных из A, B, C и D. Четвёртая сторона определяется по теореме Пито.
         float min = Math.Max(0, ab - bc);
@@ -223,22 +221,16 @@ public static class CircleIllustration
         }
 
         diagram.Connect("ABCDA");
-        diagram.Length("AB", abText);
-        diagram.Length("BC", bcText);
-        diagram.Length("DA", daText);
         return diagram;
     }
 
-    private static Diagram OppositeSides(float ab, float cd, string abText, string? cdText)
+    private static Diagram OppositeSides(float ab, float cd)
     {
         float leg = (ab + cd) / 2;
-        var diagram = TangentialQuadrilateral(ab, leg, leg, abText, null, null);
-        diagram.Length("CD", cdText);
-        return diagram;
+        return TangentialQuadrilateral(ab, leg, leg);
     }
 
-    private static Diagram TangentialTrapezoid(float left, float right, float height,
-        string? leftText, string? rightText, bool rightAngle = false)
+    private static Diagram TangentialTrapezoid(float left, float right, float height, bool rightAngle = false)
     {
         float leftInset = MathF.Sqrt(Math.Max(0, left * left - height * height));
         float rightInset = MathF.Sqrt(Math.Max(0, right * right - height * height));
@@ -249,8 +241,6 @@ public static class CircleIllustration
         diagram.Point("C", new Vector2(baseWidth - rightInset, height));
         diagram.Point("D", new Vector2(baseWidth, 0));
         diagram.Connect("ABCDA");
-        diagram.Length("AB", leftText);
-        diagram.Length("CD", rightText);
         if (rightAngle)
             diagram.Angle("BAD", right: true);
         return diagram;
@@ -318,7 +308,6 @@ public static class CircleIllustration
         private readonly List<(Vector2 Start, Vector2 End)> lines = new();
         private readonly List<(float Start, float Sweep)> arcs = new();
         private readonly List<(string Name, bool Right)> angles = new();
-        private readonly List<(string Side, string Text)> lengths = new();
 
         public void Point(string name, Vector2 point) => points.Add(name, point);
 
@@ -345,12 +334,6 @@ public static class CircleIllustration
 
         public void Angle(string name, bool right = false) => angles.Add((name, right));
         public void Arc(float start, float sweep) => arcs.Add((start, sweep));
-
-        public void Length(string side, string? text)
-        {
-            if (text is not null)
-                lengths.Add((side, text));
-        }
 
         private Vector2 At(char name) => points[name.ToString()];
 
@@ -418,19 +401,6 @@ public static class CircleIllustration
                 else
                     markers.DrawAngleArc(canvas, Project(vertex), Project(At(name[0])), Project(At(name[2])), radius: mark);
 
-            }
-
-            helper._font.Size = 18;
-            helper._textPaint.TextSize = helper._font.Size;
-            foreach (var (side, text) in lengths)
-            {
-                Vector2 a = At(side[0]);
-                Vector2 b = At(side[1]);
-                Vector2 normal = new(-(b - a).Y, (b - a).X);
-                Vector2 midpoint = (a + b) / 2;
-                if (Vector2.Dot(normal, midpoint - center) < 0)
-                    normal = -normal;
-                PlaceLabel(text, midpoint, normal, 14);
             }
 
             SKPoint Project(Vector2 point) => new(Width / 2f + (point.X - middle.X) * scale,

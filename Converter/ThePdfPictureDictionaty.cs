@@ -29,24 +29,24 @@ namespace Converter.Pdf
             // ============================================================
             // Блок 1. Планиметрия
             // 1.1 Углы треугольников
-            _dictionary["1.1.1"] = DrawTask_1_1_1_and_2_and_1_5_1;  //правильно
-            _dictionary["1.1.2"] = DrawTask_1_1_1_and_2_and_1_5_1;  //правильно
-            _dictionary["1.1.3"] = DrawTask_1_1_3_and_4;            //правильно
-            _dictionary["1.1.4"] = DrawTask_1_1_3_and_4;            //правильно
+            _contextdictionary["1.1.1"] = DrawIsoscelesTask("1.1.1");
+            _contextdictionary["1.1.2"] = DrawIsoscelesTask("1.1.2");
+            _contextdictionary["1.1.3"] = DrawIsoscelesTask("1.1.3");
+            _contextdictionary["1.1.4"] = DrawIsoscelesTask("1.1.4");
             _dictionary["1.1.5"] = DrawTask_1_1_5;                  //правильно
             _dictionary["1.1.6"] = DrawTask_1_1_6_and_7;            //правильно
             _dictionary["1.1.7"] = DrawTask_1_1_6_and_7;            //правильно
             _dictionary["1.1.8"] = DrawTask_1_1_8_and_9;            //правильно
             _dictionary["1.1.9"] = DrawTask_1_1_8_and_9;            //правильно
             _dictionary["1.1.10"] = DrawTask_1_1_10;                //правильно
-            _dictionary["1.1.11"] = DrawTask_1_1_11_and_12;         //правильно
-            _dictionary["1.1.12"] = DrawTask_1_1_11_and_12;         //правильно
+            _contextdictionary["1.1.11"] = DrawTask_1_1_11_and_12;         //правильно
+            _contextdictionary["1.1.12"] = DrawTask_1_1_11_and_12;         //правильно
             // 1.2 "четырехугольники"
             _dictionary["1.2.1"] = DrawTask_1_2_1;                  //правильно
             _contextdictionary["1.2.2"] = DrawTask_1_2_2;
             _dictionary["1.2.3"] = DrawTask_1_2_3_and_4;            //правильно
             _dictionary["1.2.4"] = DrawTask_1_2_3_and_4;            //правильно
-            _dictionary["1.2.5"] = DrawTask_1_2_5;                  //изменил значения в генераторе
+            _contextdictionary["1.2.5"] = DrawTask_1_2_5;                  //изменил значения в генераторе
             // 1.3 Площадь и Теорема Пифагора
             _dictionary["1.3.1"] = DrawTask_1_3_1;                  //правильно
             _dictionary["1.3.2"] = DrawTask_1_3_2_and_3;            //правильно
@@ -60,7 +60,7 @@ namespace Converter.Pdf
             _dictionary["1.4.3"] = DrawTask_1_4_1_and_2_and_3;      //правильно
             _dictionary["1.4.4"] = DrawTask_1_4_4;                  //правильно
             // 1.5 Синус, косинус, тангенс
-            _dictionary["1.5.1"] = DrawTask_1_1_1_and_2_and_1_5_1;  //правильно
+            _dictionary["1.5.1"] = DrawTask_1_5_1;  //правильно
             _dictionary["1.5.2"] = DrawTask_1_5_for_2_to_6;         //правильно
             _dictionary["1.5.3"] = DrawTask_1_5_for_2_to_6;         //правильно
             _dictionary["1.5.4"] = DrawTask_1_5_for_2_to_6;         //правильно
@@ -71,32 +71,32 @@ namespace Converter.Pdf
             _dictionary["1.5.9"] = DrawTask_1_5_9;                  //правильно
             _dictionary["1.5.10"] = DrawTask_1_5_10;                //правильно
             // 1.6 Вписанные и центральные углы
-            _dictionary["1.6.1"] = DrawStub; // Окружность, центральный и вписанный
-            _dictionary["1.6.2"] = DrawStub; // Окружность, центральный и вписанный
-            _dictionary["1.6.3"] = DrawStub; // Окружность, диаметры
-            _dictionary["1.6.4"] = DrawStub; // Окружность, диаметры
+            _contextdictionary["1.6.1"] = DrawCircleTask("1.6.1");
+            _contextdictionary["1.6.2"] = DrawCircleTask("1.6.2");
+            _contextdictionary["1.6.3"] = DrawCircleTask("1.6.3");
+            _contextdictionary["1.6.4"] = DrawCircleTask("1.6.4");
             _contextdictionary["1.6.5"] = DrawCircleTask("1.6.5");
             _contextdictionary["1.6.6"] = DrawCircleTask("1.6.6");
-            _dictionary["1.6.7"] = DrawStub; // Окружность, касательная
-            _dictionary["1.6.8"] = DrawStub; // Окружность, касательная
-            _dictionary["1.6.9"] = DrawStub; // Окружность, касательная и секущая
+            _contextdictionary["1.6.7"] = DrawCircleTask("1.6.7");
+            _contextdictionary["1.6.8"] = DrawCircleTask("1.6.8");
+            _contextdictionary["1.6.9"] = DrawCircleTask("1.6.9");
             _contextdictionary["1.6.10"] = DrawCircleTask("1.6.10");
             _contextdictionary["1.6.11"] = DrawCircleTask("1.6.11");
             // 1.7 Вписанная окружность
-            _dictionary["1.7.1"] = DrawStub; // Четырехугольник с вписанной окружностью
-            _dictionary["1.7.2"] = DrawStub; // Четырехугольник с вписанной окружностью
-            _dictionary["1.7.3"] = DrawStub; // Четырехугольник с вписанной окружностью
-            _dictionary["1.7.4"] = DrawStub; // Прямоугольная трапеция с окружностью
-            _dictionary["1.7.5"] = DrawStub; // Трапеция с окружностью
+            _contextdictionary["1.7.1"] = DrawCircleTask("1.7.1");
+            _contextdictionary["1.7.2"] = DrawCircleTask("1.7.2");
+            _contextdictionary["1.7.3"] = DrawCircleTask("1.7.3");
+            _contextdictionary["1.7.4"] = DrawCircleTask("1.7.4");
+            _contextdictionary["1.7.5"] = DrawCircleTask("1.7.5");
             // 1.8 Описанная окружность
-            _dictionary["1.8.1"] = DrawStub; // Четырехугольник в окружности
-            _dictionary["1.8.2"] = DrawStub; // Четырехугольник в окружности
+            _contextdictionary["1.8.1"] = DrawCircleTask("1.8.1");
+            _contextdictionary["1.8.2"] = DrawCircleTask("1.8.2");
             _contextdictionary["1.8.3"] = DrawCircleTask("1.8.3");
-            _dictionary["1.8.4"] = DrawStub; // Четырехугольник в окружности
-            _dictionary["1.8.5"] = DrawStub; // Четырехугольник в окружности
-            _dictionary["1.8.6"] = DrawStub; // Четырехугольник в окружности
+            _contextdictionary["1.8.4"] = DrawCircleTask("1.8.4");
+            _contextdictionary["1.8.5"] = DrawCircleTask("1.8.5");
+            _contextdictionary["1.8.6"] = DrawCircleTask("1.8.6");
             // 1.9 Расширенная теорема синусов
-            _dictionary["1.9.1"] = DrawStub; // Треугольник с описанной окружностью
+            _contextdictionary["1.9.1"] = DrawCircleTask("1.9.1");
 
             // ============================================================
             // Блок 3. Стереометрия          
@@ -107,14 +107,14 @@ namespace Converter.Pdf
                 BoxTaskIllustration.Draw(canvas, new SKRect(left, top, right, bottom), "3.1.2");
             _dictionary["3.1.3"] = (canvas, left, top, right, bottom) =>
                 BoxTaskIllustration.Draw(canvas, new SKRect(left, top, right, bottom), "3.1.3");
-            _dictionary["3.1.4"] = DrawStub;
+            _contextdictionary["3.1.4"] = DrawPolyhedronTask("3.1.4");
             _contextdictionary["3.1.5"] = (canvas, left, top, right, bottom, inputData) =>
                 BoxTaskIllustration.Draw(canvas, new SKRect(left, top, right, bottom), "3.1.5", inputData);
             _dictionary["3.1.6"] = (canvas, left, top, right, bottom) =>
                 BoxTaskIllustration.Draw(canvas, new SKRect(left, top, right, bottom), "3.1.6");
             _dictionary["3.1.7"] = (canvas, left, top, right, bottom) =>
                 BoxTaskIllustration.Draw(canvas, new SKRect(left, top, right, bottom), "3.1.7");
-            _dictionary["3.1.8"] = DrawStub;
+            _contextdictionary["3.1.8"] = DrawPolyhedronTask("3.1.8");
             _contextdictionary["3.1.9"] = (canvas, left, top, right, bottom, inputData) =>
                 BoxTaskIllustration.Draw(canvas, new SKRect(left, top, right, bottom), "3.1.9", inputData);
             _dictionary["3.1.10"] = (canvas, left, top, right, bottom) =>
@@ -221,15 +221,15 @@ namespace Converter.Pdf
             _dictionary["3.6.4"] = (canvas, left, top, right, bottom) =>
                 SphereTaskIllustration.Draw(canvas, new SKRect(left, top, right, bottom), "3.6.4");
             // 3.7 Вписанный и описанный цилиндр
-            _dictionary["3.7.1"] = DrawTask_3_7_for_1_to_3;         //правильно
-            _dictionary["3.7.2"] = DrawTask_3_7_for_1_to_3;         //правильно
-            _dictionary["3.7.3"] = DrawTask_3_7_for_1_to_3;         //правильно
+            _dictionary["3.7.1"] = DrawTask_3_7_for_1_and_2;         //правильно
+            _dictionary["3.7.2"] = DrawTask_3_7_for_1_and_2;         //правильно
+            _dictionary["3.7.3"] = DrawTask_3_7_3;         //правильно
             _dictionary["3.7.4"] = (canvas, left, top, right, bottom) =>
                 CylinderTaskIllustration.Draw(canvas, new SKRect(left, top, right, bottom), "3.7.4");
-            _dictionary["3.7.5"] = DrawTask_3_7_for_5_to_8;         //правильно
-            _dictionary["3.7.6"] = DrawTask_3_7_for_5_to_8;         //правильно
-            _dictionary["3.7.7"] = DrawTask_3_7_for_5_to_8;         //правильно
-            _dictionary["3.7.8"] = DrawTask_3_7_for_5_to_8;         //правильно
+            _dictionary["3.7.5"] = DrawTask_3_7_for_5_and_6;         //правильно
+            _dictionary["3.7.6"] = DrawTask_3_7_for_5_and_6;         //правильно
+            _dictionary["3.7.7"] = DrawTask_3_7_for_7_and_8;         //правильно
+            _dictionary["3.7.8"] = DrawTask_3_7_for_7_and_8;         //правильно
             // 3.8 Вписанная и описанная сфера
             _dictionary["3.8.1"] = (canvas, left, top, right, bottom) =>
                 SphereTaskIllustration.Draw(canvas, new SKRect(left, top, right, bottom), "3.8.1");
@@ -253,6 +253,16 @@ namespace Converter.Pdf
                     DrawStub(canvas, left, top, right, bottom);
                 else
                     CircleIllustration.Draw(canvas, new SKRect(left, top, right, bottom),
+                        new TaskData { ID = taskId, InputData = inputData });
+            };
+
+        private DrawActionWithContext DrawPolyhedronTask(string taskId) =>
+            (canvas, left, top, right, bottom, inputData) =>
+            {
+                if (inputData.Length == 0)
+                    DrawStub(canvas, left, top, right, bottom);
+                else
+                    PolyhedronIllustration.Draw(canvas, new SKRect(left, top, right, bottom),
                         new TaskData { ID = taskId, InputData = inputData });
             };
 
@@ -294,18 +304,56 @@ namespace Converter.Pdf
         }
         // =========================================================
         // Методы отрисовки конкретных задач.
-        private void DrawTask_1_1_1_and_2_and_1_5_1(SKCanvas canvas, float left, float top, float right, float bottom)     
+        private void DrawTask_1_5_1(SKCanvas canvas, float left, float top, float right, float bottom)     
         {
             using var helper = new TriangleHelper();
             using var markers = new AnglesMarkersHelper();
             helper.RavnobedrennyWithExternalAngle(canvas, left, top, right, bottom, markers: markers);
         }  
-        private void DrawTask_1_1_3_and_4(SKCanvas canvas, float left, float top, float right, float bottom)     
+        private DrawActionWithContext DrawIsoscelesTask(string taskId) =>
+            (canvas, left, top, right, bottom, inputData) =>
+            {
+                float given = inputData.Length > 0 && int.TryParse(inputData[0], out int value)
+                    ? value
+                    : taskId == "1.1.3" ? 120 : 60;
+                float apexAngle = taskId switch
+                {
+                    "1.1.1" => 180 - 2 * given,
+                    "1.1.3" => 2 * given - 180,
+                    _ => given
+                };
+                DrawIsoscelesTriangle(canvas, left, top, right, bottom, apexAngle,
+                    extendBase: taskId is "1.1.3" or "1.1.4");
+            };
+
+        private static void DrawIsoscelesTriangle(SKCanvas canvas, float left, float top, float right, float bottom,
+            float apexAngle, bool extendBase = false)
         {
             using var helper = new TriangleHelper();
             using var markers = new AnglesMarkersHelper();
-            helper.RavnobedrennyWithExternalAngle(canvas, left, top, right, bottom, drawExternalAngle: true, markers: markers);
-        } 
+            var area = helper.GetArea(left, top, right, bottom);
+            if (!area.IsValid) return;
+
+            float tangent = MathF.Tan(apexAngle * MathF.PI / 360);
+            float halfBase = MathF.Min(area.W / (extendBase ? 2.5f : 2), area.H * tangent);
+            float height = halfBase / tangent;
+            float extension = extendBase ? halfBase / 2 : 0;
+            float x = (area.Left + area.Right - extension) / 2;
+            float y = (area.Top + area.Bottom + height) / 2;
+            var A = new SKPoint(x - halfBase, y);
+            var B = new SKPoint(x + halfBase, y);
+            var C = new SKPoint(x, y - height);
+
+            helper.DrawFigure(canvas, A, B, C);
+            markers.DrawSegmentTicks(canvas, A, C);
+            markers.DrawSegmentTicks(canvas, B, C);
+            if (extendBase)
+            {
+                var D = new SKPoint(B.X + extension, y);
+                canvas.DrawLine(B, D, helper._strokePaint);
+                helper.DrawVertexLabel(canvas, D, "D", helper.GetCentroid([A, B, C]));
+            }
+        }
         private void DrawTask_1_1_5(SKCanvas canvas, float left, float top, float right, float bottom)     
         {
             using var helper = new TriangleHelper();
@@ -347,15 +395,33 @@ namespace Converter.Pdf
             helper.DrawMedian(canvas, from_C_orientation, "M");
             helper.DrawHeight(canvas, from_C_orientation, "H", markers: markers);
         }
-        private void DrawTask_1_1_11_and_12(SKCanvas canvas, float left, float top, float right, float bottom)     
+        private void DrawTask_1_1_11_and_12(SKCanvas canvas, float left, float top, float right, float bottom,
+            string[] inputData)
         {
             using var helper = new TriangleHelper();
             using var markers = new AnglesMarkersHelper();
-            SKPoint[]? pt = helper.Ostrougolny(canvas, left, top, right, bottom);
-            helper.DrawBisector(canvas, pt, "D");
-            SKPoint D = helper.BisectorIntersection(pt[0], pt[1], pt[2]);
-            markers.DrawAngleArc(canvas, pt[0], pt[1], D, radius: 12);
-            markers.DrawAngleArc(canvas, pt[0], D, pt[2], radius: 17);
+            var area = helper.GetArea(left, top, right, bottom);
+            if (!area.IsValid) return;
+
+            const float radians = MathF.PI / 180;
+            float angleC = inputData.Length >= 2 ? (float)Parser.ParseTrig(inputData[0]) : 60;
+            float angleA = inputData.Length >= 2 ? 2 * (float)Parser.ParseTrig(inputData[1]) : 60;
+            float angleB = 180 - angleC - angleA;
+            float ac = MathF.Sin(angleB * radians) / MathF.Sin(angleA * radians);
+            var apex = new SKPoint(ac * MathF.Cos(angleC * radians), -ac * MathF.Sin(angleC * radians));
+            float minX = MathF.Min(0, apex.X);
+            float maxX = MathF.Max(1, apex.X);
+            float scale = MathF.Min(area.W / (maxX - minX), area.H / -apex.Y);
+            var C = new SKPoint((area.Left + area.Right - (minX + maxX) * scale) / 2,
+                (area.Top + area.Bottom - apex.Y * scale) / 2);
+            var A = new SKPoint(C.X + apex.X * scale, C.Y + apex.Y * scale);
+            var B = new SKPoint(C.X + scale, C.Y);
+            helper.DrawFigure(canvas, A, B, C);
+            helper.DrawBisector(canvas, [A, B, C], "D");
+            SKPoint D = helper.BisectorIntersection(A, B, C);
+            float arcRadius = MathF.Min(12, (D - A).Length * 0.45f);
+            markers.DrawAngleArc(canvas, A, B, D, radius: arcRadius);
+            markers.DrawAngleArc(canvas, A, D, C, radius: arcRadius * 1.4f);
         }
         private void DrawTask_1_2_1(SKCanvas canvas, float left, float top, float right, float bottom)
         {
@@ -416,14 +482,28 @@ namespace Converter.Pdf
             using var helper = new FourAngleHelper();
             helper.Parallelogram(canvas, left, top, right, bottom);
         }
-        private void DrawTask_1_2_5(SKCanvas canvas, float left, float top, float right, float bottom)
+        private void DrawTask_1_2_5(SKCanvas canvas, float left, float top, float right, float bottom,
+            string[] inputData)
         {
             using var helper = new FourAngleHelper();
             using var markers = new AnglesMarkersHelper();
-            SKPoint[]? r = helper.Rhomb(canvas, left, top, right, bottom);
-            // это диагональ
-            canvas.DrawLine(r[1], r[3], helper._strokePaint);
-            markers.DrawAngleArc(canvas, r[3], r[1], r[2], radius: 12);
+            var area = helper.GetArea(left, top, right, bottom);
+            if (!area.IsValid) return;
+
+            float angleA = inputData.Length > 0 ? (float)Parser.ParseTrig(inputData[0]) : 60;
+            float tangent = MathF.Tan(angleA * MathF.PI / 360);
+            float halfHeight = MathF.Min(area.H / 2, area.W / (2 * tangent));
+            float halfWidth = halfHeight * tangent;
+            float x = (area.Left + area.Right) / 2;
+            float y = (area.Top + area.Bottom) / 2;
+            var A = new SKPoint(x, y - halfHeight);
+            var B = new SKPoint(x + halfWidth, y);
+            var C = new SKPoint(x, y + halfHeight);
+            var D = new SKPoint(x - halfWidth, y);
+
+            helper.DrawFigure(canvas, A, B, C, D);
+            canvas.DrawLine(B, D, helper._strokePaint);
+            markers.DrawAngleArc(canvas, D, B, C, radius: MathF.Min(12, halfWidth));
         }
         private void DrawTask_1_3_1(SKCanvas canvas, float left, float top, float right, float bottom)
         {
@@ -451,12 +531,8 @@ namespace Converter.Pdf
             SKPoint[] fromB = { B, A, C };
             helper.DrawHeight(canvas, fromB, "H₂", markers: markers);
         }
-        private void DrawTask_1_3_5(SKCanvas canvas, float left, float top, float right, float bottom)
-        {
-            using var helper = new TriangleHelper();
-            using var markers = new AnglesMarkersHelper();
-            helper.RavnobedrennyWithExternalAngle(canvas, left, top, right, bottom, markers: markers);
-        }
+        private void DrawTask_1_3_5(SKCanvas canvas, float left, float top, float right, float bottom) =>
+            DrawIsoscelesTriangle(canvas, left, top, right, bottom, 30);
         private void DrawTask_1_3_6(SKCanvas canvas, float left, float top, float right, float bottom)
         {
             using var helper = new TriangleHelper();
@@ -521,15 +597,25 @@ namespace Converter.Pdf
             SKPoint[] fromB = { pts[1], pts[0], pts[2] };
             helper.DrawHeight(canvas, fromB, "H", markers: markers);
         }  
-        private void DrawTask_3_7_for_1_to_3(SKCanvas canvas, float left, float top, float right, float bottom)
+        private void DrawTask_3_7_for_1_and_2(SKCanvas canvas, float left, float top, float right, float bottom)
+        {
+            using var helper = new OneFigureInAnotherHelper();
+            helper.DrawBoxInCylindr(canvas, left, top, right, bottom, 0.13f, heightEqualsRadius: true);
+        }
+        private void DrawTask_3_7_3(SKCanvas canvas, float left, float top, float right, float bottom)
         {
             using var helper = new OneFigureInAnotherHelper();
             helper.DrawBoxInCylindr(canvas, left, top, right, bottom, 0.13f);
         }
-        private void DrawTask_3_7_for_5_to_8(SKCanvas canvas, float left, float top, float right, float bottom)
+        private void DrawTask_3_7_for_5_and_6(SKCanvas canvas, float left, float top, float right, float bottom)
         {
             using var helper = new OneFigureInAnotherHelper();
             helper.DrawCylindrInConus(canvas, left, top, right, bottom);
+        }
+        private void DrawTask_3_7_for_7_and_8(SKCanvas canvas, float left, float top, float right, float bottom)
+        {
+            using var helper = new OneFigureInAnotherHelper();
+            helper.DrawCylindrInConus(canvas, left, top, right, bottom, heightToRadius: 1f);
         }
         private void DrawTask_3_8_for_4_to_7(SKCanvas canvas, float left, float top, float right, float bottom)
         {

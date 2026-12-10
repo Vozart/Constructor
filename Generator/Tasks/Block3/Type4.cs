@@ -13,29 +13,12 @@ namespace Generator.Tasks.Block3
     /// </summary>
     public class Type4
     {
-        public static (int, int, int)[] Triples = [
+        public static (int, int, int)[] Triples =
+        [
             (3, 4, 5),
-            (5, 12, 13),
             (6, 8, 10),
-            (7, 24, 25),
-            (8, 15, 17),
-            (9, 12, 15),
-            (9, 40, 41),
-            (10, 24, 26),
-            (12, 16, 20),
-            (12, 35, 37),
-            (14, 48, 50),
-            (15, 20, 25),
-            (15, 36, 39),
-            (16, 30, 34),
-            (18, 24, 30),
-            (20, 21, 29),
-            (20, 48, 52),
-            (21, 28, 35),
-            (24, 32, 40),
-            (24, 45, 51),
-            (25, 60, 65),
-            (27, 36, 45)
+            (5, 12, 13),
+            (9, 12, 15)
         ];
 
         /// <summary>
@@ -214,9 +197,9 @@ namespace Generator.Tasks.Block3
             public void GenerateData(TaskData td)
             {
                 var rnd = RandomProvider.Random;
-                int k = rnd.Next(2, 10); // k = (h1 + h2) / h1 => s = s0 / k^2
-                int h1 = rnd.Next(2, 7);
-                int s = rnd.Next(5, 25);
+                int k = rnd.Next(2, 5); // k = (h1 + h2) / h1 => s = s0 / k^2
+                int h1 = rnd.Next(2, 5);
+                int s = rnd.Next(2, 11);
 
                 int h2 = h1 * (k - 1);
                 int s0 = s * k * k;
@@ -287,9 +270,9 @@ namespace Generator.Tasks.Block3
             public void GenerateData(TaskData td)
             {
                 var rnd = RandomProvider.Random;
-                (int num, int den)[] fracs = [(1, 2), (1, 3), (2, 3), (1, 4), (3, 4)]; // Варианты для k = num / den
+                (int num, int den)[] fracs = [(1, 2), (1, 3), (2, 3)];
                 (int num, int den) k = fracs[rnd.Next(fracs.Length)]; // Выбор k
-                int _v0 = rnd.Next(1, 200 / (k.num * k.num * k.num)); // База
+                int _v0 = rnd.Next(1, 6); // База
 
                 int v0 = _v0 * k.num * k.num * k.num; // По формуле v0 делится на num^3 для цельности
                 int v = _v0 * k.den * k.den * k.den - v0;
@@ -314,8 +297,8 @@ namespace Generator.Tasks.Block3
             public void GenerateData(TaskData td)
             {
                 var rnd = RandomProvider.Random;
-                int n = rnd.Next(1, 7);
-                int _v0 = rnd.Next(1, 500 / ((n + 1) * (n + 1) * (n + 1))); // Объем отсеченного конуса
+                int n = rnd.Next(1, 3);
+                int _v0 = rnd.Next(1, 6); // Объем отсеченного конуса
 
                 int v0 = _v0 * (n + 1) * (n + 1) * (n + 1);
                 int v = v0 - _v0;
@@ -340,9 +323,9 @@ namespace Generator.Tasks.Block3
             public void GenerateData(TaskData td)
             {
                 var rnd = RandomProvider.Random;
-                (int a, int b)[] proportions = [(1, 2), (2, 1), (1, 3), (3, 1), (1, 4), (2, 3), (3, 2), (4, 1), (1, 5), (5, 1)];
+                (int a, int b)[] proportions = [(1, 1), (1, 2), (2, 1), (1, 3), (3, 1)];
                 (int a, int b) = proportions[rnd.Next(proportions.Length)];
-                int _s = rnd.Next(5, 15); // База
+                int _s = rnd.Next(2, 9); // База
 
                 int s = _s * a * a;
                 int s0 = _s * (a + b) * (a + b);

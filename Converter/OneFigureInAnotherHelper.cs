@@ -13,12 +13,12 @@ namespace Converter
 
         #region Комбинации фигур
         /// <summary>Цилиндр в параллелепипеде.</summary>
-        public void DrawBoxInCylindr(SKCanvas canvas, float left, float top, float right, float bottom, float about_area_const)
+        public void DrawBoxInCylindr(SKCanvas canvas, float left, float top, float right, float bottom, float about_area_const, bool heightEqualsRadius = false)
         {
             Area area = GetArea(left, top, right, bottom);
             if (!area.IsValid) return;
             float halfBase = area.W / 2.4f;
-            float halfHeight = area.H / 2.4f;
+            float halfHeight = heightEqualsRadius ? halfBase / 2 : area.H / 2.4f;
             float dx = halfBase * 0.4f;
             float dy = halfHeight * 0.4f;
             float cx = area.Left + area.W / 2 - dx / 2;
@@ -59,12 +59,12 @@ namespace Converter
             canvas.DrawLine(cylCenter.X + cylRadius, cylCenter.Y - cylHeight / 2, cylCenter.X + cylRadius, cylCenter.Y + cylHeight / 2, _strokePaint);
         }
         /// <summary>Конус в цилиндре.</summary>
-        public void DrawCylindrInConus(SKCanvas canvas, float left, float top, float right, float bottom)
+        public void DrawCylindrInConus(SKCanvas canvas, float left, float top, float right, float bottom, float heightToRadius = 2f)
         {
             Area area = GetArea(left, top, right, bottom);
             if (!area.IsValid) return;
             float radius = Math.Min(area.W, area.H) / 2f;
-            float height = radius * 2;
+            float height = radius * heightToRadius;
             SKPoint center = new SKPoint(area.Left + area.W / 2, area.Top + area.H / 2);
             // цилиндр
             canvas.DrawOval(center.X, center.Y - height / 2, radius, radius * ConstOf3DEffect, _strokePaint); // верхнее
@@ -109,8 +109,8 @@ namespace Converter
             SKPoint coneBaseCenter = new SKPoint(center.X, center.Y);
             // основание конуса с пунктиром сзади
             DrawCylindrOval(canvas, coneBaseCenter.X, coneBaseCenter.Y, coneRadius, coneRadius * ConstOf3DEffect, isTop: false);
-            canvas.DrawLine(coneTop, new SKPoint(coneBaseCenter.X - coneRadius, coneBaseCenter.Y), _strokePaint);
-            canvas.DrawLine(coneTop, new SKPoint(coneBaseCenter.X + coneRadius, coneBaseCenter.Y), _strokePaint);
+            canvas.DrawLine(coneTop, new SKPoint(coneBaseCenter.X - coneRadius, coneBaseCenter.Y), _dashPaint);
+            canvas.DrawLine(coneTop, new SKPoint(coneBaseCenter.X + coneRadius, coneBaseCenter.Y), _dashPaint);
         }
         #endregion
 

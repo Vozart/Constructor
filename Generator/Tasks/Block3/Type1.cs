@@ -24,25 +24,11 @@ namespace Generator.Tasks.Block3
             {
                 var rnd = RandomProvider.Random;
                 // (a, b, c, d) где d = sqrt(a^2 + b^2 + c^2) — целое
-                (int a, int b, int c, int d)[] variants = {
-                    (1, 2, 2, 3),
-                    (2, 3, 6, 7),
-                    (1, 4, 8, 9),
-                    (4, 4, 7, 9),
-                    (2, 6, 9, 11),
-                    (6, 6, 7, 11),
-                    (3, 4, 12, 13),
-                    (2, 10, 11, 15),
-                    (5, 10, 10, 15),
-                    (1, 12, 12, 17),
-                    (6, 8, 24, 26),
-                    (2, 4, 4, 6),
-                    (3, 6, 6, 9),
-                    (4, 8, 8, 12),
-                    (6, 12, 12, 18),
-                    (8, 8, 14, 18),
-                    (12, 12, 6, 18),
-                };
+                (int a, int b, int c, int d)[] variants =
+                [
+                    (1, 2, 2, 3), (2, 3, 6, 7), (1, 4, 8, 9), (4, 4, 7, 9),
+                    (2, 6, 9, 11), (3, 4, 12, 13), (2, 4, 4, 6), (3, 6, 6, 9)
+                ];
                 int index = rnd.Next(variants.Length);
                 var (a, b, c, d) = variants[index];
                 td.InputData = new[] { a.ToString(), b.ToString(), c.ToString() };
@@ -77,13 +63,12 @@ namespace Generator.Tasks.Block3
             {
                 var rnd = RandomProvider.Random;
                 // (y, h, m) — пифагорова тройка, m = sqrt(y^2 + h^2)
-                (int y, int h, int m)[] pythagorean = {
-            (3, 4, 5), (6, 8, 10), (5, 12, 13), (9, 12, 15), (8, 15, 17),
-            (12, 16, 20), (7, 24, 25), (20, 21, 29), (15, 20, 25),
-            (9, 40, 41), (12, 35, 37), (24, 32, 40), (27, 36, 45), (8, 15, 17),
-        };
+                (int y, int h, int m)[] pythagorean =
+                [
+                    (3, 4, 5), (4, 3, 5), (6, 8, 10), (8, 6, 10), (5, 12, 13)
+                ];
                 var (y, h, m) = pythagorean[rnd.Next(pythagorean.Length)];
-                int x = rnd.Next(2, 25); // AB — любое
+                int x = rnd.Next(2, 11);
                 int area = x * m;
                 td.InputData = new[] { x.ToString(), y.ToString(), h.ToString() };
                 td.Answer = new[] { area.ToString() };

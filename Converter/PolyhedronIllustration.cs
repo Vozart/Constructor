@@ -8,7 +8,7 @@ namespace Converter;
 public static class PolyhedronIllustration
 {
     private const int Width = 760;
-    private const int Height = 460;
+    private const int Height = 520;
 
     public static byte[] GeneratePng(TaskData task)
     {
@@ -57,16 +57,16 @@ public static class PolyhedronIllustration
         var depth = new Point3D(0, 0, shape.Depth);
         var camera = new Camera3D();
         // Квадратная область даёт один и тот же масштаб фигуре стоя и на боку.
-        const float drawingSize = Height - 80;
+        const float drawingSize = 380;
         camera.FitToArea(profile.Concat(profile.Select(point => point + depth)),
-            (Width - drawingSize) / 2, 30, (Width + drawingSize) / 2, Height - 50);
+            (Width - drawingSize) / 2, 80, (Width + drawingSize) / 2, Height - 80);
 
         using var helper = new ImageHelper();
-        DrawEdges(canvas, camera, profile, shape, depth, helper);
-        DrawDimensions(canvas, camera, shape, depth, helper);
+        var edges = DrawEdges(canvas, camera, profile, shape, depth, helper);
+        DrawDimensions(canvas, camera, shape, depth, helper, edges);
     }
 
-    private static void DrawEdges(SKCanvas canvas, Camera3D camera,
+    private static (Vector2 Start, Vector2 End)[] DrawEdges(SKCanvas canvas, Camera3D camera,
         IReadOnlyList<Point3D> profile, OrthogonalPrism shape, Point3D depth, ImageHelper helper)
     {
         var edges = new List<(Point3D Start, Point3D End)>();
@@ -120,6 +120,8 @@ public static class PolyhedronIllustration
         foreach (var segment in segments.OrderByDescending(segment => segment.Hidden))
             canvas.DrawLine(segment.Start.X, segment.Start.Y, segment.End.X, segment.End.Y,
                 segment.Hidden ? helper._dashPaint : helper._strokePaint);
+
+        return projected;
 
         Vector2 Project(Point3D point)
         {
@@ -186,45 +188,86 @@ public static class PolyhedronIllustration
     }
 
     private static void DrawDimensions(SKCanvas canvas, Camera3D camera,
-        OrthogonalPrism shape, Point3D depth, ImageHelper helper)
+        OrthogonalPrism shape, Point3D depth, ImageHelper helper, (Vector2 Start, Vector2 End)[] edges)
     {
-        helper._font.Typeface = SKTypeface.Default;
-        helper._font.Size = 20;
+        helper._font.Size = 80;
+        helper._textPaint.Typeface = helper._font.Typeface;
+        helper._textPaint.TextSize = helper._font.Size;
         helper._textPaint.TextAlign = SKTextAlign.Center;
+        float halfHeight = helper._font.Metrics.CapHeight / 2;
+        var labels = new List<SKRect>();
+        using var leader = helper._strokePaint.Clone();
+        leader.Color = SKColors.DimGray;
 
-        var origin = camera.Project(new Point3D(0, 0, 0));
-        var baseRight = camera.Project(new Point3D(shape.Width, 0, 0));
-        DrawLength(canvas, helper._font, helper._textPaint, shape.Width, (origin.X + baseRight.X) / 2, origin.Y + 18);
+        Label(shape.Width, new(0, 0, 0), new(shape.Width, 0, 0), Vector2.UnitY);
+
+        var left = shape.Sections[0];
+        var right = shape.Sections[^1];
+        Label(left.Height, new(0, 0, 0), new(0, left.Height, 0), -Vector2.UnitX);
+        Label(right.Height, new(shape.Width, 0, depth.Z), new(shape.Width, right.Height, depth.Z), Vector2.UnitX);
+        Label(shape.Depth, new(shape.Width, right.Height, 0), new(shape.Width, right.Height, depth.Z),
+            new Vector2(0.6f, -1f));
 
         int x = 0;
         foreach (var (width, height) in shape.Sections)
         {
-            var middle = camera.Project(new Point3D(x + width / 2f, height, 0));
-            DrawLength(canvas, helper._font, helper._textPaint, width, middle.X, middle.Y + 15);
+            Label(width, new(x, height, 0), new(x + width, height, 0), -Vector2.UnitY);
             x += width;
         }
 
-        var left = shape.Sections[0];
-        var right = shape.Sections[^1];
-        var leftMiddle = camera.Project(new Point3D(0, left.Height / 2f, 0));
-        var rightMiddle = camera.Project(new Point3D(shape.Width, right.Height / 2f, depth.Z));
-        DrawLength(canvas, helper._font, helper._textPaint, left.Height, leftMiddle.X - 17, leftMiddle.Y);
-        DrawLength(canvas, helper._font, helper._textPaint, right.Height, rightMiddle.X + 17, rightMiddle.Y);
-
         if (shape.Sections.Count == 3 && left.Height == right.Height)
         {
-            int step = shape.Sections[1].Height - left.Height;
-            var riser = camera.Project(new Point3D(left.Width, left.Height + step / 2f, 0));
-            DrawLength(canvas, helper._font, helper._textPaint, Math.Abs(step), riser.X + (step < 0 ? 17 : -17), riser.Y);
+            int middleHeight = shape.Sections[1].Height;
+            Label(Math.Abs(middleHeight - left.Height), new(left.Width, left.Height, 0),
+                new(left.Width, middleHeight, 0), middleHeight < left.Height ? Vector2.UnitX : -Vector2.UnitX);
         }
 
-        var depthMiddle = camera.Project(new Point3D(shape.Width, right.Height, depth.Z * 0.38f));
-        DrawLength(canvas, helper._font, helper._textPaint, shape.Depth, depthMiddle.X - 11, depthMiddle.Y - 6);
-    }
+        void Label(int length, Point3D start, Point3D end, Vector2 outward)
+        {
+            SKPoint a = camera.Project(start);
+            SKPoint b = camera.Project(end);
+            var middle = new Vector2((a.X + b.X) / 2, (a.Y + b.Y) / 2);
+            var along = Vector2.Normalize(new Vector2(b.X - a.X, b.Y - a.Y));
+            outward = Vector2.Normalize(outward);
+            string text = length.ToString(CultureInfo.InvariantCulture);
+            float halfWidth = helper._textPaint.MeasureText(text) / 2 + 6;
+            float paddedHeight = halfHeight + 6;
 
-    private static void DrawLength(SKCanvas canvas, SKFont font, SKPaint paint, int length, float x, float y)
-    {
-        string label = length.ToString(CultureInfo.InvariantCulture);
-        canvas.DrawText(label, x, y + 6, font, paint);
+            foreach (float side in new[] { 1f, -1f })
+            foreach (int distance in new[] { 44, 64, 88, 112, 136, 160 })
+            foreach (int offset in new[] { 0, -24, 24, -48, 48, -72, 72, -96, 96, -120, 120 })
+            {
+                Vector2 center = middle + side * distance * outward + offset * along;
+                var bounds = new SKRect(center.X - halfWidth, center.Y - paddedHeight,
+                    center.X + halfWidth, center.Y + paddedHeight);
+                if (bounds.Left < 3 || bounds.Top < 3 || bounds.Right > Width - 3 || bounds.Bottom > Height - 3 ||
+                    labels.Any(label => label.IntersectsWith(bounds)) ||
+                    edges.Any(edge => Crosses(bounds, edge.Start, edge.End)))
+                    continue;
+
+                labels.Add(bounds);
+                if (distance > 44 || offset != 0 || side < 0)
+                {
+                    Vector2 delta = center - middle;
+                    float fraction = MathF.Min(halfWidth / MathF.Abs(delta.X), paddedHeight / MathF.Abs(delta.Y));
+                    Vector2 tip = center - delta * fraction;
+                    canvas.DrawLine(middle.X, middle.Y, tip.X, tip.Y, leader);
+                }
+                canvas.DrawText(text, center.X, center.Y + halfHeight, helper._font, helper._textPaint);
+                return;
+            }
+        }
+
+        static bool Crosses(SKRect bounds, Vector2 a, Vector2 b)
+        {
+            if (MathF.Max(a.X, b.X) < bounds.Left || MathF.Min(a.X, b.X) > bounds.Right ||
+                MathF.Max(a.Y, b.Y) < bounds.Top || MathF.Min(a.Y, b.Y) > bounds.Bottom)
+                return false;
+
+            Vector2 direction = b - a;
+            float cross = direction.X * (bounds.MidY - a.Y) - direction.Y * (bounds.MidX - a.X);
+            return MathF.Abs(cross) <= (MathF.Abs(direction.X) * bounds.Height +
+                MathF.Abs(direction.Y) * bounds.Width) / 2;
+        }
     }
 }
