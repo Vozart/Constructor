@@ -14,7 +14,7 @@ namespace Converter.Pdf
         // Настройки страницы (формат A4 в пунктах)
         private const float width_of_page = 595;
         private const float heigh_of_page = 842;
-        private const float margin = 30;       
+        private const float margin = 30;
         // Настройки шрифтов
         private const float TextSize = 13;
         private const float HeaderSize = 16;
@@ -33,7 +33,7 @@ namespace Converter.Pdf
         /// <returns></returns>
         public byte[] GeneratePDF(TaskData[] tds)
         {
-            if (tds==null || tds.Length==0) return Array.Empty<byte>();         
+            if (tds == null || tds.Length == 0) return Array.Empty<byte>();
 
             string bufer = "bufer.pdf";
             using (var document = SKDocument.CreatePdf(bufer))
@@ -49,7 +49,7 @@ namespace Converter.Pdf
 
                     float width_to_all = width_of_page - 2 * margin;
                     // тут определяется, сколько ширины под рисунок отдавать
-                    float width_to_draw = width_to_all * width_to_draw_const; 
+                    float width_to_draw = width_to_all * width_to_draw_const;
                     float width_to_text = width_to_all - width_to_draw - otstup_betwen_text_and_picture;
 
                     float textHeight = TextHeightCalculating(full_text_of_task, width_to_text);
@@ -62,7 +62,7 @@ namespace Converter.Pdf
 
                     // Отрисовка задачи
                     DrawTaskBlock(limit_logic.Canvas, task, full_text_of_task, limit_logic.Y, width_to_draw, width_to_text, taskNumber);
-                    taskNumber ++;
+                    taskNumber++;
                     // Сдвигаем Y вниз для следующей задачи
                     limit_logic.Y += blockHeight;
                 }
@@ -74,6 +74,62 @@ namespace Converter.Pdf
             if (File.Exists(bufer)) File.Delete(bufer);
             return bytes;
         }
+
+        public byte[] GeneratePDF((string, TaskData[])[] variants)
+        {
+            string bufer = "bufer.pdf";
+            using (var document = SKDocument.CreatePdf(bufer))
+            {
+                ThePdfOutOfLimitLogic limit_logic = new ThePdfOutOfLimitLogic(document, width_of_page, heigh_of_page, margin);
+
+                foreach (var variant in variants)
+                {
+
+                    // НУЖНО ДОБАВИТЬ НАЗВАНИЕ ВАРИАНТА variant.Item1
+
+                    var tds = variant.Item2;
+                    if (tds == null || tds.Length == 0) return Array.Empty<byte>();
+
+                    int taskNumber = 1; // нумерация задач
+                                        // Отрисовка задач из массива
+                    foreach (var task in tds)
+                    {
+                        string full_text_of_task = string.Join("\n", TaskInfo.GetInfo(task.ID, task.InputData));
+
+                        float width_to_all = width_of_page - 2 * margin;
+                        // тут определяется, сколько ширины под рисунок отдавать
+                        float width_to_draw = width_to_all * width_to_draw_const;
+                        float width_to_text = width_to_all - width_to_draw - otstup_betwen_text_and_picture;
+
+                        float textHeight = TextHeightCalculating(full_text_of_task, width_to_text);
+                        float drawingHeight = width_to_draw; // Рисунок квадратный                    
+                                                             // Высота всего блока задачи плюс отступ снизу
+                        float blockHeight = Math.Max(drawingHeight, textHeight) + dopolnitelny_otstup_betwen_bloks;
+
+                        // Проверка: влезает ли на текущую страницу
+                        if (limit_logic.IsPageFull(blockHeight)) limit_logic.StartNewPage();
+
+                        // Отрисовка задачи
+                        DrawTaskBlock(limit_logic.Canvas, task, full_text_of_task, limit_logic.Y, width_to_draw, width_to_text, taskNumber);
+                        taskNumber++;
+                        // Сдвигаем Y вниз для следующей задачи
+                        limit_logic.Y += blockHeight;
+                    }
+                    // Отрисовка страницы ответов
+                    DrawAnswersPage(document, tds);
+
+                    // НУЖНО ДОБАВИТЬ РАЗРЫВ СТРАНИЦЫ
+
+                }
+
+                document.Close();
+            }
+
+            byte[] bytes = File.ReadAllBytes(bufer);
+            if (File.Exists(bufer)) File.Delete(bufer);
+            return bytes;
+        }
+
         /// <summary>
         /// Метод замера высоты текста. 
         /// Через временные строки текста задачи.
@@ -100,7 +156,7 @@ namespace Converter.Pdf
 
                 if (X + width_of_word > maxWidth) { lines++; X = width_of_word; }
                 else X += width_of_word + paint.MeasureText(" ");
-            }        
+            }
             return lines * (TextSize + 4);
         }
         /// <summary>
@@ -120,12 +176,12 @@ namespace Converter.Pdf
 
             float drawLeft = margin;
             float drawTop = startY;
-            float textLeft = margin + drawingWidth + otstup_betwen_text_and_picture; 
+            float textLeft = margin + drawingWidth + otstup_betwen_text_and_picture;
 
             _pdf_picture_dictionaty.DrawImage(canvas, task, drawLeft, drawTop, drawLeft + drawingWidth, drawTop + drawingWidth * 0.8f);
 
             canvas.DrawText($"Задача №{taskNumber}", textLeft, drawTop + HeaderSize, headerFont, paint);
-            float textStartY = drawTop + HeaderSize + 10; 
+            float textStartY = drawTop + HeaderSize + 10;
             DrawTextWithWrap(canvas, fullText, textLeft, textStartY, textLeft + textWidth, textFont, paint);
         }
         /// <summary>
@@ -135,10 +191,10 @@ namespace Converter.Pdf
         {
             if (string.IsNullOrEmpty(text)) return;
             // Вычисляем доступную ширину для текста
-            float maxWidth = maxX - startX;           
-            string[] words = text.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);     
-            float height_of_line = font.Spacing;          
-            float Y = startY + font.Size; 
+            float maxWidth = maxX - startX;
+            string[] words = text.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+            float height_of_line = font.Spacing;
+            float Y = startY + font.Size;
             StringBuilder currentLine = new StringBuilder();
             float currentLineWidth = 0;
             foreach (var word in words)
@@ -156,8 +212,8 @@ namespace Converter.Pdf
                     Y += height_of_line;
                     currentLine.Clear();
                     currentLineWidth = 0;
-                    spaceToAdd = 0; 
-                }              
+                    spaceToAdd = 0;
+                }
                 if (spaceToAdd > 0) currentLine.Append(' ');
                 currentLine.Append(word);
                 currentLineWidth += spaceToAdd + wordWidth;
@@ -185,13 +241,13 @@ namespace Converter.Pdf
             {
                 var task = tds[i];
                 int taskNumber = i + 1;
-                string answerString = $"Задача №{taskNumber}: {string.Join(", ", task.Answer)}";             
-                if (currentY > heigh_of_page - margin - answer_line_height) 
+                string answerString = $"Задача №{taskNumber}: {string.Join(", ", task.Answer)}";
+                if (currentY > heigh_of_page - margin - answer_line_height)
                 {
-                    document.EndPage(); 
-                    canvas = document.BeginPage(width_of_page, heigh_of_page); 
+                    document.EndPage();
+                    canvas = document.BeginPage(width_of_page, heigh_of_page);
                     canvas.Clear(SKColors.White);
-                    currentY = margin + answer_line_height; 
+                    currentY = margin + answer_line_height;
                 }
                 canvas.DrawText(answerString, margin, currentY, textFont, paint);
                 currentY += answer_line_height;
