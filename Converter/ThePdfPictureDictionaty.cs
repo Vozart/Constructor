@@ -171,46 +171,46 @@ namespace Converter.Pdf
                 PyramidTaskIllustration.Draw(canvas, new SKRect(left, top, right, bottom), "3.3.12");
             // 3.4 Конус
             _dictionary["3.4.1"] = (canvas, left, top, right, bottom) =>
-                ConeTaskIllustration.Draw(canvas, new SKRect(left, top, right, bottom), "3.4.1");
+                ConeTaskIllustrationHelper.Draw(canvas, new SKRect(left, top, right, bottom), "3.4.1");
             _dictionary["3.4.2"] = (canvas, left, top, right, bottom) =>
-                ConeTaskIllustration.Draw(canvas, new SKRect(left, top, right, bottom), "3.4.2");
+                ConeTaskIllustrationHelper.Draw(canvas, new SKRect(left, top, right, bottom), "3.4.2");
             _dictionary["3.4.3"] = (canvas, left, top, right, bottom) =>
-                ConeTaskIllustration.Draw(canvas, new SKRect(left, top, right, bottom), "3.4.3");
+                ConeTaskIllustrationHelper.Draw(canvas, new SKRect(left, top, right, bottom), "3.4.3");
             _dictionary["3.4.4"] = (canvas, left, top, right, bottom) =>
-                ConeTaskIllustration.Draw(canvas, new SKRect(left, top, right, bottom), "3.4.4");
+                ConeTaskIllustrationHelper.Draw(canvas, new SKRect(left, top, right, bottom), "3.4.4");
             _dictionary["3.4.5"] = (canvas, left, top, right, bottom) =>
-                ConeTaskIllustration.Draw(canvas, new SKRect(left, top, right, bottom), "3.4.5");
+                ConeTaskIllustrationHelper.Draw(canvas, new SKRect(left, top, right, bottom), "3.4.5");
             _dictionary["3.4.6"] = (canvas, left, top, right, bottom) =>
-                ConeTaskIllustration.Draw(canvas, new SKRect(left, top, right, bottom), "3.4.6");
+                ConeTaskIllustrationHelper.Draw(canvas, new SKRect(left, top, right, bottom), "3.4.6");
             _dictionary["3.4.7"] = (canvas, left, top, right, bottom) =>
-                ConeTaskIllustration.Draw(canvas, new SKRect(left, top, right, bottom), "3.4.7");
+                ConeTaskIllustrationHelper.Draw(canvas, new SKRect(left, top, right, bottom), "3.4.7");
             _dictionary["3.4.8"] = (canvas, left, top, right, bottom) =>
-                ConeTaskIllustration.Draw(canvas, new SKRect(left, top, right, bottom), "3.4.8");
+                ConeTaskIllustrationHelper.Draw(canvas, new SKRect(left, top, right, bottom), "3.4.8");
             _dictionary["3.4.9"] = (canvas, left, top, right, bottom) =>
-                ConeTaskIllustration.Draw(canvas, new SKRect(left, top, right, bottom), "3.4.9");
+                ConeTaskIllustrationHelper.Draw(canvas, new SKRect(left, top, right, bottom), "3.4.9");
             _dictionary["3.4.10"] = (canvas, left, top, right, bottom) =>
-                ConeTaskIllustration.Draw(canvas, new SKRect(left, top, right, bottom), "3.4.10");
+                ConeTaskIllustrationHelper.Draw(canvas, new SKRect(left, top, right, bottom), "3.4.10");
             _dictionary["3.4.11"] = (canvas, left, top, right, bottom) =>
-                ConeTaskIllustration.Draw(canvas, new SKRect(left, top, right, bottom), "3.4.11");
+                ConeTaskIllustrationHelper.Draw(canvas, new SKRect(left, top, right, bottom), "3.4.11");
             _dictionary["3.4.12"] = (canvas, left, top, right, bottom) =>
-                ConeTaskIllustration.Draw(canvas, new SKRect(left, top, right, bottom), "3.4.12");
+                ConeTaskIllustrationHelper.Draw(canvas, new SKRect(left, top, right, bottom), "3.4.12");
             // 3.5 Цилиндр
             _dictionary["3.5.1"] = (canvas, left, top, right, bottom) =>
-                CylinderTaskIllustration.Draw(canvas, new SKRect(left, top, right, bottom), "3.5.1");
+                CylinderTaskIllustrationHelper.Draw(canvas, new SKRect(left, top, right, bottom), "3.5.1");
             _dictionary["3.5.2"] = (canvas, left, top, right, bottom) =>
-                CylinderTaskIllustration.Draw(canvas, new SKRect(left, top, right, bottom), "3.5.2");
+                CylinderTaskIllustrationHelper.Draw(canvas, new SKRect(left, top, right, bottom), "3.5.2");
             _dictionary["3.5.3"] = (canvas, left, top, right, bottom) =>
-                CylinderTaskIllustration.Draw(canvas, new SKRect(left, top, right, bottom), "3.5.3");
+                CylinderTaskIllustrationHelper.Draw(canvas, new SKRect(left, top, right, bottom), "3.5.3");
             _dictionary["3.5.4"] = (canvas, left, top, right, bottom) =>
-                CylinderTaskIllustration.Draw(canvas, new SKRect(left, top, right, bottom), "3.5.4");
+                CylinderTaskIllustrationHelper.Draw(canvas, new SKRect(left, top, right, bottom), "3.5.4");
             _dictionary["3.5.5"] = (canvas, left, top, right, bottom) =>
-                CylinderTaskIllustration.Draw(canvas, new SKRect(left, top, right, bottom), "3.5.5");
+                CylinderTaskIllustrationHelper.Draw(canvas, new SKRect(left, top, right, bottom), "3.5.5");
             _dictionary["3.5.6"] = (canvas, left, top, right, bottom) =>
-                CylinderTaskIllustration.Draw(canvas, new SKRect(left, top, right, bottom), "3.5.6");
+                CylinderTaskIllustrationHelper.Draw(canvas, new SKRect(left, top, right, bottom), "3.5.6");
             _dictionary["3.5.7"] = (canvas, left, top, right, bottom) =>
-                CylinderTaskIllustration.Draw(canvas, new SKRect(left, top, right, bottom), "3.5.7");
+                CylinderTaskIllustrationHelper.Draw(canvas, new SKRect(left, top, right, bottom), "3.5.7");
             _dictionary["3.5.8"] = (canvas, left, top, right, bottom) =>
-                CylinderTaskIllustration.Draw(canvas, new SKRect(left, top, right, bottom), "3.5.8");
+                CylinderTaskIllustrationHelper.Draw(canvas, new SKRect(left, top, right, bottom), "3.5.8");
             // 3.6 Шар
             _dictionary["3.6.1"] = (canvas, left, top, right, bottom) =>
                 SphereTaskIllustration.Draw(canvas, new SKRect(left, top, right, bottom), "3.6.1");
@@ -225,7 +225,7 @@ namespace Converter.Pdf
             _dictionary["3.7.2"] = DrawTask_3_7_for_1_and_2;        //правильно
             _dictionary["3.7.3"] = DrawTask_3_7_3;                  //правильно
             _dictionary["3.7.4"] = (canvas, left, top, right, bottom) =>
-                CylinderTaskIllustration.Draw(canvas, new SKRect(left, top, right, bottom), "3.7.4");
+                CylinderTaskIllustrationHelper.Draw(canvas, new SKRect(left, top, right, bottom), "3.7.4");
             _dictionary["3.7.5"] = DrawTask_3_7_for_5_and_6;         //правильно
             _dictionary["3.7.6"] = DrawTask_3_7_for_5_and_6;         //правильно
             _dictionary["3.7.7"] = DrawTask_3_7_for_7_and_8;         //правильно

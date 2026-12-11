@@ -2,12 +2,12 @@ using SkiaSharp;
 
 namespace Converter;
 
-public sealed class CylinderTaskIllustration : ImageHelper
+public sealed class CylinderTaskIllustrationHelper : ImageHelper
 {
     private const float EllipseCompression = 0.24f;
     private const float HandleWidthToRadius = 0.7f;
 
-    private CylinderTaskIllustration()
+    private CylinderTaskIllustrationHelper()
     {
         _strokePaint.StrokeWidth = 1.6f;
         _dashPaint.StrokeWidth = 1.2f;
@@ -15,7 +15,7 @@ public sealed class CylinderTaskIllustration : ImageHelper
 
     public static void Draw(SKCanvas canvas, SKRect area, string taskId)
     {
-        using var diagram = new CylinderTaskIllustration();
+        using var diagram = new CylinderTaskIllustrationHelper();
         diagram.DrawTask(canvas, area, taskId);
     }
 

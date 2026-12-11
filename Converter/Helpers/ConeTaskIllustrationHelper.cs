@@ -2,12 +2,12 @@ using SkiaSharp;
 
 namespace Converter;
 
-public sealed class ConeTaskIllustration : ImageHelper
+public sealed class ConeTaskIllustrationHelper : ImageHelper
 {
     private const float HeightToRadius = 1.65f;
     private const float EllipseCompression = 0.24f;
 
-    private ConeTaskIllustration()
+    private ConeTaskIllustrationHelper()
     {
         _strokePaint.StrokeWidth = 1.6f;
         _dashPaint.StrokeWidth = 1.2f;
@@ -15,7 +15,7 @@ public sealed class ConeTaskIllustration : ImageHelper
 
     public static void Draw(SKCanvas canvas, SKRect area, string taskId)
     {
-        using var illustration = new ConeTaskIllustration();
+        using var illustration = new ConeTaskIllustrationHelper();
         illustration.DrawTask(canvas, area, taskId);
     }
 
