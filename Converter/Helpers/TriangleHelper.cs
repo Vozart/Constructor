@@ -113,7 +113,10 @@ namespace Converter
             SKPoint B = new SKPoint(cx + halfBase, area.Bottom);
 
             // Просто треугольник АВС
-            DrawFigure(canvas, A, B, C);
+            if (drawExternalAngle)
+                DrawTriangleWithLabelBelowB(canvas, A, B, C);
+            else
+                DrawFigure(canvas, A, B, C);
             markers?.DrawSegmentTicks(canvas, A, C);
             markers?.DrawSegmentTicks(canvas, B, C);
             // Если нужен внешний угол, рисуем продолжение
@@ -138,6 +141,18 @@ namespace Converter
             }
             return new[] { A, B, C };
         }  
+        internal void DrawTriangleWithLabelBelowB(SKCanvas canvas, SKPoint A, SKPoint B, SKPoint C)
+        {
+            DrawPolygon(canvas, A, B, C);
+            SKPoint centroid = GetCentroid(A, B, C);
+            DrawVertexLabel(canvas, A, "A", centroid);
+            // Подпись B располагается под продолжением основания.
+            const float labelBExtraOffsetY = 3f;
+            var labelBAnchor = new SKPoint(B.X, B.Y + labelBExtraOffsetY);
+            DrawVertexLabel(canvas, labelBAnchor, "B", B);
+            DrawVertexLabel(canvas, C, "C", centroid);
+        }
+
         #endregion
 
         #region Методы высоты, медианы, биссектрисы и средней линии.
