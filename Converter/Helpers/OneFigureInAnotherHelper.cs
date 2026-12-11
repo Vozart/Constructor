@@ -13,12 +13,12 @@ namespace Converter
 
         #region Комбинации фигур
         /// <summary>Цилиндр в параллелепипеде.</summary>
-        public void DrawCylindrInBox(SKCanvas canvas, float left, float top, float right, float bottom, float about_area_const, bool heightEqualsRadius = false)
+        public void DrawCylindrInBox(SKCanvas canvas, float left, float top, float right, float bottom, float about_area_const)
         {
             Area area = GetArea(left, top, right, bottom);
             if (!area.IsValid) return;
             float halfBase = area.W / 2.4f;
-            float halfHeight = heightEqualsRadius ? halfBase / 2 : area.H / 2.4f;
+            float halfHeight = area.H / 2.4f;
             float dx = halfBase * 0.4f;
             float dy = halfHeight * 0.4f;
             float cx = area.Left + area.W / 2 - dx / 2;
@@ -53,16 +53,8 @@ namespace Converter
             float cylHeight = (blFront.Y - tlFront.Y);
             SKPoint cylCenter = new SKPoint(cx + dx / 2, cy - dy / 2);
 
-            if (heightEqualsRadius)
-            {
-                canvas.DrawOval(cylCenter.X, cylCenter.Y - cylHeight / 2, cylRadius, cylRadius * about_area_const * 0.6f, _strokePaint);
-                canvas.DrawOval(cylCenter.X, cylCenter.Y + cylHeight / 2, cylRadius, cylRadius * about_area_const * 0.6f, _dashPaint);
-            }
-            else
-            {
-                canvas.DrawOval(cylCenter.X, cylCenter.Y - cylHeight / 2, cylRadius, cylRadius * about_area_const, _strokePaint);
-                canvas.DrawOval(cylCenter.X, cylCenter.Y + cylHeight / 2, cylRadius, cylRadius * about_area_const, _dashPaint);
-            }
+            canvas.DrawOval(cylCenter.X, cylCenter.Y - cylHeight / 2, cylRadius, cylRadius * about_area_const, _strokePaint);
+            canvas.DrawOval(cylCenter.X, cylCenter.Y + cylHeight / 2, cylRadius, cylRadius * about_area_const, _dashPaint);
             canvas.DrawLine(cylCenter.X - cylRadius, cylCenter.Y - cylHeight / 2, cylCenter.X - cylRadius, cylCenter.Y + cylHeight / 2, _dashPaint);
             canvas.DrawLine(cylCenter.X + cylRadius, cylCenter.Y - cylHeight / 2, cylCenter.X + cylRadius, cylCenter.Y + cylHeight / 2, _strokePaint);
         }

@@ -221,9 +221,9 @@ namespace Converter.Pdf
             _dictionary["3.6.4"] = (canvas, left, top, right, bottom) =>
                 SphereTaskIllustration.Draw(canvas, new SKRect(left, top, right, bottom), "3.6.4");
             // 3.7 Вписанный и описанный цилиндр
-            _dictionary["3.7.1"] = DrawTask_3_7_for_1_and_2;        //правильно
-            _dictionary["3.7.2"] = DrawTask_3_7_for_1_and_2;        //правильно
-            _dictionary["3.7.3"] = DrawTask_3_7_3;                  //правильно
+            _dictionary["3.7.1"] = DrawTask_3_7_for_1_and_2_and_3;        //правильно
+            _dictionary["3.7.2"] = DrawTask_3_7_for_1_and_2_and_3;        //правильно
+            _dictionary["3.7.3"] = DrawTask_3_7_for_1_and_2_and_3;        //правильно
             _dictionary["3.7.4"] = (canvas, left, top, right, bottom) =>
                 CylinderTaskIllustrationHelper.Draw(canvas, new SKRect(left, top, right, bottom), "3.7.4");
             _dictionary["3.7.5"] = DrawTask_3_7_for_5_and_6;         //правильно
@@ -600,12 +600,7 @@ namespace Converter.Pdf
             SKPoint[] fromB = { pts[1], pts[0], pts[2] };
             helper.DrawHeight(canvas, fromB, "H", markers: markers);
         }  
-        private void DrawTask_3_7_for_1_and_2(SKCanvas canvas, float left, float top, float right, float bottom)
-        {
-            using var helper = new OneFigureInAnotherHelper();
-            helper.DrawCylindrInBox(canvas, left, top, right, bottom, 0.13f, heightEqualsRadius: true);
-        }
-        private void DrawTask_3_7_3(SKCanvas canvas, float left, float top, float right, float bottom)
+        private void DrawTask_3_7_for_1_and_2_and_3(SKCanvas canvas, float left, float top, float right, float bottom)
         {
             using var helper = new OneFigureInAnotherHelper();
             helper.DrawCylindrInBox(canvas, left, top, right, bottom, 0.13f);
