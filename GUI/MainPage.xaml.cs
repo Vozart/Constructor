@@ -135,18 +135,6 @@ public partial class MainPage : ContentPage
 
         UpdateTasks(template, null);
     }
-
-    /*
-    private async void OnTemplateScrollRequested(object? sender, EventArgs e)
-    {
-        if (sender is not Template t || t.LastAddedView is null) return;
-
-        await WaitForLayoutAsync(t._stack);
-        await Task.Delay(10);
-
-        await TemplateScroll.ScrollToAsync(t.LastAddedView, ScrollToPosition.End, true);
-    }
-    */
     private static Task WaitForLayoutAsync(VisualElement el)
     {
         var tcs = new TaskCompletionSource();
@@ -167,13 +155,6 @@ public partial class MainPage : ContentPage
             await DisplayAlertAsync("Ошибка", "Вариант пуст!", "Закрыть");
             return;
         }
-        /*
-        else if (_variantsId.Any(x => x.Count('.') <= 1 || x == "" || x is null))
-        {
-            await DisplayAlertAsync("Ошибка", "В варианте есть невыбранные задачи", "Закрыть");
-            return;
-        }
-        */
         await SavePDFFileAsync();
     }
 
@@ -202,31 +183,34 @@ public partial class MainPage : ContentPage
             return;
         }
 
-        (string, TaskData[])[] toConverter;
+        var stream = new MemoryStream();
         if (!isNamed.IsChecked)
         {
             int count = int.Parse(VariantsCount.Text);
 
-            toConverter = new (string, TaskData[])[count];
+            TaskData[][] toConverter = new TaskData[count][];
+
             for (int i = 0; i < count; i++)
             {
-                toConverter[i].Item1 = "Вариант " + (i + 1);
+
                 if (_tabs[_index].mix.IsChecked)
                 {
-                    toConverter[i].Item2 = _generator.GenerateData(_variantsId.Select(kv => (kv.Key, kv.Value)).ToArray()).OrderBy(_ => RandomProvider.Random.Next()).ToArray();
+                    toConverter[i] = _generator.GenerateData(_variantsId.Select(kv => (kv.Key, kv.Value)).ToArray()).OrderBy(_ => RandomProvider.Random.Next()).ToArray();
                 }
                 else
                 {
-                    toConverter[i].Item2 = _generator.GenerateData(_variantsId.Select(kv => (kv.Key, kv.Value)).ToArray());
+                    toConverter[i] = _generator.GenerateData(_variantsId.Select(kv => (kv.Key, kv.Value)).ToArray());
                 }
             }
+
+            stream = new MemoryStream(_converter.GeneratePDF(toConverter));
         }
         else
         {
             var names = VariantsNames.Text.Split(['\n', '\r'], StringSplitOptions.RemoveEmptyEntries);
             int count = names.Length;
 
-            toConverter = new (string, TaskData[])[count];
+            (string, TaskData[])[] toConverter = new (string, TaskData[])[count];
             for (int i = 0; i < count; i++)
             {
                 toConverter[i].Item1 = names[i];
@@ -239,18 +223,17 @@ public partial class MainPage : ContentPage
                     toConverter[i].Item2 = _generator.GenerateData(_variantsId.Select(kv => (kv.Key, kv.Value)).ToArray());
                 }
             }
+
+            stream = new MemoryStream(_converter.GeneratePDF(toConverter));
         }
 
         try
         {
-            using var stream = new MemoryStream(_converter.GeneratePDF(toConverter));
-
             var result = await FileSaver.Default.SaveAsync("Вариант.pdf", stream);
             result.EnsureSuccess();
         }
         catch (OperationCanceledException)
         {
-            // Пользователь закрыл диалог сохранения.
         }
         catch (Exception ex)
         {
@@ -274,7 +257,7 @@ public partial class MainPage : ContentPage
 
             foreach (var i in template.GetVariantsId())
             {
-                _variantsId.AddOrUpdate(i.Item1, 1, (key, oldValue) => i.Item2);
+                _variantsId.AddOrUpdate(i.Item1, i.Item2, (key, oldValue) => i.Item2);
             }
         }
         else
