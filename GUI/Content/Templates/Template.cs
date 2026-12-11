@@ -83,18 +83,37 @@ public class Template : ContentView
             ColumnDefinitions =
                 {
                     new ColumnDefinition { Width = new GridLength(1, GridUnitType.Auto) },
-                    new ColumnDefinition { Width = new GridLength(1, GridUnitType.Auto) }
+                    new ColumnDefinition { Width = new GridLength(1, GridUnitType.Auto) },
+                    new ColumnDefinition { Width = new GridLength(1, GridUnitType.Auto) },
+                    new ColumnDefinition { Width = new GridLength(1, GridUnitType.Auto) },
+
                 }
         };
         checkGrid.Add(mix, 1, 0);
         checkGrid.Add(new Label { Text = "Перемешать задания", HorizontalOptions = LayoutOptions.Start, VerticalOptions = LayoutOptions.Center }, 0, 0);
 
-        _stack.Children.Add(checkGrid);
+        var button = new Button()
+        {
+            Text = "Очистить вариант"
+        };
+        button.Clicked += Clear;
 
+        checkGrid.Add(button, 3, 0);
+
+        _stack.Children.Add(checkGrid);
 
         foreach (var node in Nodes)
             _stack.Children.Add(node);
     }
+
+    private void Clear(object? sender, EventArgs e)
+    {
+        foreach (var te in Flatten(Nodes).OfType<NodeView>())
+            te.ResetCount();
+
+        OnChanged?.Invoke(this, null);
+    }
+
     public (string, int)[] GetVariantsId() =>
         Flatten(Nodes)
             .OfType<NodeView>()
