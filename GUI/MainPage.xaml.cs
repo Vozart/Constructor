@@ -9,6 +9,7 @@ using Core;
 using Generator;
 using System.Collections.Concurrent;
 using Converter.Pdf;
+using System.Text.RegularExpressions;
 
 namespace GUI;
 
@@ -18,7 +19,7 @@ public partial class MainPage : ContentPage
     private Button? _addButton;
     private ITasksGenerator _generator;
     private IPDFMaker _converter;
-    private string[] _variantsId;
+    private ConcurrentDictionary<string, int> _variantsId = new();
     private int _index;
 
     public MainPage()
@@ -28,9 +29,10 @@ public partial class MainPage : ContentPage
         _generator = new TaskRegistry.AutoGenerator();
         _converter = new ThePdfCreator();
 
-        AddTemplate(new DefaultTemplate());
+        AddTemplate(new EmptyTemplate());
+        AddTemplate(new AllOneTemplate());
 
-        AddAddButton();
+        //AddAddButton();
         ShowTab(_tabs[0]);
     }
 
@@ -44,7 +46,7 @@ public partial class MainPage : ContentPage
 
     private void AddAddButton()
     {
-        var btn = new Button { Text = "+" };
+        var btn = new Button { Text = "Добавить шаблон" };
         btn.Clicked += OnAddButtonClicked;
         TabTemplates.Children.Add(btn);
 
@@ -118,8 +120,8 @@ public partial class MainPage : ContentPage
         TabContentHost.Content = null;
         TabContentHost.Content = template;
 
-        template.ScrollToBottomRequested -= OnTemplateScrollRequested;
-        template.ScrollToBottomRequested += OnTemplateScrollRequested;
+        //template.ScrollToBottomRequested -= OnTemplateScrollRequested;
+        //template.ScrollToBottomRequested += OnTemplateScrollRequested;
         template.OnChanged -= UpdateTasks;
         template.OnChanged += UpdateTasks;
 
@@ -131,9 +133,10 @@ public partial class MainPage : ContentPage
         if (active != null)
             active.BackgroundColor = Colors.LightGray;
 
-        UpdateTasks(template, EventArgs.Empty);
+        UpdateTasks(template, null);
     }
 
+    /*
     private async void OnTemplateScrollRequested(object? sender, EventArgs e)
     {
         if (sender is not Template t || t.LastAddedView is null) return;
@@ -143,6 +146,7 @@ public partial class MainPage : ContentPage
 
         await TemplateScroll.ScrollToAsync(t.LastAddedView, ScrollToPosition.End, true);
     }
+    */
     private static Task WaitForLayoutAsync(VisualElement el)
     {
         var tcs = new TaskCompletionSource();
@@ -157,17 +161,19 @@ public partial class MainPage : ContentPage
 
     private async void OnPrintButtonClicked(object sender, EventArgs e)
     {
-        UpdateTasks(_tabs[_index], EventArgs.Empty);
+        //UpdateTasks(_tabs[_index], EventArgs.Empty);
         if (_variantsId.Count() == 0)
         {
             await DisplayAlertAsync("Ошибка", "Вариант пуст!", "Закрыть");
             return;
         }
-        else if (_variantsId.Any(x => string.IsNullOrEmpty(x) || x.Count('.') <= 1))
-        {    
+        /*
+        else if (_variantsId.Any(x => x.Count('.') <= 1 || x == "" || x is null))
+        {
             await DisplayAlertAsync("Ошибка", "В варианте есть невыбранные задачи", "Закрыть");
             return;
         }
+        */
         await SavePDFFileAsync();
     }
 
@@ -190,18 +196,54 @@ public partial class MainPage : ContentPage
 
     public async Task SavePDFFileAsync()
     {
+        if (!await RequestStoragePermissionsAsync())
+        {
+            await DisplayAlertAsync("Ошибка", "Нет разрешений для сохранения файла", "Закрыть");
+            return;
+        }
+
+        (string, TaskData[])[] toConverter;
+        if (!isNamed.IsChecked)
+        {
+            int count = int.Parse(VariantsCount.Text);
+
+            toConverter = new (string, TaskData[])[count];
+            for (int i = 0; i < count; i++)
+            {
+                toConverter[i].Item1 = "Вариант " + (i + 1);
+                if (_tabs[_index].mix.IsChecked)
+                {
+                    toConverter[i].Item2 = _generator.GenerateData(_variantsId.Select(kv => (kv.Key, kv.Value)).ToArray()).OrderBy(_ => RandomProvider.Random.Next()).ToArray();
+                }
+                else
+                {
+                    toConverter[i].Item2 = _generator.GenerateData(_variantsId.Select(kv => (kv.Key, kv.Value)).ToArray());
+                }
+            }
+        }
+        else
+        {
+            var names = VariantsNames.Text.Split(['\n', '\r'], StringSplitOptions.RemoveEmptyEntries);
+            int count = names.Length;
+
+            toConverter = new (string, TaskData[])[count];
+            for (int i = 0; i < count; i++)
+            {
+                toConverter[i].Item1 = names[i];
+                if (_tabs[_index].mix.IsChecked)
+                {
+                    toConverter[i].Item2 = _generator.GenerateData(_variantsId.Select(kv => (kv.Key, kv.Value)).ToArray()).OrderBy(_ => RandomProvider.Random.Next()).ToArray();
+                }
+                else
+                {
+                    toConverter[i].Item2 = _generator.GenerateData(_variantsId.Select(kv => (kv.Key, kv.Value)).ToArray());
+                }
+            }
+        }
+
         try
         {
-            if (!await RequestStoragePermissionsAsync())
-            {
-                await Toast.Make("Нет разрешений для сохранения файла").Show();
-                return;
-            }
-
-            string[] taskIds = _tabs[_index].mix.IsChecked
-                ? _variantsId.OrderBy(_ => RandomProvider.Random.Next()).ToArray()
-                : _variantsId;
-            using var stream = new MemoryStream(_converter.GeneratePDF(_generator.GenerateData(taskIds)));
+            using var stream = new MemoryStream(_converter.GeneratePDF(toConverter));
 
             var result = await FileSaver.Default.SaveAsync("Вариант.pdf", stream);
             result.EnsureSuccess();
@@ -216,8 +258,7 @@ public partial class MainPage : ContentPage
             await DisplayAlertAsync("Ошибка", "Не удалось создать или сохранить PDF. Попробуйте ещё раз.", "Закрыть");
         }
     }
-
-    private async void UpdateTasks(object? sender, EventArgs view)
+    private async void UpdateTasks(object? sender, (string, int)? changes)
     {
         if (sender is not Template)
         {
@@ -226,23 +267,39 @@ public partial class MainPage : ContentPage
 
         var template = sender as Template;
 
-        _variantsId = template.GetVariantsId();
 
-        var counts = new ConcurrentDictionary<string, int>();
-        foreach (var i in _variantsId)
+        if (changes is null)
         {
-            if (i is null)
+            _variantsId = new();
+
+            foreach (var i in template.GetVariantsId())
             {
-                break;
+                _variantsId.AddOrUpdate(i.Item1, 1, (key, oldValue) => i.Item2);
             }
-            counts.AddOrUpdate(i, 1, (key, oldValue) => oldValue + 1);
+        }
+        else
+        {
+            var (id, count) = changes.Value;
+
+            if (count == 0)
+            {
+                _variantsId.TryRemove(id, out count);
+            }
+            else
+            {
+                _variantsId.AddOrUpdate(id, count, (_, _) => count);
+            }
         }
 
         GridVariant.Clear();
         int all = 0;
 
-        foreach (var i in counts)
+        foreach (var i in _variantsId.OrderBy(kv => Version.Parse(kv.Key)).ToArray())
         {
+            if (i.Value == 0)
+            {
+                continue;
+            }
             GridVariant.AddRowDefinition(new RowDefinition());
             GridVariant.Add(new Label() { Text = i.Key }, 0, GridVariant.RowDefinitions.Count - 1);
             GridVariant.Add(new Label() { Text = i.Value.ToString() }, 1, GridVariant.RowDefinitions.Count - 1);
@@ -252,5 +309,88 @@ public partial class MainPage : ContentPage
         GridVariant.AddRowDefinition(new RowDefinition());
         GridVariant.Add(new Label() { Text = "Всего задач:" }, 0, GridVariant.RowDefinitions.Count - 1);
         GridVariant.Add(new Label() { Text = all.ToString() }, 1, GridVariant.RowDefinitions.Count - 1);
+    }
+
+    private void CheckBox_CheckedChanged(object sender, CheckedChangedEventArgs e)
+    {
+        if (sender is not CheckBox)
+        {
+            return;
+        }
+
+        var isChecked = ((CheckBox)sender).IsChecked;
+
+        if (isChecked)
+        {
+            VariantsCount.IsEnabled = false;
+            VariantsNames.IsEnabled = true;
+        }
+        else
+        {
+            VariantsCount.IsEnabled = true;
+            VariantsNames.IsEnabled = false;
+        }
+    }
+
+    private void Editor_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (sender is not Editor)
+        {
+            return;
+        }
+
+        var editor = sender as Editor;
+
+        if (e.NewTextValue is null) return;
+
+        var text = e.NewTextValue.Replace("\n", "").Replace("\r", "");
+        if (text != e.NewTextValue)
+        {
+            editor.Text = text;
+            return;
+        }
+
+        if (string.IsNullOrEmpty(text))
+        {
+            editor.Text = "1";
+            return;
+        }
+
+        if (!int.TryParse(text, out int value))
+        {
+            editor.Text = "1";
+            return;
+        }
+
+        if (value < 1 || value > 100)
+        {
+            value = Math.Clamp(value, 1, 100);
+            editor.Text = value.ToString();
+            return;
+        }
+
+        var normalized = value.ToString();
+        if (normalized != text)
+        {
+            editor.Text = normalized;
+            return;
+        }
+    }
+    private void VariantsNames_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (sender is not Editor) return;
+
+        var editor = sender as Editor;
+
+        var text = e.NewTextValue ?? "";
+        var cleaned = Regex.Replace(text, @"[^\p{L}\p{Nd}\s\-_.,()]", "");
+
+        var lines = cleaned.Split(['\n', '\r'], StringSplitOptions.RemoveEmptyEntries);
+        if (lines.Length > 10)
+            cleaned = string.Join("\n", lines[..10]);
+
+        if (cleaned == text) return;
+
+        editor.Text = cleaned;
     }
 }
