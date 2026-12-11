@@ -241,7 +241,9 @@ public partial class MainPage : ContentPage
             }
         }
 
-        using var stream = new MemoryStream(_converter.GeneratePDF(toConverter));
+        try
+        {
+            using var stream = new MemoryStream(_converter.GeneratePDF(toConverter));
 
             var result = await FileSaver.Default.SaveAsync("Вариант.pdf", stream);
             result.EnsureSuccess();
