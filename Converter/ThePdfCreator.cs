@@ -166,13 +166,11 @@ namespace Converter.Pdf
                     var tds = variants[i].Item2;
                     if (tds == null || tds.Length == 0) continue;
 
-                    int variantNumber = i + 1;
-
                     // каждый вариант начинается с новой страницы
                     if (i > 0) limit_logic.StartNewPage();
 
                     // подпись варианта можно просто делать вот так
-                    limit_logic.Canvas.DrawText($"Вариант №{variantNumber}, {variants[i].Item1} ", margin, limit_logic.Y + HeaderSize, headerFont, paint);
+                    limit_logic.Canvas.DrawText($"{variants[i].Item1} ", margin, limit_logic.Y + HeaderSize, headerFont, paint);
                     limit_logic.Y += HeaderSize + dopolnitelny_otstup_betwen_bloks;
 
                     int taskNumber = 1;
@@ -397,7 +395,7 @@ namespace Converter.Pdf
         /// <param name="startY"></param>
         /// <returns>Значение Y, начиная с которого рисуется следующий блок, если он влезает.</returns>
         /// <exception cref="InvalidOperationException"></exception>
-        private float DrawAnswersBlock(SKCanvas canvas, int nomer_of_variant, (string, TaskData[]) variant, float startY)
+        private float DrawAnswersBlock(SKCanvas canvas, (string, TaskData[]) variant, float startY)
         {
             using var headerFont = new SKFont { Size = HeaderSize, Typeface = SKTypeface.FromFamilyName(TotalFontName, SKFontStyle.Bold) };
             using var textFont = new SKFont { Size = TextSize, Typeface = SKTypeface.FromFamilyName(TotalFontName) };
@@ -409,7 +407,7 @@ namespace Converter.Pdf
             int rows_in_one_column = (tds.Length + answer_columns - 1) / answer_columns;
 
             // заголовок блока — от startY, а не от margin
-            canvas.DrawText($"Вариант №{nomer_of_variant}, {variant.Item1}", margin, startY + HeaderSize, headerFont, paint);
+            canvas.DrawText($"Ответы: {variant.Item1}", margin, startY + HeaderSize, headerFont, paint);
             float answersTop = startY + HeaderSize + answer_header_to_text_otstup;
 
             for (int i = 0; i < tds.Length; i++)
@@ -439,8 +437,6 @@ namespace Converter.Pdf
             limit_logic.StartNewPage();
             using var headerFont = new SKFont { Size = HeaderSize, Typeface = SKTypeface.FromFamilyName(TotalFontName, SKFontStyle.Bold) };
             using var paint = new SKPaint { Color = SKColors.Black, IsAntialias = true };
-            limit_logic.Canvas.DrawText("Ответы", margin, margin + HeaderSize, headerFont, paint);
-            limit_logic.Y = margin + HeaderSize + answer_header_to_text_otstup;
             for (int i = 0; i < variants.Length; i++)
             {
                 var tds = variants[i];
@@ -465,13 +461,10 @@ namespace Converter.Pdf
             limit_logic.StartNewPage();
             using var headerFont = new SKFont { Size = HeaderSize, Typeface = SKTypeface.FromFamilyName(TotalFontName, SKFontStyle.Bold) };
             using var paint = new SKPaint { Color = SKColors.Black, IsAntialias = true };
-            limit_logic.Canvas.DrawText("Ответы", margin, margin + HeaderSize, headerFont, paint);
-            limit_logic.Y = margin + HeaderSize + answer_header_to_text_otstup;
             for (int i = 0; i < variants.Length; i++)
             {
                 var tds = variants[i].Item2;
                 if (tds == null || tds.Length == 0) continue;
-                int variantNumber = i + 1;
                 float blockHeight = CalculateAnswersBlockHeight(tds);
                 // не влезает целиком -Ю новая страница, блок с начала
                 if (limit_logic.IsPageFull(blockHeight))
@@ -479,7 +472,7 @@ namespace Converter.Pdf
                     limit_logic.StartNewPage();
                     limit_logic.Y = margin;
                 }
-                limit_logic.Y = DrawAnswersBlock(limit_logic.Canvas, variantNumber, variants[i], limit_logic.Y);
+                limit_logic.Y = DrawAnswersBlock(limit_logic.Canvas, variants[i], limit_logic.Y);
             }
         }
         #endregion
