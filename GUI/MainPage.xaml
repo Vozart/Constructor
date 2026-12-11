@@ -64,7 +64,7 @@
             <Editor x:Name="VariantsNames"
                     IsEnabled="False"
                     Grid.Row="2"
-                    Placeholder="Максимум 10 вариантов"
+                    Placeholder="Максимум 10 именованных вариантов"
                     TextChanged="VariantsNames_TextChanged"
                     VerticalOptions="Center"
                     AutoSize="TextChanges"
