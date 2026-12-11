@@ -344,7 +344,10 @@ namespace Converter.Pdf
             var B = new SKPoint(x + halfBase, y);
             var C = new SKPoint(x, y - height);
 
-            helper.DrawFigure(canvas, A, B, C);
+            if (extendBase)
+                helper.DrawTriangleWithLabelBelowB(canvas, A, B, C);
+            else
+                helper.DrawFigure(canvas, A, B, C);
             markers.DrawSegmentTicks(canvas, A, C);
             markers.DrawSegmentTicks(canvas, B, C);
             if (extendBase)
