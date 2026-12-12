@@ -182,58 +182,62 @@ public partial class MainPage : ContentPage
             await DisplayAlertAsync("Ошибка", "Нет разрешений для сохранения файла", "Закрыть");
             return;
         }
-
-        var stream = new MemoryStream();
-        if (!isNamed.IsChecked)
-        {
-            int count = int.Parse(VariantsCount.Text);
-
-            TaskData[][] toConverter = new TaskData[count][];
-
-            for (int i = 0; i < count; i++)
-            {
-
-                if (_tabs[_index].mix.IsChecked)
-                {
-                    toConverter[i] = _generator.GenerateData(_variantsId.Select(kv => (kv.Key, kv.Value)).ToArray()).OrderBy(_ => RandomProvider.Random.Next()).ToArray();
-                }
-                else
-                {
-                    toConverter[i] = _generator.GenerateData(_variantsId.Select(kv => (kv.Key, kv.Value)).ToArray());
-                }
-            }
-
-            stream = new MemoryStream(_converter.GeneratePDF(toConverter));
-        }
-        else
-        {
-            var names = VariantsNames.Text.Split(['\n', '\r'], StringSplitOptions.RemoveEmptyEntries);
-            int count = names.Length;
-
-            (string, TaskData[])[] toConverter = new (string, TaskData[])[count];
-            for (int i = 0; i < count; i++)
-            {
-                toConverter[i].Item1 = names[i];
-                if (_tabs[_index].mix.IsChecked)
-                {
-                    toConverter[i].Item2 = _generator.GenerateData(_variantsId.Select(kv => (kv.Key, kv.Value)).ToArray()).OrderBy(_ => RandomProvider.Random.Next()).ToArray();
-                }
-                else
-                {
-                    toConverter[i].Item2 = _generator.GenerateData(_variantsId.Select(kv => (kv.Key, kv.Value)).ToArray());
-                }
-            }
-
-            stream = new MemoryStream(_converter.GeneratePDF(toConverter));
-        }
-
         try
         {
+            var stream = new MemoryStream();
+            if (!isNamed.IsChecked)
+            {
+                int count = int.Parse(VariantsCount.Text);
+
+                TaskData[][] toConverter = new TaskData[count][];
+
+                for (int i = 0; i < count; i++)
+                {
+
+                    if (_tabs[_index].mix.IsChecked)
+                    {
+                        toConverter[i] = _generator.GenerateData(_variantsId.Select(kv => (kv.Key, kv.Value)).ToArray()).OrderBy(_ => RandomProvider.Random.Next()).ToArray();
+                    }
+                    else
+                    {
+                        toConverter[i] = _generator.GenerateData(_variantsId.Select(kv => (kv.Key, kv.Value)).ToArray());
+                    }
+                }
+
+                stream = new MemoryStream(_converter.GeneratePDF(toConverter));
+            }
+            else
+            {
+
+                var names = VariantsNames.Text.Split(['\n', '\r'], StringSplitOptions.RemoveEmptyEntries);
+                int count = names.Length;
+
+                (string, TaskData[])[] toConverter = new (string, TaskData[])[count];
+                for (int i = 0; i < count; i++)
+                {
+                    toConverter[i].Item1 = names[i];
+                    if (_tabs[_index].mix.IsChecked)
+                    {
+                        toConverter[i].Item2 = _generator.GenerateData(_variantsId.Select(kv => (kv.Key, kv.Value)).ToArray()).OrderBy(_ => RandomProvider.Random.Next()).ToArray();
+                    }
+                    else
+                    {
+                        toConverter[i].Item2 = _generator.GenerateData(_variantsId.Select(kv => (kv.Key, kv.Value)).ToArray());
+                    }
+                }
+
+                stream = new MemoryStream(_converter.GeneratePDF(toConverter));
+            }
+
             var result = await FileSaver.Default.SaveAsync("Вариант.pdf", stream);
             result.EnsureSuccess();
         }
         catch (OperationCanceledException)
         {
+        }
+        catch (NullReferenceException)
+        {
+            await DisplayAlertAsync("Ошибка", "Нет имён вариантов", "Закрыть");
         }
         catch (Exception ex)
         {
