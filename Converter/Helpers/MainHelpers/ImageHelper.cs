@@ -13,6 +13,7 @@ namespace Converter
         public readonly SKPaint _strokePaint;
         public readonly SKPaint _textPaint;
         public readonly SKPaint _dashPaint;    // пунктир для вспомогательных линий
+        public readonly SKPaint _black_dashPaint;
         public readonly SKPaint _vertexPaint;  // заливка для маркеров оснований
 
         #region Границы области
@@ -61,6 +62,15 @@ namespace Converter
             _dashPaint = new SKPaint
             {
                 Color = SKColors.Gray,
+                StrokeWidth = 1.5f,
+                IsAntialias = true,
+                Style = SKPaintStyle.Stroke,
+                PathEffect = SKPathEffect.CreateDash(new float[] { 6, 4 }, 0)
+            };
+            // Чёрная пунктирная кисть для высот, биссектрис и прочих вспомогательных линий
+            _black_dashPaint = new SKPaint
+            {
+                Color = SKColors.Black,
                 StrokeWidth = 1.5f,
                 IsAntialias = true,
                 Style = SKPaintStyle.Stroke,

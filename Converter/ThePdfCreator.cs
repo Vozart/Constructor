@@ -22,6 +22,9 @@ namespace Converter.Pdf
         private const string TotalFontName = "Times New Roman";
         // Словарь задача-картинка(метод)
         private readonly ThePdfPictureDictionaty _pdf_picture_dictionaty = new ThePdfPictureDictionaty();
+        private const float gridHeight = 5 * 12f + 15f;
+        // Объект клеточек для решния
+        private readonly GridHelper _gridHelper = new GridHelper();
         // Константы для изменения распределения под текст рисуцнок и поля
         private const float width_to_draw_const = 0.3f; // часть под рисунок от всего
         private const float otstup_betwen_text_and_picture = 15;
@@ -65,7 +68,8 @@ namespace Converter.Pdf
                     float textHeight = TextHeightCalculating(full_text_of_task, width_to_text);
                     float drawingHeight = width_to_draw; // Рисунок квадратный по умолчанию, но м.б. увеличен в высоту, если текста больше.                   
                     // Высота всего блока задачи плюс отступ снизу
-                    float blockHeight = Math.Max(drawingHeight, textHeight) + dopolnitelny_otstup_betwen_bloks;
+                    float blockHeight = Math.Max(drawingHeight, textHeight + gridHeight) + dopolnitelny_otstup_betwen_bloks;
+                    
 
                     // Проверка: влезает ли на текущую страницу
                     if (limit_logic.IsPageFull(blockHeight)) limit_logic.StartNewPage();
@@ -125,7 +129,7 @@ namespace Converter.Pdf
 
                         float textHeight = TextHeightCalculating(full_text_of_task, width_to_text);
                         float drawingHeight = width_to_draw;
-                        float blockHeight = Math.Max(drawingHeight, textHeight) + dopolnitelny_otstup_betwen_bloks;
+                        float blockHeight = Math.Max(drawingHeight, textHeight + gridHeight) + dopolnitelny_otstup_betwen_bloks;
 
                         if (limit_logic.IsPageFull(blockHeight)) limit_logic.StartNewPage();
 
@@ -184,7 +188,7 @@ namespace Converter.Pdf
 
                         float textHeight = TextHeightCalculating(full_text_of_task, width_to_text);
                         float drawingHeight = width_to_draw;
-                        float blockHeight = Math.Max(drawingHeight, textHeight) + dopolnitelny_otstup_betwen_bloks;
+                        float blockHeight = Math.Max(drawingHeight, textHeight + gridHeight) + dopolnitelny_otstup_betwen_bloks;
 
                         if (limit_logic.IsPageFull(blockHeight)) limit_logic.StartNewPage();
 
@@ -255,14 +259,17 @@ namespace Converter.Pdf
 
             canvas.DrawText($"Задача №{taskNumber}", textLeft, drawTop + HeaderSize, headerFont, paint);
             float textStartY = drawTop + HeaderSize + 10;
-            DrawTextWithWrap(canvas, fullText, textLeft, textStartY, textLeft + textWidth, textFont, paint);
+            float textEndY = DrawTextWithWrap(canvas, fullText, textLeft, textStartY, textLeft + textWidth, textFont, paint);
+        
+            float gridStartY = textEndY + 15f; // 15 пикселей отступ от текста
+            _gridHelper.DrawAnswerGrid(canvas, textLeft, gridStartY, textWidth, cellSize: 12f);
         }
         /// <summary>
         /// Рисует текст с автоматическим переносом строк.
         /// </summary>
-        private void DrawTextWithWrap(SKCanvas canvas, string text, float startX, float startY, float maxX, SKFont font, SKPaint paint)
+        private float DrawTextWithWrap(SKCanvas canvas, string text, float startX, float startY, float maxX, SKFont font, SKPaint paint)
         {
-            if (string.IsNullOrEmpty(text)) return;
+            if (string.IsNullOrEmpty(text)) return 0;
             // Вычисляем доступную ширину для текста
             float maxWidth = maxX - startX;
             string[] words = text.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
@@ -292,6 +299,7 @@ namespace Converter.Pdf
                 currentLineWidth += spaceToAdd + wordWidth;
             }
             if (currentLine.Length > 0) canvas.DrawText(currentLine.ToString(), startX, Y, font, paint);
+            return Y + font.Metrics.Descent; // Y — координата последней строки
         }
         /// <summary>
         /// Метод отрисовки страницы с ответами на задачи.

@@ -608,12 +608,12 @@ namespace Converter.Pdf
         private void DrawTask_3_7_for_5_and_6(SKCanvas canvas, float left, float top, float right, float bottom)
         {
             using var helper = new OneFigureInAnotherHelper();
-            helper.DrawCylindrInConus(canvas, left, top, right, bottom);
+            helper.DrawConusInCylindr(canvas, left, top, right, bottom);
         }
         private void DrawTask_3_7_for_7_and_8(SKCanvas canvas, float left, float top, float right, float bottom)
         {
             using var helper = new OneFigureInAnotherHelper();
-            helper.DrawCylindrInConus(canvas, left, top, right, bottom, heightToRadius: 1f);
+            helper.DrawConusInCylindr(canvas, left, top, right, bottom, heightToRadius: 1f);
         }
         private void DrawTask_3_8_for_4_to_7(SKCanvas canvas, float left, float top, float right, float bottom)
         {

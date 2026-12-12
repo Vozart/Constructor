@@ -59,7 +59,7 @@ namespace Converter
             canvas.DrawLine(cylCenter.X + cylRadius, cylCenter.Y - cylHeight / 2, cylCenter.X + cylRadius, cylCenter.Y + cylHeight / 2, _strokePaint);
         }
         /// <summary>Конус в цилиндре.</summary>
-        public void DrawCylindrInConus(SKCanvas canvas, float left, float top, float right, float bottom, float heightToRadius = 2f)
+        public void DrawConusInCylindr(SKCanvas canvas, float left, float top, float right, float bottom, float heightToRadius = 2f)
         {
             Area area = GetArea(left, top, right, bottom);
             if (!area.IsValid) return;
