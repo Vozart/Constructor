@@ -22,7 +22,10 @@ namespace Converter.Pdf
         private const string TotalFontName = "Times New Roman";
         // Словарь задача-картинка(метод)
         private readonly ThePdfPictureDictionaty _pdf_picture_dictionaty = new ThePdfPictureDictionaty();
-        private const float gridHeight = 5 * 12f + 15f;
+        private const float GridCellSize = 12f;
+        private const float GridTextGap = 15f;
+        private const int MinGridRows = 5;
+        private const int MaxGridRows = 8;
         // Объект клеточек для решния
         private readonly GridHelper _gridHelper = new GridHelper();
         // Константы для изменения распределения под текст рисуцнок и поля
@@ -52,34 +55,7 @@ namespace Converter.Pdf
                 ?? throw new IOException("Не удалось создать PDF-документ."))
             {
                 ThePdfOutOfLimitLogic limit_logic = new ThePdfOutOfLimitLogic(document, width_of_page, heigh_of_page, margin);
-                int taskNumber = 1; // нумерация задач
-                // Отрисовка задач из массива
-                foreach (var task in tds)
-                {
-                    //string[] componenty = TaskInfo.GetInfo(task.ID, task.InputData);
-                    //string full_text_of_task = string.Join("\n", componenty);
-                    string full_text_of_task = string.Join("\n", TaskInfo.GetInfo(task.ID, task.InputData));
-
-                    float width_to_all = width_of_page - 2 * margin;
-                    // тут определяется, сколько ширины под рисунок отдавать
-                    float width_to_draw = width_to_all * width_to_draw_const;
-                    float width_to_text = width_to_all - width_to_draw - otstup_betwen_text_and_picture;
-
-                    float textHeight = TextHeightCalculating(full_text_of_task, width_to_text);
-                    float drawingHeight = width_to_draw; // Рисунок квадратный по умолчанию, но м.б. увеличен в высоту, если текста больше.                   
-                    // Высота всего блока задачи плюс отступ снизу
-                    float blockHeight = Math.Max(drawingHeight, textHeight + gridHeight) + dopolnitelny_otstup_betwen_bloks;
-                    
-
-                    // Проверка: влезает ли на текущую страницу
-                    if (limit_logic.IsPageFull(blockHeight)) limit_logic.StartNewPage();
-
-                    // Отрисовка задачи
-                    DrawTaskBlock(limit_logic.Canvas, task, full_text_of_task, limit_logic.Y, width_to_draw, width_to_text, taskNumber);
-                    taskNumber++;
-                    // Сдвигаем Y вниз для следующей задачи
-                    limit_logic.Y += blockHeight;
-                }
+                DrawTasks(limit_logic, tds);
                 // Отрисовка страницы ответов
                 DrawAnswersPage(document, tds);
                 document.Close();
@@ -118,25 +94,7 @@ namespace Converter.Pdf
                     limit_logic.Canvas.DrawText($"Вариант №{variantNumber}", margin, limit_logic.Y + HeaderSize, headerFont, paint);
                     limit_logic.Y += HeaderSize + dopolnitelny_otstup_betwen_bloks;
 
-                    int taskNumber = 1;
-                    foreach (var task in tds)
-                    {
-                        string full_text_of_task = string.Join("\n", TaskInfo.GetInfo(task.ID, task.InputData));
-
-                        float width_to_all = width_of_page - 2 * margin;
-                        float width_to_draw = width_to_all * width_to_draw_const;
-                        float width_to_text = width_to_all - width_to_draw - otstup_betwen_text_and_picture;
-
-                        float textHeight = TextHeightCalculating(full_text_of_task, width_to_text);
-                        float drawingHeight = width_to_draw;
-                        float blockHeight = Math.Max(drawingHeight, textHeight + gridHeight) + dopolnitelny_otstup_betwen_bloks;
-
-                        if (limit_logic.IsPageFull(blockHeight)) limit_logic.StartNewPage();
-
-                        DrawTaskBlock(limit_logic.Canvas, task, full_text_of_task, limit_logic.Y, width_to_draw, width_to_text, taskNumber);
-                        taskNumber++;
-                        limit_logic.Y += blockHeight;
-                    }
+                    DrawTasks(limit_logic, tds);
                 }
                 // все ответы в конце, блоками по вариантам
                 DrawAllAnswers(limit_logic, variants);
@@ -177,25 +135,7 @@ namespace Converter.Pdf
                     limit_logic.Canvas.DrawText($"{variants[i].Item1} ", margin, limit_logic.Y + HeaderSize, headerFont, paint);
                     limit_logic.Y += HeaderSize + dopolnitelny_otstup_betwen_bloks;
 
-                    int taskNumber = 1;
-                    foreach (var task in tds)
-                    {
-                        string full_text_of_task = string.Join("\n", TaskInfo.GetInfo(task.ID, task.InputData));
-
-                        float width_to_all = width_of_page - 2 * margin;
-                        float width_to_draw = width_to_all * width_to_draw_const;
-                        float width_to_text = width_to_all - width_to_draw - otstup_betwen_text_and_picture;
-
-                        float textHeight = TextHeightCalculating(full_text_of_task, width_to_text);
-                        float drawingHeight = width_to_draw;
-                        float blockHeight = Math.Max(drawingHeight, textHeight + gridHeight) + dopolnitelny_otstup_betwen_bloks;
-
-                        if (limit_logic.IsPageFull(blockHeight)) limit_logic.StartNewPage();
-
-                        DrawTaskBlock(limit_logic.Canvas, task, full_text_of_task, limit_logic.Y, width_to_draw, width_to_text, taskNumber);
-                        taskNumber++;
-                        limit_logic.Y += blockHeight;
-                    }
+                    DrawTasks(limit_logic, tds);
                 }
                 // все ответы в конце, блоками по вариантам
                 DrawAllAnswers(limit_logic, variants);
@@ -208,99 +148,118 @@ namespace Converter.Pdf
         #endregion
 
         #region Вспомогательные методы для создания PDf.
-        /// <summary>
-        /// Метод замера высоты текста. Через временные строки текста задачи.
-        /// </summary>
-        /// <param name="text"></param>
-        /// <param name="maxWidth"></param>
-        /// <returns>Число занимаемых текстом определённого размера строк с учётом отступов между строками.</returns>
-        private float TextHeightCalculating(string text, float maxWidth)
+        /// <summary>Размещает задачи на страницах и заполняет свободное место дополнительными строками сетки.</summary>
+        private void DrawTasks(ThePdfOutOfLimitLogic layout, TaskData[] tasks)
         {
-            // Создание временных кисти и шрифта
-            using var paint = new SKPaint { Typeface = SKTypeface.FromFamilyName(TotalFontName), TextSize = TextSize };
-            using var font = new SKFont { Size = TextSize, Typeface = SKTypeface.FromFamilyName(TotalFontName) };
-
-            var words = text.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
-            int lines = 1;
-            float X = 0;
-
-            // Цикл рисует строки задачи по одному слову из текста
-            // (без переносов в словах)
-            foreach (var word in words)
-            {
-                // Измерение с помощью SKPaint
-                float width_of_word = paint.MeasureText(word);
-
-                if (X + width_of_word > maxWidth) { lines++; X = width_of_word; }
-                else X += width_of_word + paint.MeasureText(" ");
-            }
-            return lines * (TextSize + 4);
-        }
-        /// <summary>
-        /// Рисует рисунок к задаче и пишет рядом текст.
-        /// </summary>
-        /// <param name="canvas"></param>
-        /// <param name="task"></param>
-        /// <param name="textLines"></param>
-        /// <param name="startY"></param>
-        /// <param name="drawingWidth"></param>
-        /// <param name="textWidth"></param>
-        private void DrawTaskBlock(SKCanvas canvas, TaskData task, string fullText, float startY, float drawingWidth, float textWidth, int taskNumber)
-        {
-            using var headerFont = new SKFont { Size = HeaderSize, Typeface = SKTypeface.FromFamilyName(TotalFontName, SKFontStyle.Bold) };
-            using var textFont = new SKFont { Size = TextSize, Typeface = SKTypeface.FromFamilyName(TotalFontName) };
-            using var paint = new SKPaint { Color = SKColors.Black, IsAntialias = true };
-
-            float drawLeft = margin;
-            float drawTop = startY;
+            float contentWidth = width_of_page - 2 * margin;
+            float drawingWidth = contentWidth * width_to_draw_const;
+            float textWidth = contentWidth - drawingWidth - otstup_betwen_text_and_picture;
             float textLeft = margin + drawingWidth + otstup_betwen_text_and_picture;
 
-            _pdf_picture_dictionaty.DrawImage(canvas, task, drawLeft, drawTop, drawLeft + drawingWidth, drawTop + drawingWidth * 0.8f);
+            using var headerFont = new SKFont { Size = HeaderSize, Typeface = SKTypeface.FromFamilyName(TotalFontName, SKFontStyle.Bold) };
+            using var textFont = new SKFont { Size = TextSize, Typeface = SKTypeface.FromFamilyName(TotalFontName) };
+            using var paint = new SKPaint
+            {
+                Color = SKColors.Black,
+                IsAntialias = true,
+                Typeface = textFont.Typeface,
+                TextSize = textFont.Size
+            };
 
-            canvas.DrawText($"Задача №{taskNumber}", textLeft, drawTop + HeaderSize, headerFont, paint);
-            float textStartY = drawTop + HeaderSize + 10;
-            float textEndY = DrawTextWithWrap(canvas, fullText, textLeft, textStartY, textLeft + textWidth, textFont, paint);
-        
-            float gridStartY = textEndY + 15f; // 15 пикселей отступ от текста
-            _gridHelper.DrawAnswerGrid(canvas, textLeft, gridStartY, textWidth, cellSize: 12f);
+            float firstBaseline = HeaderSize + 10 + textFont.Size;
+            float lineSpacing = textFont.Spacing;
+            float descent = textFont.Metrics.Descent;
+            int taskNumber = 1;
+            var page = new List<(TaskData Task, List<string> Lines, float GridOffset)>();
+            float pageHeight = 0;
+
+            foreach (var task in tasks)
+            {
+                string text = string.Join("\n", TaskInfo.GetInfo(task.ID, task.InputData));
+                var lines = WrapTaskText(text, textWidth, paint);
+                float gridOffset = firstBaseline + Math.Max(0, lines.Count - 1) * lineSpacing + descent + GridTextGap;
+                float taskHeight = GetBlockHeight(gridOffset, MinGridRows);
+                if (layout.IsPageFull(pageHeight + taskHeight))
+                {
+                    DrawPage();
+                    layout.StartNewPage();
+                    page.Clear();
+                    pageHeight = 0;
+                }
+                page.Add((task, lines, gridOffset));
+                pageHeight += taskHeight;
+            }
+
+            DrawPage();
+
+            void DrawPage()
+            {
+                var rows = Enumerable.Repeat(MinGridRows, page.Count).ToArray();
+                float occupiedHeight = pageHeight;
+
+                // Каждая задача получает по одной дополнительной строке за проход.
+                for (int extraRow = MinGridRows; extraRow < MaxGridRows; extraRow++)
+                {
+                    for (int i = 0; i < page.Count; i++)
+                    {
+                        float gridOffset = page[i].GridOffset;
+                        float growth = GetBlockHeight(gridOffset, rows[i] + 1) - GetBlockHeight(gridOffset, rows[i]);
+                        if (layout.IsPageFull(occupiedHeight + growth))
+                            continue;
+
+                        rows[i]++;
+                        occupiedHeight += growth;
+                    }
+                }
+
+                SKCanvas canvas = layout.Canvas;
+                for (int i = 0; i < page.Count; i++)
+                {
+                    var (task, lines, gridOffset) = page[i];
+                    float top = layout.Y;
+                    _pdf_picture_dictionaty.DrawImage(canvas, task, margin, top, margin + drawingWidth, top + drawingWidth * 0.8f);
+                    canvas.DrawText($"Задача №{taskNumber++}", textLeft, top + HeaderSize, headerFont, paint);
+                    for (int line = 0; line < lines.Count; line++)
+                        canvas.DrawText(lines[line], textLeft, top + firstBaseline + line * lineSpacing, textFont, paint);
+
+                    _gridHelper.DrawAnswerGrid(canvas, textLeft, top + gridOffset, textWidth, GridCellSize, rows[i]);
+                    layout.Y += GetBlockHeight(gridOffset, rows[i]);
+                }
+            }
+
+            float GetBlockHeight(float gridOffset, int rows) =>
+                MathF.Max(drawingWidth, gridOffset + rows * GridCellSize) + dopolnitelny_otstup_betwen_bloks;
         }
-        /// <summary>
-        /// Рисует текст с автоматическим переносом строк.
-        /// </summary>
-        private float DrawTextWithWrap(SKCanvas canvas, string text, float startX, float startY, float maxX, SKFont font, SKPaint paint)
+
+        private static List<string> WrapTaskText(string text, float maxWidth, SKPaint paint)
         {
-            if (string.IsNullOrEmpty(text)) return 0;
-            // Вычисляем доступную ширину для текста
-            float maxWidth = maxX - startX;
-            string[] words = text.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
-            float height_of_line = font.Spacing;
-            float Y = startY + font.Size;
-            StringBuilder currentLine = new StringBuilder();
-            float currentLineWidth = 0;
-            foreach (var word in words)
+            var lines = new List<string>();
+            var currentLine = new StringBuilder();
+            float currentWidth = 0;
+            float spaceWidth = paint.MeasureText(" ");
+            foreach (string word in text.Split(' ', StringSplitOptions.RemoveEmptyEntries))
             {
                 float wordWidth = paint.MeasureText(word);
-                float spaceWidth = paint.MeasureText(" ");
-                float spaceToAdd = 0;
-                if (currentLine.Length > 0) spaceToAdd = spaceWidth;
-                // сравниваем ширину строки с доступной шириной
-                // если добавление слова выходит за maxWidth, то собранную строку печатаем и переносим
-                if (currentLineWidth + spaceToAdd + wordWidth > maxWidth && currentLine.Length > 0)
+                if (currentLine.Length > 0 && currentWidth + spaceWidth + wordWidth > maxWidth)
                 {
-                    canvas.DrawText(currentLine.ToString(), startX, Y, font, paint);
-
-                    Y += height_of_line;
+                    lines.Add(currentLine.ToString());
                     currentLine.Clear();
-                    currentLineWidth = 0;
-                    spaceToAdd = 0;
+                    currentWidth = 0;
                 }
-                if (spaceToAdd > 0) currentLine.Append(' ');
+                if (currentLine.Length > 0)
+                {
+                    currentLine.Append(' ');
+                    currentWidth += spaceWidth;
+                }
                 currentLine.Append(word);
-                currentLineWidth += spaceToAdd + wordWidth;
+                currentWidth += wordWidth;
             }
-            if (currentLine.Length > 0) canvas.DrawText(currentLine.ToString(), startX, Y, font, paint);
-            return Y + font.Metrics.Descent; // Y — координата последней строки
+            if (currentLine.Length > 0)
+                lines.Add(currentLine.ToString());
+
+            return lines;
         }
+
         /// <summary>
         /// Метод отрисовки страницы с ответами на задачи.
         /// </summary>
