@@ -120,15 +120,15 @@ public sealed class CylinderTaskIllustrationHelper : ImageHelper
         for (int i = 0; i < upper.Length; i++)
         {
             int next = (i + 1) % upper.Length;
-            canvas.DrawLine(lower[i], lower[next], _dashPaint);
-            canvas.DrawLine(upper[i], lower[i], upper[i].Y < top.MidY ? _dashPaint : _strokePaint);
+            canvas.DrawLine(lower[i], lower[next], _black_dashPaint);
+            canvas.DrawLine(upper[i], lower[i], upper[i].Y < top.MidY ? _black_dashPaint : _strokePaint);
             canvas.DrawLine(upper[i], upper[next], _strokePaint);
         }
 
         using var markers = new AnglesMarkersHelper();
         float size = MathF.Min(7, top.Width * 0.07f);
         markers.DrawRightAngleMark(canvas, upper[2], upper[0], upper[1], size);
-        markers._strokePaint.Color = _dashPaint.Color;
+        markers._strokePaint.PathEffect = _black_dashPaint.PathEffect;
         markers.DrawRightAngleMark(canvas, lower[2], lower[0], lower[1], size);
 
         static SKPoint PointOnRim(SKRect rim, float degrees)

@@ -48,14 +48,14 @@ namespace Converter
             canvas.DrawLine(trFront, brFront, _strokePaint);
             canvas.DrawLine(brFront, blFront, _strokePaint);
             canvas.DrawLine(blFront, tlFront, _strokePaint);
-            // цилиндр внутри (основания сплошные, как было)
+            // цилиндр внутри
             float cylRadius = (trFront.X - tlFront.X) / 2;
             float cylHeight = (blFront.Y - tlFront.Y);
             SKPoint cylCenter = new SKPoint(cx + dx / 2, cy - dy / 2);
 
             canvas.DrawOval(cylCenter.X, cylCenter.Y - cylHeight / 2, cylRadius, cylRadius * about_area_const, _strokePaint);
-            canvas.DrawOval(cylCenter.X, cylCenter.Y + cylHeight / 2, cylRadius, cylRadius * about_area_const, _dashPaint);
-            canvas.DrawLine(cylCenter.X - cylRadius, cylCenter.Y - cylHeight / 2, cylCenter.X - cylRadius, cylCenter.Y + cylHeight / 2, _dashPaint);
+            canvas.DrawOval(cylCenter.X, cylCenter.Y + cylHeight / 2, cylRadius, cylRadius * about_area_const, _black_dashPaint);
+            canvas.DrawLine(cylCenter.X - cylRadius, cylCenter.Y - cylHeight / 2, cylCenter.X - cylRadius, cylCenter.Y + cylHeight / 2, _black_dashPaint);
             canvas.DrawLine(cylCenter.X + cylRadius, cylCenter.Y - cylHeight / 2, cylCenter.X + cylRadius, cylCenter.Y + cylHeight / 2, _strokePaint);
         }
         /// <summary>Конус в цилиндре.</summary>
@@ -68,14 +68,13 @@ namespace Converter
             SKPoint center = new SKPoint(area.Left + area.W / 2, area.Top + area.H / 2);
             // цилиндр
             canvas.DrawOval(center.X, center.Y - height / 2, radius, radius * ConstOf3DEffect, _strokePaint); // верхнее
-            DrawCylindrOval(canvas, center.X, center.Y + height / 2, radius, radius * ConstOf3DEffect, isTop: false); // нижнее (пунктир сзади)
+            DrawSplitOval(canvas, center.X, center.Y + height / 2, radius, radius * ConstOf3DEffect, _dashPaint); // нижнее (пунктир сзади)
             canvas.DrawLine(center.X - radius, center.Y - height / 2, center.X - radius, center.Y + height / 2, _strokePaint);
             canvas.DrawLine(center.X + radius, center.Y - height / 2, center.X + radius, center.Y + height / 2, _strokePaint);
             // конус
-            DrawCylindrOval(canvas, center.X, center.Y + height / 2, radius, radius * ConstOf3DEffect, isTop: false); // основание конуса
             SKPoint topPoint = new SKPoint(center.X, center.Y - height / 2);
-            canvas.DrawLine(topPoint, new SKPoint(center.X - radius, center.Y + height / 2), _strokePaint);
-            canvas.DrawLine(topPoint, new SKPoint(center.X + radius, center.Y + height / 2), _strokePaint);
+            canvas.DrawLine(topPoint, new SKPoint(center.X - radius, center.Y + height / 2), _black_dashPaint);
+            canvas.DrawLine(topPoint, new SKPoint(center.X + radius, center.Y + height / 2), _black_dashPaint);
         }
         /// <summary>Шар в цилиндре.</summary>
         public void DrawCylindrInSphera(SKCanvas canvas, float left, float top, float right, float bottom)
@@ -87,7 +86,7 @@ namespace Converter
             SKPoint center = new SKPoint(area.Left + area.W / 2, area.Top + area.H / 2);
             // цилиндр
             canvas.DrawOval(center.X, center.Y - height / 2, radius, radius * ConstOf3DEffect, _strokePaint); // верхнее
-            DrawCylindrOval(canvas, center.X, center.Y + height / 2, radius, radius * ConstOf3DEffect, isTop: false); // нижнее (пунктир сзади)
+            DrawSplitOval(canvas, center.X, center.Y + height / 2, radius, radius * ConstOf3DEffect, _dashPaint); // нижнее (пунктир сзади)
             canvas.DrawLine(center.X - radius, center.Y - height / 2, center.X - radius, center.Y + height / 2, _strokePaint);
             canvas.DrawLine(center.X + radius, center.Y - height / 2, center.X + radius, center.Y + height / 2, _strokePaint);
             // шар
@@ -101,46 +100,34 @@ namespace Converter
             float sphereRadius = Math.Min(area.W, area.H) / 2f;
             SKPoint center = new SKPoint(area.Left + area.W / 2, area.Top + area.H / 2);
             // сфера
-            canvas.DrawOval(center.X, center.Y, sphereRadius, sphereRadius * ConstOf3DEffect, _dashPaint);
             canvas.DrawCircle(center, sphereRadius, _strokePaint);
             // конус
             float coneRadius = sphereRadius;
             SKPoint coneTop = new SKPoint(center.X, center.Y - sphereRadius);
             SKPoint coneBaseCenter = new SKPoint(center.X, center.Y);
             // основание конуса с пунктиром сзади
-            DrawCylindrOval(canvas, coneBaseCenter.X, coneBaseCenter.Y, coneRadius, coneRadius * ConstOf3DEffect, isTop: false);
-            canvas.DrawLine(coneTop, new SKPoint(coneBaseCenter.X - coneRadius, coneBaseCenter.Y), _dashPaint);
-            canvas.DrawLine(coneTop, new SKPoint(coneBaseCenter.X + coneRadius, coneBaseCenter.Y), _dashPaint);
+            DrawSplitOval(canvas, coneBaseCenter.X, coneBaseCenter.Y, coneRadius, coneRadius * ConstOf3DEffect, _black_dashPaint);
+            canvas.DrawLine(coneTop, new SKPoint(coneBaseCenter.X - coneRadius, coneBaseCenter.Y), _black_dashPaint);
+            canvas.DrawLine(coneTop, new SKPoint(coneBaseCenter.X + coneRadius, coneBaseCenter.Y), _black_dashPaint);
         }
         #endregion
 
         #region Вспомогательные методы
         /// <summary>
-        /// Рисует нижнее основание с пунктирной задней дугой.
+        /// Рисует эллипс со сплошной передней и пунктирной задней дугой.
         /// </summary>
-        private void DrawCylindrOval(SKCanvas canvas, float cx, float cy, float rx, float ry, bool isTop)
+        private void DrawSplitOval(SKCanvas canvas, float cx, float cy, float rx, float ry, SKPaint backPaint)
         {
             var rect = new SKRect(cx - rx, cy - ry, cx + rx, cy + ry);
-            if (isTop) canvas.DrawOval(rect, _strokePaint);
-            else
-            {
-                using (var backPath = new SKPath())
-                {
-                    backPath.AddArc(rect, 180, 180);
-                    canvas.DrawPath(backPath, _dashPaint);
-                }
-                using (var frontPath = new SKPath())
-                {
-                    frontPath.AddArc(rect, 0, 180);
-                    canvas.DrawPath(frontPath, _strokePaint);
-                }
-            }
+            canvas.DrawArc(rect, 180, 180, false, backPaint);
+            canvas.DrawArc(rect, 0, 180, false, _strokePaint);
         }
+
         /// <summary>Рисует шар.</summary>
         public void DrawSphera(SKCanvas canvas, SKPoint center, float radius)
         {
-            canvas.DrawOval(center.X, center.Y, radius, radius * ConstOf3DEffect, _dashPaint); // экватор
-            canvas.DrawCircle(center, radius, _strokePaint); // контур
+            DrawSplitOval(canvas, center.X, center.Y, radius, radius * ConstOf3DEffect, _black_dashPaint); // экватор
+            canvas.DrawCircle(center, radius, _black_dashPaint); // контур внутри цилиндра
         }
         #endregion
     }

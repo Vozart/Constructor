@@ -48,7 +48,9 @@ public sealed class SphereHelper : ImageHelper
             center.Y - scale * point.Dot(vertical))).ToArray();
 
         DrawEdges(hidden: true, _dashPaint);
-        DrawSphere(canvas, center, radius * scale, sinPitch);
+        float projectedRadius = radius * scale;
+        canvas.DrawOval(center.X, center.Y, projectedRadius, projectedRadius * sinPitch, _black_dashPaint);
+        canvas.DrawCircle(center, projectedRadius, _black_dashPaint);
         DrawEdges(hidden: false, _strokePaint);
 
         void DrawEdges(bool hidden, SKPaint paint)
