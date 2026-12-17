@@ -1,10 +1,5 @@
-﻿using CommunityToolkit.Maui;
-using CommunityToolkit.Maui.Extensions;
-using GUI.Content.Templates;
+﻿using GUI.Content.Templates;
 using CommunityToolkit.Maui.Storage;
-using GUI.Content;
-using CommunityToolkit.Maui.Alerts;
-using System.Text.Json;
 using Core;
 using Generator;
 using System.Collections.Concurrent;
@@ -16,12 +11,10 @@ namespace GUI;
 public partial class MainPage : ContentPage
 {
     private readonly List<Template> _tabs = new();
-    private Button? _addButton;
     private ITasksGenerator _generator;
     private IPDFMaker _converter;
     private ConcurrentDictionary<string, int> _variantsId = new();
     private int _index;
-
     public MainPage()
     {
         InitializeComponent();
@@ -35,7 +28,6 @@ public partial class MainPage : ContentPage
         //AddAddButton();
         ShowTab(_tabs[0]);
     }
-
     private void AddTemplate(Template t)
     {
         _tabs.Add(t);
@@ -43,76 +35,11 @@ public partial class MainPage : ContentPage
         btn.Clicked += OnTabClicked;
         TabTemplates.Children.Add(btn);
     }
-
-    private void AddAddButton()
-    {
-        var btn = new Button { Text = "Добавить шаблон" };
-        btn.Clicked += OnAddButtonClicked;
-        TabTemplates.Children.Add(btn);
-
-        _addButton = btn;
-    }
-
-    private async void OnAddButtonClicked(object sender, EventArgs e)
-    {
-        var popup = new TemplateAddPopup();
-
-        await this.ShowPopupAsync(popup, PopupOptions.Empty, CancellationToken.None);
-
-        var result = popup.Result;
-
-        if (result.Confirmed)
-        {
-            try
-            {
-                var template = JsonSerializer.Deserialize<Template>(File.ReadAllText(result.Path));
-                if (template.name == "" || template.name == null)
-                {
-                    await DisplayAlertAsync("Ошибка", "Шаблон повреждён", "ОК");
-                    return;
-                }
-
-                AddTemplate(template);
-            }
-            catch (Exception ex)
-            {
-                await DisplayAlertAsync("Ошибка", "Что-то сломалось!", "ОК");
-            }
-
-        }
-        else if (!result.Confirmed && result.Path != "")
-        {
-            var name = result.Path.Trim();
-            if (name == "")
-            {
-                await DisplayAlertAsync("Ошибка", "Имя шаблона не может быть пустым!", "ОК");
-                return;
-            }
-            if (_tabs.FirstOrDefault(t => t.name == name) is not null)
-            {
-                await DisplayAlertAsync("Ошибка", "Такой шаблон уже существует", "ОК");
-                return;
-            }
-
-            var template = new Template() { name = name };
-
-            AddTemplate(template);
-        }
-        else
-        {
-            return;
-        }
-
-        TabTemplates.Children.Remove(_addButton);
-        ShowTab(_tabs.Last());
-        AddAddButton();
-    }
     private void OnTabClicked(object sender, EventArgs e)
     {
         if (sender is Button btn)
             ShowTab(_tabs.FirstOrDefault(t => t.name == btn.Text));
     }
-
     private void ShowTab(Template template)
     {
         _index = _tabs.IndexOf(template);
@@ -146,7 +73,6 @@ public partial class MainPage : ContentPage
         el.SizeChanged += handler;
         return tcs.Task;
     }
-
     private async void OnPrintButtonClicked(object sender, EventArgs e)
     {
         //UpdateTasks(_tabs[_index], EventArgs.Empty);
@@ -157,7 +83,6 @@ public partial class MainPage : ContentPage
         }
         await SavePDFFileAsync();
     }
-
     private async Task<bool> RequestStoragePermissionsAsync()
     {
 #if ANDROID
@@ -174,7 +99,6 @@ public partial class MainPage : ContentPage
         return true;
 #endif
     }
-
     public async Task SavePDFFileAsync()
     {
         if (!await RequestStoragePermissionsAsync())
@@ -308,7 +232,6 @@ public partial class MainPage : ContentPage
         GridVariant.Add(new Label() { Text = "Всего задач:" }, 0, GridVariant.RowDefinitions.Count - 1);
         GridVariant.Add(new Label() { Text = all.ToString() }, 1, GridVariant.RowDefinitions.Count - 1);
     }
-
     private void CheckBox_CheckedChanged(object sender, CheckedChangedEventArgs e)
     {
         if (sender is not CheckBox)
@@ -329,7 +252,6 @@ public partial class MainPage : ContentPage
             VariantsNames.IsEnabled = false;
         }
     }
-
     private void Editor_TextChanged(object sender, TextChangedEventArgs e)
     {
         if (sender is not Editor)
@@ -347,26 +269,22 @@ public partial class MainPage : ContentPage
             editor.Text = text;
             return;
         }
-
         if (string.IsNullOrEmpty(text))
         {
             editor.Text = "0";
             return;
         }
-
         if (!int.TryParse(text, out int value))
         {
             editor.Text = "0";
             return;
         }
-
         if (value < 0 || value > 100)
         {
             value = Math.Clamp(value, 0, 100);
             editor.Text = value.ToString();
             return;
         }
-
         var normalized = value.ToString();
         if (normalized != text)
         {

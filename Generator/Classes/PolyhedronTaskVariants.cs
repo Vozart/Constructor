@@ -1,4 +1,6 @@
-namespace Core;
+using Core;
+
+namespace Generator;
 
 public static class PolyhedronTaskVariants
 {

@@ -9,7 +9,6 @@
 /// ровно за один тип задачи (например, «1.1» или «3.5»).
 /// </remarks>
 public interface ITask
-
 {
     void GenerateData(TaskData td);
 }

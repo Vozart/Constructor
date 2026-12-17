@@ -1,4 +1,3 @@
-using CommunityToolkit.Maui.Behaviors;
 using Core.Content;
 
 namespace GUI.Content.Templates;
