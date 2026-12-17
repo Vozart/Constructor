@@ -188,6 +188,11 @@ public partial class MainPage : ContentPage
             if (!isNamed.IsChecked)
             {
                 int count = int.Parse(VariantsCount.Text);
+                if (count == 0)
+                {
+                    await DisplayAlertAsync("Ошибка", "Количество вариантов 0", "Закрыть");
+                    return;
+                }
 
                 TaskData[][] toConverter = new TaskData[count][];
 
@@ -211,6 +216,12 @@ public partial class MainPage : ContentPage
 
                 var names = VariantsNames.Text.Split(['\n', '\r'], StringSplitOptions.RemoveEmptyEntries);
                 int count = names.Length;
+
+                if (count == 0)
+                {
+                    await DisplayAlertAsync("Ошибка", "Количество вариантов 0", "Закрыть");
+                    return;
+                }
 
                 (string, TaskData[])[] toConverter = new (string, TaskData[])[count];
                 for (int i = 0; i < count; i++)
@@ -339,19 +350,19 @@ public partial class MainPage : ContentPage
 
         if (string.IsNullOrEmpty(text))
         {
-            editor.Text = "1";
+            editor.Text = "0";
             return;
         }
 
         if (!int.TryParse(text, out int value))
         {
-            editor.Text = "1";
+            editor.Text = "0";
             return;
         }
 
-        if (value < 1 || value > 100)
+        if (value < 0 || value > 100)
         {
-            value = Math.Clamp(value, 1, 100);
+            value = Math.Clamp(value, 0, 100);
             editor.Text = value.ToString();
             return;
         }

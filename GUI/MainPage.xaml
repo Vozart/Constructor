@@ -118,7 +118,8 @@
                             VerticalScrollBarVisibility="Always">
                     <Editor AutoSize="TextChanges"
                             IsFocused="{Binding IsEditorFocused, Mode=TwoWay}"
-                            HeightRequest="200"/>
+                            HeightRequest="200"
+                            MaxLength="10000"/>
                             <!-- Placeholder="Поле для заметок.
                     Ни на что не влияет, никуда не сохраняется."/> -->
 
